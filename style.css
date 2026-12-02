@@ -68,9 +68,9 @@ img{max-width:100%;height:auto}
 .wrap{position:relative;z-index:2;max-width:780px;margin:0 auto;padding:0 24px}
 
 /* ---------- hero: full screen, left title / right sculpture ---------- */
-.hero{min-height:100vh;min-height:100svh;display:grid;grid-template-columns:minmax(0,46%) minmax(0,1fr);gap:24px;align-items:center;padding:110px 0 90px}
+.hero{min-height:100vh;min-height:100svh;display:grid;grid-template-columns:minmax(0,52%) minmax(0,1fr);gap:24px;align-items:center;padding:110px 0 90px}
 .hero-text .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.3em;color:var(--muted);margin:0 0 22px}
-.hero-text h1{margin:0;font-family:var(--serif);font-weight:500;font-size:clamp(44px,5.4vw,88px);line-height:1.05;letter-spacing:-.03em;color:var(--paper)}
+.hero-text h1{margin:0;font-family:var(--serif);font-weight:500;font-size:clamp(44px,5.4vw,76px);line-height:1.05;letter-spacing:-.03em;color:var(--paper)}
 .hero-text h1 em{font-style:italic;color:var(--celadon)}
 .hero-text .sub{margin:26px 0 0;color:var(--muted);max-width:420px;font-size:15px}
 .hero-text .sub b{color:var(--paper);font-weight:400}
