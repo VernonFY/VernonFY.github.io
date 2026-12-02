@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>自定义实现迭代器 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>自定义实现迭代器</h1><div class="meta">2020-10-05<span class="tag">python</span></div><p>python自定义迭代器</p>
+<h1>python自定义迭代器的生成</h1>
+<h2>迭代器</h2>
+<h3>什么是迭代器</h3>
+<pre><code class="language-markdown">iter(可迭代对象 )可以返回这个对象的的 迭代器
+实现了__iter__和__next__方法的对象都是迭代器对象
+迭代器对象是一个带状态的对象 __index记录当前迭代的位置
+迭代器也是一个可迭代对象,而可迭代对象不一定是迭代器
+
+</code></pre>
+<pre><code class="language-python">#自定义实现迭代器
+class Stack:
+    def __init__(self,*args):
+        slef.__items = list(args)
+        self.__index = 0
+    def __iter__(self):
+        return self
+    def __next__(self):
+        if self.__index &lt; len(self.__items):
+            item =self.__items[self.__index]
+            self.__index +=1
+            return item
+        else:
+            raise StopIteration
+
+</code></pre><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

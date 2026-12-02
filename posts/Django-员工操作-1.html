@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Django-员工操作 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>Django-员工操作</h1><div class="meta">2020-08-28<span class="tag">Django</span></div><p><strong>Django</strong>实现用户<strong>登陆,注册</strong>,以及session会话<strong>强制登陆</strong>,以及对<strong>员工</strong>的信息的<strong>增加,删除,修改</strong>操作,中间件,上传头像,验证码 ,分页显示</p>
+<p>新增模糊查询,使用   Jquery-Ajax</p>
+<p>新增登陆时只更新部分内容,使用Ajax控制</p>
+<!-- more -->
+
+<h2>view视图</h2>
+<pre><code class="language-python"># 注册页面
+def regist(request):
+    return render(request, &quot;work/regist.html&quot;)
+
+# 添加员工页面
+def addEmp(request):
+    return render(request, &quot;work/addEmp.html&quot;)
+
+# 修改员工页面
+def updateEmp(request):
+    # 填写获取的该员工信息
+    id = request.GET.get('id')
+    staff = Staff.objects.get(pk=id)
+    return render(request, &quot;work/updateEmp.html&quot;, {&quot;staff&quot;: staff})
+
+# 登陆逻辑
+def login_logic(request):
+    if request.method == &quot;GET&quot;:
+        username = request.GET.get(&quot;name&quot;)
+        userpwd = request.GET.get(&quot;pwd&quot;)
+    else:
+        username = request.POST.get(&quot;name&quot;)
+        userpwd = request.POST.get(&quot;pwd&quot;)
+    res = User.objects.filter(username=username, userpwd=userpwd)
+    if res:
+        request.session['is_login'] = True  # 登陆正确设置及session会话
+        return  HttpResponse('ok')
+    return HttpResponse('用户名或密码错误')
+
+# # 模糊查询
+def query(request):
+    staff = request.GET.get(&quot;query&quot;)
+    res = Staff.objects.filter(name__icontains=staff)
+    print(res)
+    def mydefault(u):
+       if isinstance(u,Staff):
+           return {'name':u.name,'salary':float(u.salary),'age':u.age}
+
+    return JsonResponse({'staff':list(res)},safe=False,json_dumps_params={'default':mydefault})
+
+# 随机码
+def getCaptacha(request):
+    image = ImageCaptcha()
+    code = random.sample(string.ascii_lowercase + string.ascii_uppercase + string.digits, 4)
+    random_code = ''.join(code)
+    request.session['code'] = random_code
+    data = image.generate(random_code)
+    return HttpResponse(data, &quot;image/png&quot;)
+
+# 注册逻辑
+def regist_logic(request):
+    username = request.POST.get(&quot;username&quot;)
+    name = request.POST.get(&quot;name&quot;)
+    userpwd = request.POST.get(&quot;pwd&quot;)
+    sex = request.POST.get(&quot;sex&quot;)
+    # 获取输入的验证码
+    captcha = request.POST.get('captcha')
+    code = request.session.get('code')
+    if code.lower() == captcha.lower():
+        res = User.objects.filter(username=username)  # 获取数据库是否拥有用户名
+        if res:
+            return HttpResponse(&quot;用户已存在&quot;)
+        with transaction.atomic():
+            User.objects.create(username=username, name=name, userpwd=userpwd, sex=sex)
+            return redirect(&quot;work:login&quot;)
+    else:
+        return HttpResponse('注册失败')
+
+# 添加员工逻辑
+def addEmp_logic(request):
+    # # 判断是否存在session,不存在强制返回登陆界面
+    # res = request.session.get('is_login')
+    # if res:
+    #     return redirect(&quot;work:emplist_logic&quot;)  # 存在session,返回员工页面
+    name = request.POST.get('name')
+    salary = request.POST.get('salary')
+    age = request.POST.get('age')
+    # 获取上传的头像
+    pic = request.FILES.get('head_pic')
+    ext = os.path.splitext(pic.name)[1]  # 获取后缀
+    head_pic = str(uuid.uuid4()) + ext  # 拼接后缀名
+    pic.name = head_pic
+    with transaction.atomic():
+        Staff.objects.create(name=name, salary=salary, age=age, pic=pic)
+    return redirect(&quot;work:emplist_logic&quot;)
+
+# 修改数据逻辑
+def updateEmp_logic(request):
+    # 根据修改页面的该员工的id
+    id = request.GET.get('id')
+    print(id)
+    staff = Staff.objects.get(pk=id)
+    # 获取到提交的修改数据
+    name = request.POST.get('name')
+    salary = request.POST.get('salary')
+    age = request.POST.get('age')
+    # 修改图片
+    pic = request.FILES.get('head_pic')
+    ext = os.path.splitext(pic.name)[1]  # 获取后缀
+    head_pic = str(uuid.uuid4()) + ext  # 拼接后缀名
+    pic.name = head_pic
+    # 进行员工的信息修改
+    with transaction.atomic():
+        staff.name = name
+        staff.salary = salary
+        staff.age = age
+        staff.pic = pic
+        staff.save()
+    return redirect(&quot;work:emplist&quot;)
+
+# 删除员工
+def delete_logic(request):
+    with transaction.atomic():
+        id = request.GET.get('id')
+        staff = Staff.objects.filter(pk=id)
+        staff.delete()
+    return redirect('work:emplist')
+
+# 主页逻辑
+def emplist_logic(request):
+    # 分页需要导包Paginator
+    num = request.GET.get('num', 1)
+    paginator = Paginator(Staff.objects.all(), per_page=3)  # 每页显示3条数据
+    page = paginator.page(num)  # 构建页面对象
+
+    return render(request, 'work/emplist.html', {&quot;page&quot;: page})
+</code></pre>
+<h2>emplistHtml</h2>
+<pre><code class="language-html">{% load static %}
+&lt;!DOCTYPE html PUBLIC &quot;-//W3C//DTD HTML 4.01 Transitional//EN&quot; &quot;http://www.w3.org/TR/html4/loose.dtd&quot;&gt;
+&lt;html&gt;
+&lt;head&gt;
+    &lt;title&gt;emplist&lt;/title&gt;
+    &lt;meta http-equiv=&quot;Content-Type&quot; content=&quot;text/html; charset=UTF-8&quot;&gt;
+    &lt;link rel=&quot;stylesheet&quot; type=&quot;text/css&quot; href=&quot;{% static 'work/css/style.css' %}&quot;/&gt;
+    &lt;script src=&quot;{% static 'work/js/jquery-1.11.1.min.js' %}&quot;&gt;&lt;/script&gt;
+    &lt;script&gt;
+        function f() {
+            var table = document.getElementById('t1');
+            var query = document.getElementById('s1');
+            $.ajax({
+                type: 'GET',
+                url: '{% url 'work:query' %}',
+                data: &quot;query=&quot; + query.value,
+                success: function (c) {
+                    c = c['staff'];
+                    console.log(c);
+                    var str = '&lt;tr&gt;&lt;td&gt;姓名&lt;/td&gt;&lt;td&gt;薪水&lt;/td&gt;&lt;td&gt;年龄&lt;/td&gt;&lt;/tr&gt;';
+                    for (var i = 0; i &lt; c.length;i++) {
+                        str += &quot;&lt;tr&gt;&quot;;
+                        str += &quot;&lt;td&gt;&quot;;
+                        str += c[i]['name'];
+                        str += &quot;&lt;/td&gt;&quot;;
+                        str += &quot;&lt;td&gt;&quot;;
+                        str += c[i]['salary'];
+                        str += &quot;&lt;/td&gt;&quot;;
+                        str += &quot;&lt;td&gt;&quot;;
+                        str += c[i]['age'];
+                        str += &quot;&lt;/td&gt;&quot;;
+                        str += &quot;&lt;/tr&gt;&quot;;
+                    }
+                    table.innerHTML = str
+                }
+            })
+        }
+
+    &lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div id=&quot;wrap&quot;&gt;
+    &lt;div id=&quot;top_content&quot;&gt;
+        &lt;div id=&quot;header&quot;&gt;
+            &lt;div id=&quot;rightheader&quot;&gt;
+                &lt;p&gt;
+                    2009/11/20
+                    &lt;br/&gt;
+                &lt;/p&gt;
+            &lt;/div&gt;
+            &lt;div id=&quot;topheader&quot;&gt;
+                &lt;h1 id=&quot;title&quot;&gt;
+                    &lt;a href=&quot;#&quot;&gt;main&lt;/a&gt;
+                &lt;/h1&gt;
+            &lt;/div&gt;
+            &lt;div id=&quot;navigation&quot;&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div id=&quot;content&quot;&gt;
+            &lt;p id=&quot;whereami&quot;&gt;
+            &lt;/p&gt;
+            &lt;h1&gt;
+                Welcome!
+            &lt;/h1&gt;
+            &lt;div&gt;
+                &lt;input type=&quot;text&quot; id=&quot;s1&quot;&gt;
+                &lt;input type=&quot;button&quot; value=&quot;搜索&quot; onclick=&quot;f()&quot;&gt;
+            &lt;/div&gt;
+            &lt;table class=&quot;table&quot; id=&quot;t1&quot;&gt;
+                &lt;tr class=&quot;table_header&quot;&gt;
+                    &lt;td&gt;
+                        ID
+                    &lt;/td&gt;
+                    &lt;td&gt;
+                        Name
+                    &lt;/td&gt;
+                    &lt;td&gt;
+                        Salary
+                    &lt;/td&gt;
+                    &lt;td&gt;
+                        Age
+                    &lt;/td&gt;
+                    &lt;td&gt;
+                        head_pic
+                    &lt;/td&gt;
+                    &lt;td&gt;
+                        Operation
+                    &lt;/td&gt;
+                &lt;/tr&gt;
+                {% for i in page.object_list %}
+                    {% if forloop.counter|divisibleby:2 %}
+                        &lt;tr class=&quot;row1&quot; style=&quot;background-color: #ffffff&quot;&gt;
+                            &lt;td&gt;
+                                {{ forloop.counter }}
+                            &lt;/td&gt;
+                            &lt;td&gt;
+                                {{ i.name }}
+                            &lt;/td&gt;
+                            &lt;td&gt;
+                                {{ i.salary }}
+                            &lt;/td&gt;
+                            &lt;td&gt;
+                                {{ i.age }}
+                            &lt;/td&gt;
+                            &lt;td&gt;
+                                &lt;img src=&quot;{% static i.pic.url %}&quot; alt=&quot;图片加载失败&quot; height=&quot;70px&quot;&gt;
+                            &lt;/td&gt;
+                            &lt;td&gt;
+                                &lt;a href=&quot;{% url &quot;work:delete_logic&quot; %}?id={{ i.id }}&quot;&gt;delete emp&lt;/a&gt;&amp;nbsp;&lt;a
+                                    href=&quot;{% url &quot;work:updateemp&quot; %}?id={{ i.id }}&quot;&gt;update emp&lt;/a&gt;
+                            &lt;/td&gt;
+
+                        &lt;/tr&gt;
+                    {% else %}
+                        &lt;tr class=&quot;row2&quot; style=&quot;background-color: #eeeeee&quot;&gt;
+                            &lt;td&gt;
+                                {{ forloop.counter }}
+                            &lt;/td&gt;
+                            &lt;td&gt;
+                                {{ i.name }}
+                            &lt;/td&gt;
+                            &lt;td&gt;
+                                {{ i.salary }}
+                            &lt;/td&gt;
+                            &lt;td&gt;
+                                {{ i.age }}
+                            &lt;/td&gt;
+                            &lt;td&gt;
+                                &lt;img src=&quot;{% static i.pic.url %}&quot; alt=&quot;图片加载失败&quot; height=&quot;70px&quot;&gt;
+                            &lt;/td&gt;
+                            &lt;td&gt;
+                                &lt;a href=&quot;{% url &quot;work:delete_logic&quot; %}?id={{ i.id }}&quot;&gt;delete emp&lt;/a&gt;&amp;nbsp;&lt;a
+                                    href=&quot;{% url &quot;work:updateemp&quot; %}?id={{ i.id }}&quot;&gt;update emp&lt;/a&gt;
+                            &lt;/td&gt;
+
+                        &lt;/tr&gt;
+                    {% endif %}
+                {% endfor %}
+            &lt;/table&gt;
+            {% if page.has_previous %}
+                &lt;a href=&quot;{% url 'work:emplist_logic' %}?num={{ page.previous_page_number }}&quot;&gt; 上一页&lt;/a&gt;
+            {% endif %}
+
+            {% for foo in page.paginator.page_range %}
+                &lt;a href=&quot;{% url 'work:emplist_logic' %}?num={{ foo }}&quot;&gt;
+                    {% if foo == page.number %}
+                        &lt;span class=&quot;b&quot;&gt;{{ foo }}&lt;/span&gt;
+                    {% else %}
+                        &lt;span class=&quot;a&quot;&gt;{{ foo }}&lt;/span&gt;
+                    {% endif %}
+                &lt;/a&gt;
+            {% endfor %}
+            {% if page.has_next %}
+                &lt;a href=&quot;{% url 'work:emplist_logic' %}?num={{ page.next_page_number }}&quot;&gt; 下一页&lt;/a&gt;
+            {% endif %}
+            {% if not page.paginator.num_pages == page.number %}
+                &lt;a href=&quot;{% url 'work:emplist_logic' %}?num={{ page.paginator.num_pages }}&quot;&gt;尾页&lt;/a&gt;
+            {% endif %}
+
+            &lt;form action=&quot;{% url 'work:emplist_logic' %}&quot; method=&quot;get&quot;&gt;
+                输入页号&lt;input type=&quot;text&quot; name=&quot;num&quot;&gt;
+                &lt;input type=&quot;submit&quot; value=&quot;跳转&quot;&gt;
+                &lt;p&gt;
+                    &lt;input type=&quot;button&quot; class=&quot;button&quot; value=&quot;Add Employee&quot;
+                           onclick=&quot;location='{% url &quot;work:addemp&quot; %}'&quot;/&gt;
+                &lt;/p&gt;
+
+            &lt;/form&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div id=&quot;footer&quot;&gt;
+        &lt;div id=&quot;footer_bg&quot;&gt;
+            ABC@126.com
+        &lt;/div&gt;
+    &lt;/div&gt;
+&lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<h2>login.html</h2>
+<pre><code class="language-html">{% load static %}
+&lt;!DOCTYPE html PUBLIC &quot;-//W3C//DTD HTML 4.01 Transitional//EN&quot; &quot;http://www.w3.org/TR/html4/loose.dtd&quot;&gt;
+&lt;html&gt;
+&lt;head&gt;
+    &lt;title&gt;login&lt;/title&gt;
+    &lt;meta http-equiv=&quot;Content-Type&quot; content=&quot;text/html; charset=UTF-8&quot;&gt;
+    &lt;link rel=&quot;stylesheet&quot; type=&quot;text/css&quot;
+          href=&quot;/static/work/css/style.css&quot;/&gt;
+    &lt;script&gt;
+        function f1() {
+            var name = document.getElementById(&quot;name&quot;).value;
+            var pwd = document.getElementById(&quot;pwd&quot;).value;
+            var s1 = document.getElementById(&quot;s1&quot;);
+            var xml = new XMLHttpRequest();
+            xml.open('POST', '{% url 'work:login_logic' %}', true);
+            xml.setRequestHeader(&quot;Content-type&quot;, 'application/x-www-form-urlencoded');
+            xml.send('name=' + name + '&amp;pwd=' + pwd + '&amp;csrfmiddlewaretoken={{ csrf_token }}');
+            {#回调函数#}
+            xml.onreadystatechange = function () {
+                if (xml.readyState == 4 &amp;&amp; xml.status == 200) {
+                    var text = xml.responseText;
+                    console.log(text);
+                    if (text == 'ok') {
+                        {#s1.innerHTML = text;#}
+                        location.href =&quot;{% url 'work:emplist_logic' %}&quot;
+                    } else {
+                        s1.innerHTML = text;
+                        document.getElementById(&quot;pwd&quot;).value = '';
+                    }
+                }
+            }
+        }
+    &lt;/script&gt;
+&lt;/head&gt;
+
+&lt;body&gt;
+&lt;div id=&quot;wrap&quot;&gt;
+    &lt;div id=&quot;top_content&quot;&gt;
+        &lt;div id=&quot;header&quot;&gt;
+            &lt;div id=&quot;rightheader&quot;&gt;
+                &lt;p&gt;
+                    2009/11/20
+                    &lt;br/&gt;
+                &lt;/p&gt;
+            &lt;/div&gt;
+            &lt;div id=&quot;topheader&quot;&gt;
+                &lt;h1 id=&quot;title&quot;&gt;
+                    &lt;a href=&quot;#&quot;&gt;main&lt;/a&gt;
+                &lt;/h1&gt;
+            &lt;/div&gt;
+            &lt;div id=&quot;navigation&quot;&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div id=&quot;content&quot;&gt;
+            &lt;p id=&quot;whereami&quot;&gt;
+            &lt;/p&gt;
+            &lt;h1&gt;
+                login
+            &lt;/h1&gt;
+            &lt;form action=&quot;{% url &quot;work:login_logic&quot; %}&quot; method=&quot;post&quot; enctype=&quot;application/x-www-form-urlencoded&quot;&gt;
+                {% csrf_token %}
+                &lt;table cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;
+                       class=&quot;form_table&quot;&gt;
+                    &lt;tr&gt;
+                        &lt;td valign=&quot;middle&quot; align=&quot;right&quot;&gt;
+                            username:
+                        &lt;/td&gt;
+                        &lt;td valign=&quot;middle&quot; align=&quot;left&quot;&gt;
+                            &lt;input type=&quot;text&quot; class=&quot;inputgri&quot; name=&quot;name&quot; id=&quot;name&quot;/&gt;
+                            &lt;span id=&quot;s1&quot;&gt;&lt;/span&gt;
+                        &lt;/td&gt;
+                    &lt;/tr&gt;
+                    &lt;tr&gt;
+                        &lt;td valign=&quot;middle&quot; align=&quot;right&quot;&gt;
+                            password:
+                        &lt;/td&gt;
+                        &lt;td valign=&quot;middle&quot; align=&quot;left&quot;&gt;
+                            &lt;input type=&quot;password&quot; class=&quot;inputgri&quot; name=&quot;pwd&quot; id=&quot;pwd&quot;/&gt;
+                        &lt;/td&gt;
+                    &lt;/tr&gt;
+                &lt;/table&gt;
+                &lt;p&gt;
+                    &lt;input type=&quot;button&quot; onclick=&quot;f1()&quot; class=&quot;button&quot; value=&quot;Submit &amp;raquo;&quot;/&gt;
+                &lt;/p&gt;
+            &lt;/form&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div id=&quot;footer&quot;&gt;
+        &lt;div id=&quot;footer_bg&quot;&gt;
+            ABC@126.com
+        &lt;/div&gt;
+    &lt;/div&gt;
+&lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

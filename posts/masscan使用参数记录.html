@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>masscan使用参数记录 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>masscan使用参数记录</h1><div class="meta">2024-03-15</div><h2>端口扫描工具（masscan）使用参数</h2>
+<h2>扫描指定网段范围的指定端口</h2>
+<pre><code>copymasscan -p80,8080-8100 10.0.0.0/8
+
+（扫描10.x.x.x子网，扫描端口80和8000-8100范围的端口段）
+</code></pre>
+<h2>获取Banner</h2>
+<pre><code>copymasscan 10.0.0.0/8 -p80 --banners --source-ip x.x.x.x
+</code></pre>
+<p>扫描10.x.x.x网段80端口的开放信息，并且获取banner信息。–source-ip 是指定源IP，这个ip必须指定独立有效的IP地址。</p>
+<h2>设置扫描时忽略一些网段</h2>
+<pre><code>copymasscan 0.0.0.0/0 -p0-65535 --excludefile exclude.txt
+</code></pre>
+<h2>输出到指定文件中</h2>
+<pre><code>copymasscan 0.0.0.0/0 -p0-65535 -oX scanRes.xml
+</code></pre>
+<h2>设置扫描速度</h2>
+<pre><code>copymasscan 0.0.0.0/0 -p0-65535 --max-rate 100000
+</code></pre>
+<h2>命令行模式详细参数</h2>
+<blockquote>
+<p><ip/range> IP地址范围，有三种有效格式，1、单独的IPv4地址 2、类似”10.0.0.1-10.0.0.233”的范围地址 3、CIDR地址 类似于”0.0.0.0/0”，多个目标可以用都好隔开</p>
+<p>-p <ports,–ports > 指定端口进行扫描</p>
+<p>–banners 获取banner信息，支持少量的协议</p>
+<p>–rate 指定发包的速率</p>
+<p>-c , –conf 读取配置文件进行扫描</p>
+<p>–echo 将当前的配置重定向到一个配置文件中</p>
+<p>-e , –adapter 指定用来发包的网卡接口名称</p>
+<p>–adapter-ip 指定发包的IP地址</p>
+<p>–adapter-port 指定发包的源端口</p>
+<p>–adapter-mac 指定发包的源MAC地址</p>
+<p>–router-mac 指定网关的MAC地址</p>
+<p>–exclude <ip/range> IP地址范围黑名单，防止masscan扫描</p>
+<p>–excludefile 指定IP地址范围黑名单文件</p>
+<p>–includefile，-iL 读取一个范围列表进行扫描</p>
+<p>–ping 扫描应该包含ICMP回应请求</p>
+<p>–append-output 以附加的形式输出到文件</p>
+<p>–iflist 列出可用的网络接口，然后退出</p>
+<p>–retries 发送重试的次数，以1秒为间隔</p>
+<p>–nmap 打印与nmap兼容的相关信息</p>
+<p>–http-user-agent 设置user-agent字段的值</p>
+<p>–show [open,close] 告诉要显示的端口状态，默认是显示开放端口</p>
+<p>–noshow [open,close] 禁用端口状态显示</p>
+<p>–pcap 将接收到的数据包以libpcap格式存储</p>
+<p>–regress 运行回归测试，测试扫描器是否正常运行</p>
+<p>–ttl 指定传出数据包的TTL值，默认为255</p>
+<p>–wait 指定发送完包之后的等待时间，默认为10秒</p>
+<p>–offline 没有实际的发包，主要用来测试开销</p>
+<p>-sL 不执行扫描，主要是生成一个随机地址列表</p>
+<p>–readscan 读取从-oB生成的二进制文件，可以转化为XML或者JSON格式.</p>
+<p>–connection-timeout 抓取banners时指定保持TCP连接的最大秒数，默认是30秒。</p>
+</blockquote><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>windows下go get失败问题解决 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>windows下go get失败问题解决</h1><div class="meta">2022-04-23<span class="tag">&#x27;-go&#x27;</span></div><p>使用go get 命令总是报错，发现在国内需要使用需要访问外网</p>
+<p>原因是缺少golang.org/x/net 的依赖包，github已经有托管依赖包，安装下载其依赖包就能解决了：</p>
+<pre><code>#%GOPATH%---是安装go时设置的变量名称，GOPATH路径
+mkdir -p %GOPATH%\src\golang.org\x 
+cd %GOPATH%\src\golang.org\x 
+git clone https://github.com/golang/net.git
+</code></pre>
+<p>完成后可以使用go get 命令试一下</p>
+<p class="img-note">（图片：原外链图床 / 本地路径图片已移除）</p><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

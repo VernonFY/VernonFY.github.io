@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>爬虫学习笔记 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>爬虫学习笔记</h1><div class="meta">2020-06-09<span class="tag">python</span></div><h1>爬虫学习笔记</h1>
+<h2>请求与响应</h2>
+<!-- more -->
+
+<h1>爬虫学习笔记</h1>
+<h2>请求与响应</h2>
+<p>爬虫：crawler、网络机器人、网络蚂蚁、网络蜘蛛、spider</p>
+<ol>
+<li>
+<p>```markdown</p>
+<ol>
+<li>通用爬虫
+   主要用于搜索引擎，谷歌、百度、360、搜狗、必应等等.....
+   目的在于尽可能多的搜集互联网上的高质量数据
+   优点：数量大且全
+   缺点：有价值的数据比较少，硬件成本太高。pagerank</li>
+<li>聚焦爬虫：
+   也成为主题爬虫（最常用的爬虫）
+   要按照预先设定好的主题，有选择性的进行网页爬取。
+   主要用于特定信息的获取。
+   优点：节省资源，数据价值较高。</li>
+<li>增量式爬虫
+   是一种特殊的聚焦爬虫，只采集更新后的数据
+   每次爬取只爬取更新后的页面（一天、一周、一月）
+```</li>
+</ol>
+</li>
+<li>
+<h2>协定约束</h2>
+</li>
+</ol>
+<p>在首页/IP后面加上/robots.txt可以看到君子协定。</p>
+<ol start="3">
+<li>
+<h2>库</h2>
+</li>
+</ol>
+<p><code>markdown
+   1. urllib 最基础的，python自带的一个http请求库
+   2. requests 基于urllib进行了封装，是一个第三方库   pip install requests
+   3. scrapy 协程级的异步框架4. scrapy-redis 基于scrapy和redis出现的分布式爬虫框架
+   5. aiohttp......</code></p>
+<ol start="4">
+<li>HTTP的主要请求      </li>
+</ol>
+<p><code>markdown
+   1.  GET请求：向服务器请求资源
+         get请求可以携带参数，参数携带方式以在url后面以问号拼接的形式携带
+   2. POST请求：向服务器请求资源
+         1. post请求可以携带参数，通过表单提交，post的请求的参数一般是加密的。
+   3. PUT请求：请求服务器存储一个资源
+   4. DELETE请求：请求服务器删除一个资源。</code></p>
+<ol start="5">
+<li>
+<h2>爬虫程序思路</h2>
+</li>
+<li>
+<p>```markdown</p>
+<ol>
+<li>发送get请求
+   res = requests.get()
+   res.text
+   如果出现乱码，查找网页中的网页编码方式，进行解码在编码
+   res.content.decode()</li>
+<li>如何解析响应</li>
+<li>正则</li>
+<li>BS</li>
+<li>
+<p>lxml
+      第三方类库，效率快，可以解析html和xml
+      pip install lxml
+      pip install -i https://pypi.tuna.tsinghua.edu.cn/simple lxml
+      如何更新pip
+      pip install --upgrade pip
+      可以使用xpath语法来获取数据</p>
+<ol>
+<li>基本语法：
+     //:从根目录开始获取
+     @属性名：获取属性值
+     /表示从当前对象开始获取
+     []：筛选元素</li>
+<li>内置函数
+     text()
+    ```</li>
+</ol>
+</li>
+</ol>
+<h3>案例</h3>
+<p><code>python
+import requests
+from lxml import etree
+url = 'http://www.xbiquge.la/xiaoshuodaquan/'
+res = requests.get(url=url)
+ele = etree.HTML(res.text)
+bookurl = ele.xpath("//div[@class='novellist']/ul/li/a/@href")
+for url in bookurl:
+    res = requests.get(url=url)
+    txt = res.content.decode('utf-8')
+    ele = etree.HTML(txt)
+    content_url = ele.xpath("//div[@id='list']/dl/dd/a/@href")
+    for u in content_url:
+        res = requests.get(url = 'http://www.xbiquge.la'+u)
+        # pycharm的输出有长度限制，实际上正文已经获取到了，但是pycharm不显示
+        content = res.content.decode('utf-8')
+        ele = etree.HTML(content)
+        c = ele.xpath("//div[@id='content']/text()")
+        print(c)
+        s = ''
+        for cc in c:
+            s+= cc
+        s = s.strip()
+        with open('牧神记.txt','a+',encoding='utf-8') as w:
+            w.write(s+'\n'+'\n'+'\n')</code></p>
+</li>
+</ol><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

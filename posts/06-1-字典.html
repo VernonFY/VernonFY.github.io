@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>字典 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>字典</h1><div class="meta">2024-10-07</div><h1>字典</h1>
+<h3>一、什么是字典</h3>
+<ul>
+<li>
+<p>Python中的字典是另一种可变容器  </p>
+</li>
+<li>
+<p>可以存储任意类型的数据 </p>
+</li>
+</ul>
+<p>列表：将多个数据存储在一个有序的容器中，并且通过下标/索引形式来访问</p>
+<p>字典：将多个数据存储在一个“无序”的容器中（Python3.5是无序的，在Python3.6中有序），并且通过“名字”来访问。</p>
+<ul>
+<li>什么情况下会使用字典：</li>
+</ul>
+<pre><code class="language-python"># 存储三门课的成绩
+# 语文：79  数学：80  英语：92
+s1 = [79,80,92]
+s2 = ['语文','数学','英语']   # 列表是 下标和值绑定
+
+print(s2[0],s1[0])
+
+# 产生一个 一 一对应关系（映射） -- 字典  键和值绑定
+scores = {'语文':79, '数学':80, '英语':92}
+# 声明了一个字典，有3个元素，每一个元素都由两部分组成，key:value 键：值
+print(scores['语文'])
+</code></pre>
+<ul>
+<li>存储一个人的信息  姓名：Mr_lee 年龄：18  性别：True </li>
+<li>列表：<code>info = ['Mr_lee',18,True]    info[0]</code></li>
+<li>字典：<code>info = {'name':'Mr_lee', 'age':18, 'gender':True}  info['name']</code></li>
+</ul>
+<h3>二、字典的创建</h3>
+<ul>
+<li><strong>直接使用{}来创建</strong></li>
+</ul>
+<pre><code class="language-python">d1 = {}  # 构造了一个空字典
+print(type(d1))   # dict   -- dictionary
+d2 = {'A': 1,  'C': 3, 'B': 2,}  # 存储多个键值对 Python3.6 存储的先后顺序排序
+print(d2)
+</code></pre>
+<ul>
+<li>工厂函数 </li>
+</ul>
+<pre><code class="language-python"># 1. 空字典
+d = dict()  # 空字典
+# 2. 使用映射构造
+d = dict({'A': 1,  'C': 3, 'B': 2,} )  # l = list([1,2,3])
+
+# 3. 使用可迭代对象构造
+d = dict([1,2,3])  # 不行
+# 如果使用可迭代对象作为参数构造字典，要求可迭代对象中的每一个元素由两个子元素构造
+d = dict([('A',1),('B',2)])
+
+d = dict(['A1','B2'])  # {'A': '1', 'B': '2'}
+print(d)   
+
+# 4. 可以使用关键字参数构造字典
+d = dict(a=1,b=2,c=3)
+print(d)  # {'a': 1, 'b': 2, 'c': 3}
+
+</code></pre>
+<h3>三、字典的访问</h3>
+<ul>
+<li>列表是通过下标索引的方式来访问它的元素的，而字典则是通过键名来获取对应的值</li>
+</ul>
+<pre><code class="language-python">info = {'id':1, 'name':'Mr_lee', 'age':18, 'age':20}  # 不允许有重复的键 不报错 会发生覆盖
+
+print(info['name'])
+print(info['Name'])   # KeyError: 'Name'  当键不存在时，访问报错   
+
+
+# 解决键不存在时，访问键对应的值时，程序出错： get函数
+n = info.get('Name')  # 当键不存在时，返回为None
+print(n)  # None
+
+n = info.get('NAME','Tom')  # 当键不存在时，返回第二个参数的值（默认的值）
+print(n)  # Tom
+
+n = info.get('name','Tom')
+print(n)  # Mr_lee
+</code></pre>
+<p>注意：字典中的键一般都是字符串 ，键必须是不可变类型</p>
+<pre><code class="language-python">d = {1:1,2:2,3:3}   # 可以
+d = {'A': 1,  'C': 3, 'B': 2,} # 可以
+d = {(1,):1,(2,):2}  # 可以 使用元组作为键，要求元组中的元素也必须不可变类型
+d =  {[1,]:1,[2,]:2} # 不可以 
+</code></pre>
+<h3>四、修改和添加元素</h3>
+<pre><code class="language-python">info = {'id':1, 'name':'Mr_lee', 'age':18}
+
+id = info.get('id')  # 作为右值
+print(id)
+
+id = info['id']   # 作为右值
+print(id)
+</code></pre>
+<ul>
+<li>修改数据</li>
+</ul>
+<pre><code class="language-python">#  当键存在时，并作为左值，则是修改它的值
+
+info['id'] = 100  # 作为左值，修改它的值    s[0] = 100 
+print(info)  # {'id':100, 'name':'Mr_lee', 'age':18}
+</code></pre>
+<ul>
+<li>添加数据</li>
+</ul>
+<pre><code class="language-python"># 当键不存在时，作为左值，添加一个键值对
+info['gender'] =  True  # {'id': 100, 'name': 'Mr_lee', 'age': 18, 'gender': True}
+print(info)
+</code></pre>
+<h3>五、字典常用的方法</h3>
+<table>
+<thead>
+<tr>
+<th>函数</th>
+<th>描述</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>d.clear()</td>
+<td>清空字典中的所有的元素</td>
+</tr>
+<tr>
+<td>d.pop(key)</td>
+<td>删除指定键对应的值（kv一起被删除）</td>
+</tr>
+<tr>
+<td>d.popitem()</td>
+<td>随机移除并返回被移除的键值对 类型是一个元组(k,v)</td>
+</tr>
+<tr>
+<td>d.get(key,default)</td>
+<td>返回指定键对应的值，当键不存在时，返回为空，如果给了default则当键不存在时，返回default的值</td>
+</tr>
+<tr>
+<td>d.items()</td>
+<td>以列表的形式返回所有的键值对，列表中的每一个元素都是一个元组包含一个键和值 <code>dict_items([('id', 1), ('name', 'Mr_lee'), ('age', 18)])</code></td>
+</tr>
+<tr>
+<td>d.keys()</td>
+<td>返回所有的键</td>
+</tr>
+<tr>
+<td>d.values()</td>
+<td>返回所有的值</td>
+</tr>
+<tr>
+<td>d1.update(d2)</td>
+<td>用一个字典/可迭代对象来更新另一个字典</td>
+</tr>
+<tr>
+<td>d.copy()</td>
+<td>拷贝一个字典</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>删除和清空</li>
+</ul>
+<pre><code class="language-python">info.clear()  # 清空
+print(info)
+
+v = info.pop('name') # 移除指定的键和值 返回对应的值
+print(v)
+print(info)  # {'id': 1, 'age': 18}
+
+item = info.popitem()  # 随机返回一个键值对 tuple 如果字典为空，则KeyError
+print(item)
+</code></pre>
+<ul>
+<li>获取值</li>
+</ul>
+<pre><code class="language-python">info = {'id':1, 'name':'Mr_lee', 'age':18, 'age':20}
+print(info)
+
+# print(info['Name'])  # KeyError: 'Name'
+
+n = info.get('Name')  # 当键不存在时，返回为None
+print(n)  # None
+
+n = info.get('NAME','Tom')  # 当键不存在时，返回第二个参数的值（默认的值）
+print(n)  # Tom
+
+n = info.get('name','Tom')
+print(n)  # Mr_lee
+</code></pre>
+<ul>
+<li>返回所有的键值对</li>
+</ul>
+<pre><code class="language-python">items = info.items()
+print(items)         # dict_items([('id', 1), ('name', 'Mr_lee'), ('age', 18)])
+print(list(items))   # [('id', 1), ('name', 'Mr_lee'), ('age', 18)]
+
+for k,v in list(items):
+    print(k,v)
+</code></pre>
+<ul>
+<li>返回所有的键  或  返回所有的值</li>
+</ul>
+<pre><code class="language-python">print(info.keys())# dict_keys(['id', 'name', 'age']) 可迭代对象 可以转为list
+
+for key in info.keys():
+    print(key)
+
+print(info.values())
+</code></pre>
+<ul>
+<li>update函数</li>
+</ul>
+<pre><code class="language-python">info = {'id': 1, 'name': 'Mr_lee', 'age': 18}
+
+d = {'height': 180, 'weight': 180}
+
+info.update(d)  # 类似于列表中的extend
+info.update(['A1', 'B2'])
+print(info)
+</code></pre>
+<ul>
+<li>字典的遍历</li>
+</ul>
+<pre><code class="language-python"># 3.5/3.6
+info = {'id': 1, 'name': 'Mr_lee', 'age': 18}
+info = {'id': 1, 'name': 'Mr_lee', 'age': 18}
+for k in info:           # 默认获取的是键 key
+    print(k,info.get(k)) 
+
+for k in info.keys():
+    print(k)
+
+for k,v in info.items():  # 一次性获取所有的键值对
+    print(k,v)
+
+</code></pre><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

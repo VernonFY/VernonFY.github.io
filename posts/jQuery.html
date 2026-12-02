@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>jQuery - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>jQuery</h1><div class="meta">2024-10-07</div><h1>jQuery</h1>
+<h3>一、简介</h3>
+<h4>1、什么是jQuery</h4>
+<p>JavaScript的框架，是一套工具库。简化了JavaScript的功能实现。可以使得开发者写更少的代码，却做更多的事-write less do more。</p>
+<p>可以兼容不同的浏览器</p>
+<p><code>JQuery是一个工具库，是对JS的代码进行了一次封装</code>  </p>
+<p>JS代码和JQuery代码对比：</p>
+<pre><code>JS：
+    通过js来获取页面上的一个div:
+        document.getElementById(&quot;d1&quot;)
+JQuery:
+    通过JQ来获取页面上的一个div:
+        $(&quot;#d1&quot;)
+</code></pre>
+<h4>2、jQuery功能</h4>
+<p>jQuery库包含以下功能：</p>
+<ul>
+<li>HTML 元素选取</li>
+<li>HTML 元素操作</li>
+<li>CSS 操作</li>
+<li>HTML 事件函数</li>
+<li>JavaScript 特效和动画</li>
+<li>HTML DOM 遍历和修改</li>
+</ul>
+<h4>3、安装</h4>
+<p>有两个版本的 jQuery 可供下载：</p>
+<ul>
+<li>Production version - 用于实际的网站中，已被精简和压缩。        jquery-1.8.3.js</li>
+<li>Development version - 用于测试和开发（未压缩，是可读的代码）  jquery-1.8.3.min.js</li>
+</ul>
+<pre><code class="language-html">&lt;head&gt; 
+    &lt;script src=&quot;jquery-1.10.2.min.js&quot;&gt;&lt;/script&gt;    &lt;!--引用jquery库--&gt;
+&lt;/head&gt; 
+</code></pre>
+<h4>4、初识jQuery</h4>
+<pre><code class="language-html">&lt;head&gt;
+    &lt;title&gt;初识jQuery&lt;/title&gt;
+    &lt;meta charset=&quot;utf-8&quot;&gt;
+    &lt;script src=&quot;jquery-1.8.3.min.js&quot;&gt;&lt;/script&gt;
+    &lt;script type=&quot;text/javascript&quot;&gt;
+        function myclick()
+        {
+            $(&quot;#pid&quot;).hide()   //获取id为pid的标签，并将其隐藏
+        }
+    &lt;/script&gt;
+&lt;/head&gt;
+
+&lt;body&gt;
+    &lt;p id=&quot;pid&quot;&gt;做一个决定，并不难，难的是付诸行动，并且坚持到底。&lt;/p&gt;
+    &lt;input type=&quot;button&quot; name=&quot;&quot; value=&quot;点击&quot; onclick=&quot;myclick()&quot;&gt;
+&lt;/body&gt;
+</code></pre>
+<h3>二、jQuery选择器</h3>
+<p>jQuery 选择器允许对 HTML 元素组或单个元素进行操作。</p>
+<p>jQuery 选择器基于元素的 id、类、类型、属性、属性值等"查找"（或选择）HTML 元素。</p>
+<p>jQuery 中所有选择器都以美元符号开头：$()。 </p>
+<h4>1、基本选择器</h4>
+<h5>1.1 元素选择器</h5>
+<pre><code class="language-js">$(&quot;p&quot;).hide();       // 所有的p标签都被隐藏
+</code></pre>
+<h5>1.2 #id选择器</h5>
+<pre><code class="language-js">$(&quot;#test&quot;);         //id值为test的标签
+</code></pre>
+<h5>1.3 .class选择器</h5>
+<pre><code class="language-js">$(&quot;.test&quot;);         //类名为test的标签
+</code></pre>
+<h5>1.4 *全选择器</h5>
+<pre><code class="language-js">$(&quot;*&quot;);             //所有的标签，全文档
+</code></pre>
+<h5>1.5 多选择器共用</h5>
+<pre><code class="language-js">var p = $(&quot;p.pc&quot;)        //p标签且类名为pc的标签
+
+var p = $(&quot;p#pid&quot;)        //p标签且id为pid的标签
+
+
+var p = $(&quot;div,p&quot;)         //多个标签同时获取，用逗号分隔
+</code></pre>
+<h5>1.6 jQuery对象与DOM对象区别</h5>
+<p>DOM获取元素：</p>
+<pre><code class="language-js">document.getElement...(xxx)  //返回DOM对象
+</code></pre>
+<p>jQuery获取元素：</p>
+<pre><code class="language-js">$(&quot;xxx&quot;)                     //返回jQuery对象
+</code></pre>
+<p><strong>都是对一个或多个标签的封装，都指向一个或多个标签，只是支持的功能不一样，DOM对象和Jquery对象都有各自的方法</strong></p>
+<ul>
+<li>
+<p><strong>jQuery对象与DOM对象相互转换</strong></p>
+</li>
+<li>
+<p>DOM --&gt; jQuery</p>
+<p>```js
+var div = document.getElementById("div_1");   //DOM对象</p>
+<p>var div_jq = $(div)        //jquery对象
+```</p>
+</li>
+<li>
+<p>jQuery --&gt; DOM</p>
+<p>```js
+var div = $(div)        //jquery对象</p>
+<p>var div = div.get(0)      //DOM对象</p>
+<p>var div  = div[0]          //DOM对象
+```</p>
+</li>
+</ul>
+<h4>2、层级选择器</h4>
+<p>最好select1使用id选择</p>
+<h5>2.1 后代选择器 派生选择器</h5>
+<p>$(“selector1 selector2”)  中间有空格     </p>
+<pre><code class="language-js">$(&quot;div .a&quot;);            //选择所有的div，其中样式类为a的后代
+$(&quot;div .a input&quot;);      //选择所有的div，其中样式类为a的后代，再选择这些后代的input后代标签
+</code></pre>
+<h5>2.2 儿子选择器</h5>
+<p>$(“selector1 &gt; selector2”);  中间为大于号 </p>
+<pre><code class="language-js">$(&quot;span &gt; input&quot;);   //所有的span的input子标签
+
+$(&quot;div span&gt;input&quot;); //所有的div下的span的input子标签
+</code></pre>
+<h5>2.3 毗邻</h5>
+<p>$("selector1+selector2")     中间为加号</p>
+<pre><code class="language-js">$(&quot;div+p&quot;) ;  //紧邻div的p标签
+
+$(&quot;div+p+input&quot;)  //紧邻div的p标签紧邻的input标签
+</code></pre>
+<h5>2.4 弟弟</h5>
+<p>$("selector1~selector2")     中间为破折号</p>
+<pre><code class="language-js">$(&quot;div~p&quot;) ;  //紧邻div后的所有p标签
+</code></pre>
+<h4>3、基本过滤选择器</h4>
+<ul>
+<li><strong>：first</strong>   选出匹配到的标签中的第一个标签</li>
+</ul>
+<pre><code class="language-js">var p = $(&quot;div&gt;b&gt;p:first&quot;)
+p.hide()                       //将div下的b标签下的第一个p标签隐藏
+
+
+&lt;div&gt;
+    &lt;b &gt;
+        &lt;p id=&quot;pid&quot; class=&quot;a&quot;&gt;1.做一个决定，并不难，难的是付诸行动，并且坚持到底。&lt;/p&gt;
+        &lt;p id=&quot;pid2&quot;&gt;2.做一个决定，并不难，难的是付诸行动，并且坚持到底。&lt;/p&gt;
+    &lt;/b&gt;
+&lt;/div&gt;
+</code></pre>
+<ul>
+<li><strong>：last</strong>   选出匹配到的标签中的最后一个标签</li>
+</ul>
+<pre><code class="language-js">$(&quot;div&gt;p:last&quot;)   //div标签下的所有p标签中的第一个
+</code></pre>
+<ul>
+<li><strong>：eq(index)</strong>  选出对应index索引值的标签   index从0开始</li>
+</ul>
+<pre><code class="language-js">$(&quot;div&gt;p:eq(1)&quot;)    //div下的所有p标签中 索引值为1的标签
+</code></pre>
+<ul>
+<li><strong>：gt(index)</strong>   选出索引大于index的元素</li>
+</ul>
+<pre><code class="language-js">$(&quot;div&gt;input:gt(1)&quot;);  //div下所有input子标签中索引大于1的
+</code></pre>
+<ul>
+<li><strong>：lt(index)</strong>  选出索引小于index的元素</li>
+</ul>
+<pre><code class="language-js">$(&quot;div&gt;input:lt(1)&quot;);//div下所有input子标签中索引小于1的
+</code></pre>
+<ul>
+<li><strong>：odd</strong>  选出索引值为奇数的元素</li>
+</ul>
+<pre><code class="language-js">$(&quot;div&gt;input:odd&quot;);//div下所有input子标签中索引为1,3,5..的
+</code></pre>
+<p><strong>：even</strong>  选出索引值为偶数的元素</p>
+<pre><code class="language-js">$(&quot;div&gt;input:odd&quot;);//div下所有input子标签中索引为2,4,6..的
+</code></pre>
+<ul>
+<li><strong>：not(selector)</strong>   选出selector不能匹配到的元素</li>
+</ul>
+<pre><code class="language-js">$(&quot;div&gt;input:not(.a)&quot;);  //div下所有input子标签中样式类名不是a的 
+$(&quot;#abc&gt;li:not(#a)&quot;);    //id为abc的标签下的li子标签中id不是a的
+$(&quot;#abc&gt;li:not(:eq(2))&quot;);//id为abc的标签下的li子标签中索引不是2的
+</code></pre>
+<h4>4、内容过滤选择器 （了解）</h4>
+<ul>
+<li><strong>：contains</strong>   模糊匹配 (自己含有，或后代含有)</li>
+</ul>
+<pre><code class="language-js">$(&quot;div:contains('2')&quot;)   div或div下内容包括2的标签
+</code></pre>
+<ul>
+<li><strong>：empty</strong>  没有内容的标签</li>
+</ul>
+<pre><code class="language-js"> $(&quot;p:empty&quot;)  //没有内容的p标签
+</code></pre>
+<ul>
+<li><strong>：parent</strong>  包含子元素或文本内容</li>
+</ul>
+<pre><code class="language-js">$(&quot;p:parent&quot;)   //有文本内容或子标签的p标签
+</code></pre>
+<ul>
+<li><strong>：has(selector)</strong>     拥有某种后代的标签</li>
+</ul>
+<pre><code class="language-js">$(&quot;div:has('p')&quot;)   //有p标签的div标签
+</code></pre>
+<h4>5、属性过滤选择器</h4>
+<ul>
+<li><code>$("[name]")</code>  有name属性的</li>
+<li><code>$("[name='zhj']")</code>  name属性值为zhj的</li>
+<li><code>$("[value='male']")</code>  value属性值为male的</li>
+<li><code>$("[type='text']")</code>  type属性值为text的</li>
+</ul>
+<pre><code class="language-js">$(&quot;div[name='abc']&quot;);               //div标签且name为abc
+</code></pre>
+<h4>6、可见性过滤选择器</h4>
+<ul>
+<li><code>:visible</code>  可见元素</li>
+<li><code>:hidden</code>    隐藏元素</li>
+</ul>
+<pre><code class="language-html">&lt;script type=&quot;text/javascript&quot;&gt;
+    function myclick()
+    {
+        $(&quot;div p:empty&quot;).hide();
+        console.log($(&quot;div p:visible&quot;)); 
+    }
+&lt;/script&gt;
+
+&lt;div&gt;
+    &lt;p id=&quot;pid&quot; class=&quot;a&quot;&gt;1.做一个决定，并不难，难的是付诸行动，并且坚持到底。&lt;/p&gt;
+    &lt;p id=&quot;pid2&quot;&gt;2.做一个决定，并不难，难的是付诸行动，并且坚持到底。&lt;/p&gt;
+    &lt;p&gt;&lt;/p&gt;
+&lt;/div&gt;
+
+&lt;input type=&quot;button&quot; name=&quot;&quot; value=&quot;点击&quot; onclick=&quot;myclick()&quot;&gt;
+</code></pre>
+<p><strong>jQuery对象遍历</strong></p>
+<pre><code class="language-js">var plist = $(&quot;:input&quot;);
+for(var i = 0; i&lt;plist.size();i++)
+{
+    var pd = plist.get(i);      //DOM对象
+    var pq = plist.eq(i);       //jquery对象
+    console.log($(pd).val());
+    console.log(pq.val());
+}
+
+</code></pre>
+<p>或者</p>
+<pre><code class="language-js">var ps = $(&quot;div p&quot;);
+ps.each(function(i){    //i为循环变量 0，1，2...
+    console.log(this)   //this为当前遍历到的每一个DOM对象
+});
+</code></pre>
+<h3>三、jQuery事件</h3>
+<h4>1、事件注册的方式</h4>
+<ul>
+<li>基于标签：和之前JS中使用方式一致,Jquery未加干涉</li>
+<li>基于编程：Jquery提供了全新的API</li>
+</ul>
+<pre><code class="language-js">$(document).ready(function(){
+    $(&quot;#btn_1&quot;).click(function(event){        
+        console.log($(this).val());           //this为当前触发事件的标签的DOM对象
+        console.log(this.value);
+    })
+})
+</code></pre>
+<p><strong>Ready事件</strong></p>
+<p>等价于onload的作用，用于保证代码的执行在页面加载之后</p>
+<pre><code class="language-js">$(document).ready(function(){...});
+$(function(){...})   //简写
+</code></pre>
+<h4>2、jQuery事件函数</h4>
+<table>
+<thead>
+<tr>
+<th>鼠标事件</th>
+<th>键盘事件</th>
+<th>表单事件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>click()</td>
+<td>keypress()</td>
+<td>change()</td>
+</tr>
+<tr>
+<td>dblclick()</td>
+<td>keydown()</td>
+<td>focus()</td>
+</tr>
+<tr>
+<td>mouseover()</td>
+<td>keyup()</td>
+<td>blur()</td>
+</tr>
+<tr>
+<td>mousemove()</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>mouseout()</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3>四、jQuery DOM</h3>
+<p>jQuery 中非常重要的部分，就是操作 DOM 的能力。</p>
+<p>jQuery 提供一系列与 DOM 相关的方法，这使访问和操作元素和属性变得很容易。</p>
+<h4>1、获取内容</h4>
+<ul>
+<li>text() - 设置或返回所选元素的文本内容</li>
+<li>html() - 设置或返回所选元素的内容（包括 HTML 标记）</li>
+<li>val() - 设置或返回表单字段的值</li>
+</ul>
+<pre><code class="language-js">&lt;script &gt;
+    $(function(){
+        $(&quot;#btn&quot;).click(function(){
+            var pe = $(&quot;div&quot;);
+            var text = pe.text();         //获得标签文本内容
+            console.log(text);    
+
+            var html = pe.html();          //获取标签内容（包括HTML标记）
+            console.log(html);
+
+            console.log($(this).val());     //表单value
+
+            $(this).val(&quot;不要点我&quot;);    //修改value值  -- 通过参数  上同
+    })
+})
+
+&lt;/script&gt;
+
+&lt;div&gt;abc
+    &lt;p id=&quot;pid&quot; class=&quot;a&quot;&gt;
+        1.做一个决定，并不难，难的是付诸行动，并且坚持到底。
+    &lt;/p&gt;
+&lt;/div&gt;
+
+&lt;input type=&quot;button&quot; value=&quot;点我&quot; id=&quot;btn&quot;&gt;
+</code></pre>
+<h4>2、获取属性</h4>
+<p>jQuery attr() 方法用于获取属性值。 </p>
+<ul>
+<li><code>attr("属性名")</code>  获取属性名</li>
+<li><code>attr("属性名","属性值")</code>  设置属性值</li>
+<li><code>attr({属性名1:属性值, 属性名2:属性值,...})</code>  一次设置多个属性值</li>
+<li><code>removeAttr("属性名")</code>  删除标签的属性</li>
+<li><code>prop</code>  和attr使用一致，作用一致；但prop在获取bool类型属性时(checked,selected)更友好</li>
+</ul>
+<pre><code class="language-js">$(function(){
+     $(&quot;:input&quot;).click(function(){
+        var attr =  $(&quot;a&quot;).attr(&quot;href&quot;);   //获取href属性值
+        console.log(attr);
+
+     $(&quot;a&quot;).attr(&quot;href&quot;,&quot;http://www.baidu.com&quot;); //修改href属性值
+ })
+
+})
+
+&lt;a href=&quot;http://www.baizhiedu.com&quot; style=&quot;text-decoration: none&quot; target=&quot;_blank&quot;&gt;百知教育&lt;/a&gt;
+&lt;input type=&quot;button&quot; value=&quot;点我&quot;&gt;
+</code></pre>
+<h4>3、添加元素</h4>
+<p>创建标签</p>
+<pre><code class="language-Markdown">$('&lt;p&gt;沙河&lt;/p&gt;')--&gt;jq标签对象
+</code></pre>
+<ul>
+<li>append() - 在被选元素最后一个位置插入内容</li>
+<li>prepend() - 在被选元素的开头插入内容</li>
+<li>after() - 在被选元素之后插入内容</li>
+<li>before() - 在被选元素之前插入内容</li>
+</ul>
+<pre><code class="language-js">&lt;script &gt;
+$(function(){
+     $(&quot;#btn&quot;).click(function(){
+         $(&quot;#div_1&quot;).append(&quot;&lt;p&gt;通过 jQuery，可以很容易地添加新元素/内容。&lt;/p&gt;&quot;)
+     })
+})
+//简便写法:在div内部的最前面加一个p标签
+$('#d1').prepend('&lt;p&gt;沙河&lt;/p&gt;')
+&lt;/script&gt;
+
+&lt;div id=&quot;div_1&quot;&gt;
+    abc
+&lt;/div&gt;
+&lt;input type=&quot;button&quot; value=&quot;添加&quot; id=&quot;btn&quot;&gt;
+</code></pre>
+<h4>4、删除元素</h4>
+<ul>
+<li>remove() - 删除被选元素（及其子元素）</li>
+<li>empty() - 清空元素内容</li>
+</ul>
+<h4>5、jQuery CSS类</h4>
+<ul>
+<li>addClass() - 向被选元素添加一个或多个类 </li>
+<li>removeClass() - 从被选元素删除一个或多个类</li>
+</ul>
+<p>通过添加class实现 当点击button时将div的文本颜色改为blue，字体改为120px。</p>
+<pre><code class="language-js">&lt;!--样式表--&gt;
+&lt;style type=&quot;text/css&quot;&gt;
+    .blue{
+        color: blue;
+        font-size: 120px;
+    }
+&lt;/style&gt;
+
+&lt;!--jquery代码--&gt;
+&lt;script&gt;
+$(function(){
+     $(&quot;#btn&quot;).click(function(){
+         $(&quot;#div_1&quot;).addClass(&quot;blue&quot;)
+     })
+})
+&lt;/script&gt;
+
+&lt;!--HTML--&gt;
+&lt;div id=&quot;div_1&quot;&gt;
+    这是一个文本
+&lt;/div&gt;
+&lt;input type=&quot;button&quot; value=&quot;添加&quot; id=&quot;btn&quot;&gt;
+</code></pre>
+<h4>6、css( )方法</h4>
+<p>css() 方法设置或返回被选元素的一个或多个样式属性。 </p>
+<ul>
+<li><code>css("样式属性名")</code> 获取样式属性值 </li>
+<li><code>css("样式属性名"，"样式属性值")</code> 设置样式属性值</li>
+<li><code>css({"样式属性名1":"样式属性值","样式属性名2":"样式属性值",..})</code> 设置多个样式属性值</li>
+</ul>
+<pre><code class="language-js">$(&quot;#div_1&quot;).css(&quot;color&quot;,&quot;blue&quot;);          //设置css样式属性值
+console.log($(&quot;#div_1&quot;).css(&quot;color&quot;));    //获取css样式属性值
+$(&quot;#div_1&quot;).css({&quot;background-color&quot;:&quot;blue&quot;,&quot;color&quot;:&quot;white&quot;,&quot;font-size&quot;:&quot;50px&quot;}); //一次设置多个属性
+</code></pre>
+<p><strong>补充(了解)：</strong></p>
+<p>使用 on() 方法添加的事件处理程序适用于当前及未来的元素（比如由脚本创建的新元素）。 </p>
+<pre><code class="language-js">//ul 给所有的内部li加点击事件     
+$('#u1').on('click','li',function () {
+         console.log(this)
+  })
+</code></pre>
+<pre><code>&lt;script src=&quot;https://code.jquery.com/color/jquery.color-2.2.0.min.js&quot; integrity=&quot;sha256-aSe2ZC5QeunlL/w/7PsVKmV+fa0eDbmybn/ptsKHR6I=&quot; crossorigin=&quot;anonymous&quot;&gt;&lt;/script&gt;
+</code></pre>
+<p><strong>动画(了解)：</strong></p>
+<pre><code class="language-js">//$('div').hide(3000)
+        // $('div').toggle(3000)
+        // $('div').slideUp(3000)
+        // $('div').slideToggle(3000)
+        // $('div').fadeIn(3000,0.1)
+        // $('div').fadeToggle(3000,function () {
+        //     alert('hehe')
+        // })
+</code></pre>
+<pre><code class="language-markdo">获取上一个兄弟 prev()
+获取下一个兄弟 next()
+获取父标签 parent()
+获取子标签 children()
+.eq(index)选择索引为index的jquery对象
+</code></pre><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>windows子系统ubuntu安装docker - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>windows子系统ubuntu安装docker</h1><div class="meta">2024-01-08</div><h1>windows子系统ubuntu安装docker</h1>
+<h2>Ubuntu 22.04安装docker</h2>
+<p>访问docker 官网，获取ubuntu安装命令:</p>
+<h4>1.先删除旧版本</h4>
+<pre><code>sudo apt-get remove docker docker-engine docker.io containerd runc
+</code></pre>
+<h4>2.更新 ubuntu 更新数据源列表</h4>
+<pre><code>sudo apt-get update
+</code></pre>
+<h4>3.安装 https 请求库</h4>
+<pre><code>sudo apt-get install \
+    ca-certificates \
+    curl \
+    gnupg \
+    lsb-release
+</code></pre>
+<h4>4.添加Docker的官方GPG密钥</h4>
+<pre><code>sudo mkdir -p /etc/apt/keyrings
+curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo gpg --dearmor -o /etc/apt/keyrings/docker.gpg
+</code></pre>
+<h4>5.使用以下命令设置存储库</h4>
+<pre><code>echo \
+  &quot;deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu \
+  $(lsb_release -cs) stable&quot; | sudo tee /etc/apt/sources.list.d/docker.list &gt; /dev/null
+
+</code></pre>
+<h4>6.安装docker 引擎</h4>
+<pre><code>sudo apt-get update
+sudo apt-get install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+</code></pre>
+<h4>7. 测试安装docker 是否成功</h4>
+<pre><code>sudo docker run hello-world
+</code></pre>
+<h3>报错信息</h3>
+<p class="img-note">（图片：原外链图床 / 本地路径图片已移除）</p>
+
+<pre><code class="language-text">https://blog.csdn.net/lupengfei1009/article/details/94637398
+</code></pre>
+<h3>Ubantu 报错：System has not been booted with systemd as init system (PID 1). Can‘t operate.</h3>
+<p>WSL 中暂时不支持 systemctl，所以使用下面的命令会报错。</p>
+<pre><code>sudo systemctl
+</code></pre>
+<p>报错信息为</p>
+<blockquote>
+<p>System has not been booted with systemd as init system (PID 1). Can't operate.
+Failed to connect to bus: Host is down</p>
+</blockquote>
+<p>使用service</p>
+<h2>换wsl2</h2>
+<p class="img-note">（图片：原外链图床 / 本地路径图片已移除）</p><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

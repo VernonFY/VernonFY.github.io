@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nmap的学习使用 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>nmap的学习使用</h1><div class="meta">2022-05-26<span class="tag">nmap</span></div><h1>nmap的学习使用</h1>
+<pre><code>nmap -T4 -A -sS -vv -Pn 
+</code></pre>
+<h1>目标说明</h1>
+<p><code>-iL</code> 从已有的ip列表文件中读取并扫描</p>
+<p><code>-iR+扫描数量</code> 随机选择目标进行扫描</p>
+<p><code>--exclude+ip</code> 不扫描此ip</p>
+<h1>主机发现</h1>
+<p><code>-sL</code> 列出要扫描的ip</p>
+<p><code>-sn</code> 不进行端口扫描</p>
+<p><strong><code>-Pn</code> 将所有主机都默认为在线，跳过主机发现</strong></p>
+<p><code>-PS/PA/PU/PY</code> 使用TCP、SYN/ACK、udp或SCTP协议去发现端口</p>
+<p><code>-PE/PP/PM</code>：使用ICMP响应（echo）、时间戳或子网掩码请求来发现探测</p>
+<p><code>-PO</code> 使用IP协议的ping</p>
+<p><code>-n</code> 不做DNS解析</p>
+<p><code>-R</code> 总是做DNS反向解析</p>
+<p><code>--dns-servers</code>指定自定义的DNS服务器</p>
+<p><code>--system-dns</code> 使用操作系统的DNS</p>
+<p><code>--traceroute</code> 追踪每台主机的跳转路径</p>
+<h1>扫描技术</h1>
+<p><strong><code>-sS/sT/sA/sW/sM</code>：使用SYN、TCP、全连接Connect()、ACK、Window、Maimon来进行扫描</strong></p>
+<p><code>-sU</code> UDP扫描</p>
+<p><code>-sN/sF/sX</code> 使用TCP Null(无flag)、FIN、Xmas（FIN+Push+Urgent）扫描</p>
+<p><code>--scanflags +flags</code> 自定义TCP扫描的flags</p>
+<p><code>-sI</code> 僵尸机扫描</p>
+<p><code>-sY/sZ</code> 使用SCTP协议的INIT/COOKIE-ECHO扫描</p>
+<p><code>-sO</code> 进行IP协议扫描</p>
+<p><code>-b &lt;FTP relay host&gt;</code>：指定FTP中继主机进行FTP反弹扫描
+端口说明和扫描规则
+<code>-p</code> 只扫描指定的端口</p>
+<p><code>--exclude-ports</code> 不对此端口进行扫描</p>
+<p><strong><code>-F</code> 快速模式，扫描比默认端口数量更少的端口</strong></p>
+<p><code>-r</code> 有序地扫描端口而不是随机地扫描</p>
+<p><code>--top-ports &lt;number&gt;</code> 扫描排名指定的数字前几位的最常用的端口</p>
+<p><code>--port-ratio &lt;ratio&gt;</code> 扫描比输入的比例更常用的端口</p>
+<h1>服务、版本探测</h1>
+<p><strong><code>-sV</code>：探测开启的端口来获取服务、版本信息</strong></p>
+<p><code>--version-intensity &lt;level&gt;</code>：设置探测服务、版本信息的强度</p>
+<p><code>--version-light</code>：强度为2的探测强度</p>
+<p><code>--version-all</code>：强度为9的探测强度</p>
+<p><code>--version-trace</code>：将扫描的具体过程显示出来</p>
+<h1>脚本扫描</h1>
+<p><code>-sC</code>：等同于–script=default</p>
+<p><code>--script=&lt;Lua scripts&gt;</code>：指定使用Lua脚本进行扫描</p>
+<p><code>--script-args=&lt;n1=v1,[n2=v2,...]&gt;</code>：指定脚本的参数</p>
+<p><code>--script-args-file=filename</code>：指定提供脚本参数的文件</p>
+<p><code>--script-trace</code>：显示全部发送和收到的数据</p>
+<p><code>--script-updatedb</code>：更新脚本的数据库</p>
+<p><code>--script-help=&lt;Lua scripts&gt;</code>：显示脚本的相关信息</p>
+<h1>系统探测</h1>
+<p><strong><code>-O</code>：进行系统探测</strong></p>
+<p><code>--osscan-limit</code>：限制系统探测的目标，如只探测Linux系统</p>
+<p><code>--osscan-guess</code>：更侵略性地猜测系统</p>
+<h1>定时和性能</h1>
+<p><strong><code>-T&lt;0-5&gt;</code>：设置时序模块，越高越快</strong></p>
+<p><code>--min-hostgroup/max-hostgroup &lt;size&gt;</code>：指定最小、最大的并行主机扫描组大小</p>
+<p><code>--min-parallelism/max-parallelism &lt;numprobes&gt;</code>：指定最小、最大并行探测数量</p>
+<p><code>--min-rtt-timeout/max-rtt-timeout/initial-rtt-timeout &lt;time&gt;</code>：指定最小、最大的扫描往返时间</p>
+<p><code>--max-retries &lt;tries&gt;</code>：指定最大的重发扫描包的次数</p>
+<p><code>--host-timeout &lt;time&gt;</code>：指定超时时间</p>
+<p><code>--scan-delay/--max-scan-delay &lt;time&gt;</code>：指定每次探测延迟多长时间，即两次探测之间间隔多少时间</p>
+<p><code>--min-rate &lt;number&gt;</code>：最小的发包速率</p>
+<p><code>--max-rate &lt;number&gt;</code>：最大的发包速率</p>
+<h1>防火墙、IDS绕过和欺骗</h1>
+<p><code>-f; --mtu &lt;val&gt;</code>：设置MTU最大传输单元</p>
+<p><strong><code>-D &lt;decoy1,decoy2[,ME],...&gt;</code>：伪造多个IP地址和源地址一同发送包，从而隐藏在众多的IP地址中而不易被发现</strong></p>
+<p><code>-S &lt;IP_Address&gt;</code>：伪造源地址</p>
+<p><code>-e &lt;iface&gt;</code>：使用指定的接口</p>
+<p><code>-g/--source-port &lt;portnum&gt;</code>：使用指定的源端口</p>
+<p><code>--proxies &lt;url1,[url2],...&gt;</code>：指定代理服务器进行扫描</p>
+<p><code>--data &lt;hex string&gt;</code>：在发送包的数据字段中追加自定义的十六进制字符串</p>
+<p><code>--data-string &lt;string&gt;</code>：在发送包的数据字段中追加自定义的ASCII字符串</p>
+<p><code>--data-length &lt;num&gt;</code>：在发送包的数据字段中追加随机的数据</p>
+<p><code>--ip-options &lt;options&gt;</code>：使用指定的IP选项发送包</p>
+<p><code>--ttl &lt;val&gt;</code>：设置TTL值</p>
+<p><code>--spoof-mac &lt;mac address/prefix/vendor name&gt;</code>：伪造源Mac地址</p>
+<p><code>--badsum</code>：发送伪造TCP/UDP/SCTP校验和Checksum的数据包</p>
+<h1>输出</h1>
+<p><code>-oN/-oX/-oS/-oG &lt;file&gt;</code>：分别输出正常、XML、s|</p>
+<h1>杂项</h1>
+<p><code>-6</code>：扫描IPv6的地址</p>
+<p><code>-A</code>：一次扫描包含系统探测、版本探测、脚本扫描和跟踪扫描</p>
+<p><code>--datadir &lt;dirname&gt;</code>：指定自定义的数据文件位置</p>
+<p><code>--send-eth/--send-ip</code>：使用原始以太网帧或IP数据包发送</p>
+<p><code>--privileged</code>：假设用户有全部权限</p>
+<p><code>--unprivileged</code>：假设用户缺少原始套接字权限</p>
+<p><strong><code>-V</code>：输出版本号</strong></p>
+<p><code>-h</code>：输出帮助信息</p><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>德机euserv一键部署 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>德机euserv一键部署</h1><div class="meta">2024-06-28<span class="tag">euserv</span><span class="tag">永久免费服务器</span></div><h2>Euserv服务器</h2>
+<p>Euserv一键安装教程</p>
+<p>首选需要一个EUserv的免费实例，怎么注册油管上有很多教程，我这里就不多说了。</p>
+<p>用SSH登录后</p>
+<p>第一步输入</p>
+<pre><code>echo -e &quot;nameserver 2001:67c:2b0::4\nnameserver 2001:67c:2b0::6&quot; &gt; /etc/resolv.conf
+</code></pre>
+<p>第二步安装wget、curl</p>
+<pre><code>Centos
+yum update &amp;&amp; yum install -y wget curl
+Debian
+apt update &amp;&amp; apt install wget curl -y
+Ubuntu
+apt-get update &amp;&amp; apt-get install wget -y
+</code></pre>
+<p>第三步安装WARP</p>
+<pre><code>wget -N https://cdn.jsdelivr.net/gh/fscarmen/warp/menu.sh &amp;&amp; bash menu.sh [option] [lisence]
+</code></pre>
+<p>选为 ipv6 only 添加 ipv4</p>
+<p>选免费</p>
+<p>选IPV4优先</p>
+<p>第四步输入mack a 的一键脚本</p>
+<pre><code>wget -P /root -N --no-check-certificate &quot;https://raw.githubusercontent.com/mack-a/v2ray-agent/master/install.sh&quot; &amp;&amp; chmod 700 /root/install.sh &amp;&amp; /root/install.sh
+</code></pre>
+<p>智能解析DNS服务，我选择N</p>
+<p>安装成功复制一下代码就OK了</p><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

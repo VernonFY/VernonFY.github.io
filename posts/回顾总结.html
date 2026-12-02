@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>回顾总结 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>回顾总结</h1><div class="meta">2024-10-07</div><p>orm</p>
+<pre><code class="language-markdown">一个class -&gt; 一张表
+一个model对象-&gt; 一行数据
+一个属性-&gt;一列数据
+</code></pre>
+<p>model层开发流程</p>
+<pre><code class="language-Markdown">创建app
+挂载app
+settings.py 配置数据库 引擎 ....键值对
+去app下的models文件 书写model类(属性对应的是列名,值是models.对象)
+    float-&gt;double text-&gt;longtext char-&gt;varchar Bloon-&gt;tinyint  
+生成迁移记录 python manage.py makemigrations 
+执行迁移 python manage.py migrate
+</code></pre>
+<p>元数据</p>
+<pre><code class="language-Markdown">在model类中再定义一个类 Meta
+    db_table='新表名'
+    unique_together='元祖'或者二维元祖
+    ordering=['name'] 降序:-
+</code></pre>
+<p>字段参数</p>
+<pre><code class="language-Markdown">null=True 可以为空
+defualt='hehe' 默认 不可以作用于数据库
+db_index=True 添加索引
+unique=True 设置为唯一
+</code></pre>
+<p>增</p>
+<pre><code class="language-Markdown">1. 创建model对象 User(参数)
+    model对象要.save()
+2. 使用queryset的create()创建
+    User.objects.create(参数)
+</code></pre>
+<p>删除</p>
+<pre><code class="language-markdown">1. 获取到model对象
+        user = User.objects.get(pk=1).delete()
+        user = User.objects.filter(pk=1)[0].delete()
+</code></pre>
+<p>修改</p>
+<pre><code class="language-Markdown">1. 获取到model对象
+        user = User.objects.get(pk=1)
+        user.name = 'sun'
+        user.save()
+</code></pre>
+<p>查询</p>
+<pre><code class="language-Markdown">1. 所有的查询操作(调用方法)都是queryset对象调用的
+2. 查询方法
+    1.get() -&gt; 只能返回一条数据(否则报错) 一个model对象
+    2.all() -&gt; 返回所有数据 一个queryset对象 里面盛放所有的model对象
+    3.filter() -&gt; 一个queryset对象  如果没有查到数据 返回一个空queryset
+    4.exclude() -&gt; 与filter相反
+    5.count() -&gt; int 返回的查询结果的条目数
+    6.values() -&gt; 一个queryset对象 每一行数据都是一个字典 values里可以传参数 
+    values('name')
+    7.order_by() -&gt; 选择排序方式 order_by('name')  降序:-
+    8.aggregate() -&gt; aggregate(聚合函数) 
+        User.objects.all().aggregate(mm=Max('age')) --&gt; 字典['mm']--&gt;取值
+        查询queryset中的最大年龄
+    9.annotate()
+        分组
+        语法
+        User.objects.values().annotate()
+        以什么分组values里就写什么 
+        eg: 以年龄分组
+            User.objects.values('age').annotate()
+        eg: 以年龄分组,求每个年龄组中的最大年龄
+            User.objects.values('age').annotate(Max('age'))
+</code></pre><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

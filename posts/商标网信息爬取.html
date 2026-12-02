@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>商标网信息爬取 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>商标网信息爬取</h1><div class="meta">2020-10-09<span class="tag">爬虫</span></div><p>商标网信息爬取,网站http://wsgg.sbj.cnipa.gov.cn:9080/tmann/annInfoView/annSearchDG.html</p>
+<h2>商标网信息爬取</h2>
+<pre><code class="language-python">import MySQLdb
+import requests
+num = 1713
+n = 0
+url = &quot;http://wsgg.sbj.cnipa.gov.cn:9080/tmann/annInfoView/annSearchDG.html&quot;
+headers = {
+    'user-agent':'Mozilla/5.0 (Windows NT 6.1; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/71.0.3578.80 Safari/537.36'
+}
+for annnum in range(50):
+    data = {
+        'page':'1',
+        'rows':'400000',
+        'annNum':str(num),
+        'annType':'',
+        'tmType':'',
+        'coowner':'',
+        'recUserName':'',
+        'allowUserName':'',
+        'byAllowUserName':'',
+        'appId':'',
+        'appIdZhiquan':'',
+        'bfchangedAgengedName':'',
+        'changeLastName':'',
+        'transferUserName':'',
+        'acceptUserName':'',
+        'regName':'',
+        'tmName':'',
+        'intCls':'',
+        'fileType':'',
+        'totalYOrN':'true',
+        'appDateBegin':'',
+        'appDateEnd':'',
+        'agentName':'',
+    }
+    num -= 1
+    print(data)
+    res = requests.post(url,data=data,headers=headers).json()
+    # 1.连接数据库
+    conn = MySQLdb.connect(
+        host='localhost',
+        port=3306,
+        user='root',
+        password='123456',
+        db='spider',
+        charset='utf8'
+    )
+    cursor = conn.cursor()
+    for i in res['rows']:
+        try:
+            # sql1 = 'SELECT count(*) from brand1'
+            # cursor.execute(sql1)
+            # 2.准备sql语句
+            sql = 'INSERT IGNORE INTO brand1 VALUES(%s,%s,%s)'
+            # 3.执行sql
+            cursor.execute(sql, [i['tm_name'], i['reg_num'], i['reg_name']])
+            conn.commit()
+            n += 1
+            print(n)
+        except Exception as e:
+            print(f'存入数据失败，原因：{e}')
+</code></pre><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

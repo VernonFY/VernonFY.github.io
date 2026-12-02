@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>drf-day3 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>drf-day3</h1><div class="meta">2024-10-07</div><h1>drf-day3</h1>
+<h2>1. 知识回顾补充</h2>
+<h3>回顾</h3>
+<pre><code class="language-markdown">1. request: 获取请求中所包含的参数
+2. render: 决定了数据以何种的形式返回到前端
+3. parser: 指定了视图可以接受前端传递什么类型的参数
+4. 异常的处理: 解析了drf的异常时如何进行处理的
+5. Response:  指定了响应请求的状态码
+6. 序列化器: 将从数据库中查询的数据转换成json字符串来响应到前台
+        序列化: 自定义属性: SerializerMethodField自定义字段
+    反序列化: 将从前端获取的数据保存至数据库
+        对前端提交的数据进行安全校验
+        在保存对象时重写`create()`方法来完成对象的保存
+</code></pre>
+<h3>钩子函数</h3>
+<blockquote>
+<p>在使用<code>create()</code>方法去保存数据之前,可使用DRF提供的全局钩子以及局部钩子对数据进行自定义校验</p>
+</blockquote>
+<pre><code class="language-python">class EmployeeDeSerializer(serializers.Serializer):
+    &quot;&quot;&quot;
+    反序列化: 将前端提交的数据保存到数据库
+    1. 需要前端提供哪些字段
+    2. 对字段进行安全校验
+    3. 有没有字段需要额外的校验
+    反序列化不需要自定义字段
+    &quot;&quot;&quot;
+
+    # 添加校验规则
+    username = serializers.CharField(
+        max_length=3,
+        min_length=2,
+        error_messages={
+            &quot;max_length&quot;: &quot;长度太长了&quot;,
+            &quot;min_length&quot;: &quot;长度太短了&quot;,
+        }
+    )
+    password = serializers.CharField()
+    phone = serializers.CharField()
+
+    re_pwd = serializers.CharField()
+
+    # TODO 钩子函数  在create方法执行之前,DRF提供了两个钩子函数来对数据进行校验
+
+    # 全局钩子 获取所有需要序列化的字段
+    def validate(self, attrs):
+        # 验证两次密码是否一致
+        pwd = attrs.get(&quot;password&quot;)
+        re_pwd = attrs.pop(&quot;re_pwd&quot;)
+
+        # 自定义规则  两次密码不一致则不能创建员工
+        if pwd != re_pwd:
+            raise exceptions.ValidationError(&quot;两次密码不一致&quot;)
+
+        return attrs
+
+    # 局部钩子  对某一个字段进行验证
+    def validate_username(self, value):
+
+        # 自定义用户名的校验规则
+        if &quot;1&quot; in value:
+            raise exceptions.ValidationError(&quot;用户名有误&quot;)
+
+        # 如果用户名存在 则不能保存
+        emp = Employee.objects.filter(username=value)
+        if emp:
+            raise exceptions.ValidationError(&quot;用户名已存在&quot;)
+
+        return value
+
+    # 如果想要完成对象的新增 必须重写create方法
+    # self是序列化器对象  validated_data需要保存的数据
+    def create(self, validated_data):
+        # print(validated_data.get(&quot;phone&quot;))
+        return Employee.objects.create(**validated_data)
+</code></pre>
+<h2>2. 模型设计</h2>
+<h3>表设计</h3>
+<p><img alt="1603938320536" src="assets/1603938320536.png" /></p>
+<h3>抽象表(基表)</h3>
+<blockquote>
+<p>可以把多张表共有的字段抽取出来作为基表,</p>
+</blockquote>
+<pre><code class="language-python">class BaseModel(models.Model):
+    is_delete = models.BooleanField(max_length=128)
+    create_time = models.DateTimeField(auto_now_add=True)
+    status = models.BooleanField(default=True)
+
+    class Meta:
+        # 原元数据中声明此字段后  不会再数据库为此表创建对应的表结构
+        # 其他模型在继承此模型后,可以继承表中的字段
+        abstract = True
+
+</code></pre>
+<h2>3. 序列化器之ModelSerializer</h2>
+<h3>ModelSerializer使用方式</h3>
+<pre><code class="language-python">class BookModelSerializer(serializers.ModelSerializer):
+    class Meta:
+        # 指定当前序列化器类要序列化的模型
+        model = Book
+
+        # 指定我要序列化的字段
+        # fields = (&quot;book_name&quot;, &quot;price&quot;, &quot;pic&quot;)
+
+        # 可以直接序列化所有字段
+        # fields = &quot;__all__&quot;
+
+        # 指定不展示哪些字段
+        exclude = (&quot;is_delete&quot;, &quot;status&quot;, &quot;create_time&quot;)
+
+        # 指定查询的深度
+        # depth = 1
+</code></pre>
+<h3>ModelSerializer自定义字段</h3>
+<blockquote>
+<p>在序列化器要序列化的模型中提供类方法作为序列化器的自定义属性来展示</p>
+</blockquote>
+<pre><code class="language-python">class Book(BaseModel):
+    book_name = models.CharField(max_length=128)
+    price = models.DecimalField(max_digits=6, decimal_places=2)
+    pic = models.ImageField(upload_to=&quot;img&quot;, default=&quot;img/1.jpg&quot;)
+    publish = models.ForeignKey(to=&quot;Press&quot;, on_delete=models.CASCADE, db_constraint=False,
+                                related_name=&quot;books&quot;)
+    authors = models.ManyToManyField(to=&quot;Author&quot;, db_constraint=False, related_name=&quot;books&quot;)
+
+    class Meta:
+        db_table = &quot;bz_book&quot;
+        verbose_name = &quot;图书&quot;
+        verbose_name_plural = verbose_name
+
+    def __str__(self):
+        return self.book_name
+
+    # @property
+    # def aaa(self):
+    #     return &quot;aaa&quot;
+
+    # 自定义序列化属性
+    @property
+    def press_name(self):
+        return self.publish.press_name
+
+    @property
+    def author_list(self):
+        return self.authors.values(&quot;author_name&quot;, &quot;age&quot;, &quot;detail__phone&quot;)
+</code></pre>
+<h3>序列化多表查询</h3>
+<blockquote>
+<ol>
+<li>序列化器嵌套夺表查询时, 必须指定的外键的名称,且需要早fields中使用它</li>
+<li>如果嵌套的序列化器不是外键,则无法完成查询</li>
+</ol>
+</blockquote>
+<pre><code class="language-python">class PressModelSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Press
+        fields = (&quot;press_name&quot;, &quot;pic&quot;, &quot;address&quot;)
+
+
+class BookModelSerializer(serializers.ModelSerializer):
+    # 不推荐使用这种自定义的方式
+    # aaa = serializers.SerializerMethodField()
+    #
+    # def get_aaa(self, obj):
+    #     return &quot;aaa&quot;
+
+    # TODO 自定义连表查询  查询图书时可以将图书对应的出版社的信息查询出来
+    # 在一个序列化器内可以嵌套另外一个序列化器类来完成多表查询
+    # 序列化器对应的字段必须是当前模型类中的外键
+    publish = PressModelSerializer()
+
+    class Meta:
+        # 指定当前序列化器类要序列化的模型
+        model = Book
+
+        # 指定我要序列化的字段
+        fields = (&quot;book_name&quot;, &quot;price&quot;, &quot;pic&quot;, &quot;publish&quot;)
+</code></pre>
+<h2>4. ModelSerializer反序列化</h2>
+<h3>反序列化器的定义</h3>
+<blockquote>
+<p><code>ModelSerializer</code>内部自己实现了<code>create()</code>方法去保存对象, 无需开发者自己重写</p>
+<p><code>extra_kwargs</code>: 可以通过此参数为反序列化器添加校验规则</p>
+<p><code>全局钩子</code>与<code>局部钩子</code>同样可以自定义校验规则</p>
+<p><code>fields</code>中所标注的字段必须提供对应的值</p>
+</blockquote>
+<pre><code class="language-python">class BookDeModelSerializer(serializers.ModelSerializer):
+    &quot;&quot;&quot;反序列化器&quot;&quot;&quot;
+
+    class Meta:
+        model = Book
+        fields = (&quot;book_name&quot;, &quot;price&quot;, &quot;publish&quot;, &quot;authors&quot;)
+
+        # 添加DRF提供的默认校验规则
+        extra_kwargs = {
+            &quot;book_name&quot;: {
+                &quot;required&quot;: True,  # 必填字段
+                &quot;min_length&quot;: 2,  # 最小长度
+                &quot;error_messages&quot;: {
+                    &quot;required&quot;: &quot;图书名必须提供&quot;,
+                    &quot;min_length&quot;: &quot;图书名不能少于两个字符&quot;,
+                }
+            },
+            &quot;price&quot;: {},
+        }
+
+    def validate(self, attrs):
+        print(attrs)
+        return attrs
+
+    def validate_book_name(self, obj):
+        print(obj)
+        return obj
+</code></pre>
+<h3>序列化器与反序列化器整合</h3>
+<blockquote>
+<p><code>fields</code>需要填写参与序列化与反序列化的字段的<code>并集</code></p>
+<p>在<code>extra_kwargs</code>中可以通过<code>read_only</code>与<code>write_only</code>来指定字段只参与序列化或者只参与反序列化</p>
+<p><code>全局钩子与局部钩子</code>仍然可以正常使用</p>
+</blockquote>
+<pre><code class="language-python">class BookModelSerializerV2(serializers.ModelSerializer):
+    class Meta:
+        model = Book
+        # fields应该写哪些字段  应该填写序列化与反序列化所需字段的并集
+        fields = (&quot;book_name&quot;, &quot;price&quot;, &quot;publish&quot;, &quot;authors&quot;, &quot;pic&quot;)
+
+        extra_kwargs = {
+            &quot;book_name&quot;: {
+                &quot;required&quot;: True,  # 必填字段
+                &quot;min_length&quot;: 2,  # 最小长度
+                &quot;error_messages&quot;: {
+                    &quot;required&quot;: &quot;图书名必须提供&quot;,
+                    &quot;min_length&quot;: &quot;图书名不能少于两个字符&quot;,
+                }
+            },
+            # 指定某个字段只参与序列化
+            &quot;pic&quot;: {
+                &quot;read_only&quot;: True
+            },
+            # 指定某个字段只参与反序列化
+            &quot;publish&quot;: {
+                &quot;write_only&quot;: True
+            },
+            &quot;authors&quot;: {
+                &quot;write_only&quot;: True
+            },
+        }
+
+    def validate(self, attrs):
+        print(attrs)
+        return attrs
+
+    def validate_book_name(self, obj):
+        print(obj)
+        return obj
+</code></pre>
+<h2>5. 接口API</h2>
+<h3>更新单个对象整体</h3>
+<blockquote>
+<p>修改对象时,在调用序列化器验证数据时必须指定<code>instance</code>关键字
+在调用serializer.save() 底层是通过<code>ModelSerializer</code>内部的<code>update()</code>方法来完成的更新</p>
+<p>可以在序列化器通过重写<code>update()</code>方法来完成自定义更新</p>
+</blockquote>
+<h3>更新单个对象局部</h3>
+<blockquote>
+<p>更新单个局部只需要指定参数<code>partial=True</code>即可</p>
+</blockquote>
+<h2>6. ModelSerializer与Serializer</h2>
+<blockquote>
+<p><code>ModelSerializer</code>在<code>Serializer</code>的基础上定制了更多的功能</p>
+<ol>
+<li>在序列化<code>ModelSerializer</code>内部自己实现了<code>create()</code>方法与<code>update()</code>方法,在更新以及新增对象时无需自己实现逻辑</li>
+<li>序列化器数据的校验方式以及字段的自定义方式有所不同</li>
+</ol>
+</blockquote>
+<h1>作业</h1>
+<pre><code class="language-markdown">1. 掌握全局钩子与局部钩子的使用方式 ModelSerializer
+
+2. 掌握常见接口的开发
+    查询单个 查询所有
+    删除单个 删除所有
+    新增单个 新增所有
+    局部修改单个 整个修改单个
+3. Django 抽象表的概念
+</code></pre><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

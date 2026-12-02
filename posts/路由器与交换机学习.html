@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>路由器与交换机学习 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>路由器与交换机学习</h1><div class="meta">2024-10-25<span class="tag">路由器;交换机</span></div><p>OSI模型</p>
+<p>物理层-&gt;数据链路层-&gt;网络层-&gt;传输层-&gt;会话层-&gt;表示层-&gt;应用层</p>
+<p><img alt="1729828558832" src="assets/1729828558832.png" /></p>
+<p><strong>路由器工作在网络层,主要是根据ip地址寻址,路由器可以处理TCP/IP协议</strong></p>
+<p><strong>交换机根据MAC地址寻址,数据链路层</strong></p>
+<p><strong>路由器可以把一个IP分配给很多个主机使用，这些主机对外只表现出一个IP。交换机可以把很多主机连起来，这些主机对外各有各的IP。</strong> </p>
+<p><strong>三层交换机同样可以有路由的功能，而且比低端路由器的转发速率更快。三层交换机就是具有部分路由器功能的交换机，工作在OSI网络标准模型的第三层：网络层。</strong> 一次路由，多次转发。 </p>
+<p>VLAN即虚拟局域网，是一种通过将局域网内的设备逻辑地而 不是物理地划分成一个个网段从而实现虚拟工作组的新兴技术。</p>
+<p>VLAN 在交换机上的实现方法，可以大致划分为 2 大类：
+1）基于端口划分的静态 VLAN；
+2） 基于 MAC 地址|IP 等划分的动态 VLAN；当前主要是静态 VLAN 的实现。</p>
+<h2><strong>ARP 的解析过程。</strong></h2>
+<p>ARP 用于把一个已知的 IP 地址解析成 MAC 地址，以便在 MAC 层通信。</p>
+<p>为了确定目标的 MAC 地址，首先查找 ARP 缓存表。</p>
+<p>如果要查找的 MAC 地址不在表中，ARP 会发送一个广 播，从而发现目的地的 MAC 地址，并记录到 ARP 缓存表中以便下次查找。</p><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

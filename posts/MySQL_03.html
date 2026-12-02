@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MySQL_03 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>MySQL_03</h1><div class="meta">2024-10-07</div><h1>MySQL_03</h1>
+<h3>一、关联关系</h3>
+<h4>1、概述</h4>
+<p>在实际的项目开发中，会有很多数据表，而且表之间不是孤立的，是存在关联关系的。关联关系的搭建是通过 <strong>外键</strong> 完成的。</p>
+<p>设计部门表和员工表 （部门包含员工，员工从属于部门）。</p>
+<pre><code class="language-markdown"># 加强员工表和部门表之间的关联关系：
+1. 建表时，就要能够看出这两个表之间的关系
+2. 员工的dept_id的取值应该限制在部门表中的某一个id范围内，不能超出这个范围
+# 如何实现上述的需求：外键
+</code></pre>
+<h4>2、外键使用</h4>
+<p>外键语法：</p>
+<pre><code class="language-mysql">FOREIGN KEY(自己的列名) REFERENCES 对方表名（对方主键名）
+            dept_id                t_department(id)
+</code></pre>
+<p>示例</p>
+<pre><code class="language-mysql">create table t_department(
+    id int auto_increment primary key,
+    ...
+)ENGINE InnoDB default charset utf8;
+
+create table t_employee(
+    id int auto_increment primary key,
+    ...
+    dept_id int,
+    FOREIGN key(dept_id) REFERENCES t_department(id)   # 约束外键的值只能是t_department表中已存在的id值
+)ENGINE InnoDB default charset utf8;
+</code></pre>
+<p><img alt="foreign_key" src="MySQL_03.assets/foreign_key.png" /> </p>
+<ol>
+<li>
+<p><strong>外键列的类型要和对方主键列类型保持一致</strong></p>
+</li>
+<li>
+<p><strong>外键列中的值必须是对方主键列中值的子集</strong>  </p>
+</li>
+<li>
+<p><strong>插入数据时先插入主表</strong>  (主从关系：员工是属于部门，部门包含员工)</p>
+</li>
+<li>
+<p><strong>删除 数据时先删除从表</strong> (ops:有外键的一方为从表) </p>
+</li>
+</ol>
+<h4>3、关系种类</h4>
+<h5>3.1 一对一</h5>
+<pre><code class="language-mysql">-- 外键 + 唯一  --   
+
+create table person(
+    id int primary key auto_increment,
+    name varchar(20) unique,
+    age tinyint,
+)ENGINE=INNODB DEFAULT CHARSET=utf8;
+
+create table passport(
+    id int primary key auto_increment,
+    note varchar(20),
+    expire TINYINT not null,
+    persion_id int,
+    FOREIGN KEY(person_id) REFERENCES person(id), #外键
+    unique(persion_id) #唯一
+)ENGINE=INNODB DEFAULT CHARSET=utf8 auto_increment=10000;
+</code></pre>
+<h5>3.2 一对多</h5>
+<pre><code class="language-markdown"># 一对多关系中，外键是放在多的这一方，员工表中
+#  或 应该把外键放在从表放
+</code></pre>
+<pre><code class="language-mysql">-- 外键 --
+create table t_department( 1
+    id int primary key auto_increment,
+    title varchar(20) unique,
+    note varchar(20)
+)ENGINE=INNODB DEFAULT CHARSET=utf8;
+
+create table t_employee( *
+    id int primary key auto_increment,
+    name varchar(20) unique,
+    age TINYINT not null,
+    dept_id int not null,
+    FOREIGN KEY(dept_id) REFERENCES t_department(id)
+)ENGINE=INNODB DEFAULT CHARSET=utf8 auto_increment=10000;
+</code></pre>
+<h5>3.3 多对多</h5>
+<pre><code class="language-mysql">-- 第三方表+双外键+联合主键 --
+
+create table student( 
+    id int PRIMARY key auto_increment,
+    name varchar(20),
+    age TINYINT
+)ENGINE=INNODB DEFAULT CHARSET=utf8 auto_increment=10000;
+
+create table course(
+    id int PRIMARY key auto_increment,
+    title varchar(20) unique,
+    expire TINYINT
+)ENGINE=INNODB DEFAULT CHARSET=utf8 auto_increment=10000;
+
+-- 第三方表 关系表
+create table relation(
+    student_id int,
+    course_id int,
+    FOREIGN KEY(student_id) REFERENCES student(id),
+    FOREIGN KEY(course_id) REFERENCES course(id),
+    PRIMARY key(student_id,course_id)
+)ENGINE=INNODB DEFAULT CHARSET=utf8 auto_increment=10000;
+</code></pre>
+<h3>二、事务</h3>
+<pre><code class="language-markdown">1. 现实生活中事务： 一件事情
+    吃饭： 从教室 -&gt; 食堂 -&gt; 排队 -&gt; 打饭 -&gt; 付钱 -&gt; 找地 -&gt; 吃 -&gt; 回收 -&gt; 回到教室
+    所有的步骤全部完成，才认为吃饭这件事完成了
+
+2. MySQL中的事务： 在一个复杂业务处理过程中，会有多次数据操作，数据操作全部完成才意味业务（事务）的完成
+</code></pre>
+<h4>1、概念</h4>
+<ul>
+<li>在一个复杂的业务处理中，会有复杂的多次的数据操作，这些操作全部成功才意味着业务的完成。但是如果其中的某一步数据通信出错，那整个业务也就失败。</li>
+</ul>
+<p>~~~markdown
+  # 转帐：
+  A -&gt; B  300
+  A: 1000
+  B: 0
+  1. A账户： 1000-300 = 700
+  2. B账户： 0 + 300 = 300
+  如果转账的过程，某一步出错，需要回退数据，否则会出现数据不一致的情况
+  ~~~</p>
+<ul>
+<li>
+<p>保证一个业务中的诸多数据操作一旦有任何一处的出错可以立即全盘回退，使数据库不出现非法数据，至关重要！</p>
+</li>
+<li>
+<p>我们把多个数据操作打包成一个事务，事务内的所有操作，要么都成功，要么全盘回滚。</p>
+</li>
+</ul>
+<pre><code class="language-markdown"># 事务的目的：为了保证数据库中的数据的完整性（一致性）
+</code></pre>
+<h4>2、事务的使用</h4>
+<ul>
+<li>
+<p>表选项中使用<strong>InnoDB</strong>引擎，支持事务 </p>
+</li>
+<li>
+<p>事务如何开启</p>
+</li>
+<li><strong>begin;</strong> 语句执行，会开启一个事务</li>
+<li><strong>start  transaction;</strong>   语句执行，也可以开启一个事务</li>
+<li>事务如何，何时结束 </li>
+<li>
+<p><strong>commit;</strong>   语句执行，事务提交 -- 如果事务处理的过程中遇到错误，MySQL会自动回滚数据。</p>
+</li>
+<li>
+<p><strong>rollback;</strong>   语句执行，事务回滚（手动回滚，由程序员决定什么时候需要回滚数据，以及是否需要回滚）</p>
+<p><strong>细节：如果事务内部，出现了数据操作失败，自动回滚。如果需要手动回滚，可以执行：rollback;</strong></p>
+</li>
+</ul>
+<pre><code class="language-mysql">begin;
+insert into order10(price,note,user_id) values(123.55,'zzz',1);
+commit;
+或者
+rollback;
+</code></pre>
+<h4>3、事务的特性ACID</h4>
+<ul>
+<li>Atomicity（原子性）：一个事务是一个不可分割的工作单位，事务中包括的诸多操作要么都做，要么都不做。A-300 B+300</li>
+<li>
+<p>Consistency（一致性）：事务的干涉下，数据库总是从一个一致性的状态转换到另一个一致性的状态，数据的逻辑是完整和正确的。</p>
+</li>
+<li>
+<p>Isolation（隔离性）：一个事务中的数据，对其他事务是隔离的。 </p>
+</li>
+<li>Durability（持久性）：事务一旦提交，处理结束后，事务中的数据就持久化到数据库中。</li>
+</ul>
+<h4>4、事务并发问题</h4>
+<ul>
+<li><strong>脏读：</strong>事务A读取到了事务B中的数据，但是事务B回滚了或再次更新了数据，事务A读取到的为脏数据（一个事务读取了另一个未提交的事务中的数据）   </li>
+</ul>
+<p><code>A开启了事务，读数据，此时B更新了数据，但未提交，此时A再读数据，读到的就是脏数据。dirty data</code>   </p>
+<ul>
+<li><strong>不可重复读：</strong>事务A多次读取同一数据的过程中，事务B更新了此数据并提交了事务，则事务A多次读取到不同的数据(一个事物内多次读取同一数据，但是结果不一致)</li>
+</ul>
+<p><code>A开启了事务，读数据，此时B更新了数据并提交了事务，此时A再读数据，读到的不一致。</code></p>
+<ul>
+<li>
+<p><strong>幻影读：</strong>事务A多次读取同一张表的数据的过程中，事务B更新了表中的数据(增加或删除)，则事务A发现出现了莫名其妙的额外的数据。 </p>
+</li>
+<li>
+<p>一个事务多次查询，数据行数不一致 (在低于 ‘repeatable-read中出现’)</p>
+</li>
+<li>
+<p>一个事务通过一次查询的结果，决定可以添加一个不重复的数据，但实际添加时却发现表中已有数据重复</p>
+<p>(在低于‘serializable’中出现)</p>
+</li>
+<li>
+<p><strong>更新丢失：</strong>后续解释</p>
+</li>
+</ul>
+<pre><code class="language-markdown">#总结：  
+
+- 脏读与不可重复读的区别：
+    - 脏读是B事务更新但未提交事务
+    - 不可重复读：B事务更新并提交了事务，A多次读到的数据不一致
+
+- 幻影读与脏读和不可重复读的区别：
+    - 幻影读是对数据行的增加或删除
+    - 脏读和不可重复读是对数据内容的修改
+
+</code></pre>
+<h4>5、事务隔离级别</h4>
+<ul>
+<li>获取当前数据库的隔离级别，mysql的默认隔离级别为<code>repeatable-read</code>  <strong>可重复读</strong></li>
+</ul>
+<p>​     <code>select @@tx_isolation;</code></p>
+<ul>
+<li>设置隔离级别   </li>
+</ul>
+<p>​      <code>set session transaction isolation level  read uncommitted;</code></p>
+<p>​      <code>set session transaction isolation level  read committed;</code></p>
+<p>​      <code>set session transaction isolation level  repeatable read;</code></p>
+<p>​      <code>set session transaction isolation level  serializable;</code></p>
+<table>
+<thead>
+<tr>
+<th>事务隔离级别</th>
+<th>脏读</th>
+<th>不可重复读</th>
+<th>幻读</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>读未提交（read-uncommitted）</td>
+<td>是</td>
+<td>是</td>
+<td>是</td>
+</tr>
+<tr>
+<td>读提交（read-committed）</td>
+<td>否</td>
+<td>是</td>
+<td>是</td>
+</tr>
+<tr>
+<td>可重复读（repeatable-read）</td>
+<td>否</td>
+<td>否</td>
+<td>是</td>
+</tr>
+<tr>
+<td>串行化（serializable）</td>
+<td>否</td>
+<td>否</td>
+<td>否</td>
+</tr>
+</tbody>
+</table>
+<p><strong>隔离级别由低到高，安全性逐渐加强，并发性能逐渐降低</strong></p>
+<h4>6、锁</h4>
+<p><strong>更新丢失：</strong>当两个或多个事务选择同一行数据，然后基于最初选定的值更新该行时，由于每个事务都不知道其他事务的存在，就会发生丢失更新问题 －－最后的更新覆盖了由其他事务所做的更新。 </p>
+<p>增删改语句，会自动对所操作的数据行，加锁。其他事务如果也要增删改相同的数据行，会被阻塞。</p>
+<p>拥有锁的事务，在事务结束时，释放锁</p>
+<p>基于事务并发中的 <strong>”更新丢失“</strong>展开讨论</p>
+<p>场景：大量的事务并发，而且，操作相同的数据</p>
+<ul>
+<li>悲观锁： <code>select xxx from xx for update;</code>   行级锁，排它锁</li>
+<li>乐观锁：在数据中新增一列 <code>version</code>  记录数据更新的版本。并不是真正的锁</li>
+</ul>
+<pre><code class="language-mysql">t_user: id  name     age
+        1   Mr_lee   18 
+tx1:age+1
+    1&gt;select age from t_user where id=1;     
+      age=18
+    3&gt;update t_user set age=(18+1) where id=1;
+      commit;
+      age=19
+tx2:age+2
+    2&gt;select age from t_user where id=1;  
+      age=18
+    4&gt;update t_user set age=(18+2) where id=1;
+      commit;
+      age=20   
+-- 出现如上问题，根本原因是：查询操作不互斥，即查询动作不会对操作的数据加锁(ops:增删改会对操作的数据加锁)
+</code></pre>
+<pre><code class="language-mysql">-- 悲观锁：
+tx1:age++
+    1&gt;select age from t_user where id=1 for update; #此时会对数据加锁
+        age=18
+    2&gt;update t_user set age=18+1 where id=1;
+      commit;
+      age=19 
+tx2:age+2
+    3&gt;select age from t_user where id=1 for update; #此时会对数据加锁
+        age=19;
+    4&gt;update t_user set age=19+2 where id=1;
+      commit;
+      age=21
+</code></pre>
+<pre><code class="language-mysql">-- 乐观‘锁’
+t_user   id   name    age   version
+          1   Mr_lee  18    0
+tx1:age+1
+    1&gt;select age,version from t_user where id=1;
+        age=18;version=0;
+    3&gt;update t_user set age=18+1,version=0+1 where id=1 and version=0;
+      commit;
+        age=19;version=1
+tx2:age+2
+    2&gt;select age,version from t_user where id=1;
+        age=18;version=0;
+    4&gt;update t_user set age=18+2,version=0+1 where id=1 and version=0;
+      commit;
+    --  未更新到数据行   
+</code></pre>
+<h3>三、索引</h3>
+<h4>1、索引作用</h4>
+<p>在查询数据表时，默认会从第一行数据依次查到最后一行。所以当数据量较多时，查询很耗时。如果作为查询条件的列有索引，就可以不必遍历每一条数据，就可以很快找到数据。   </p>
+<p><code>select * from t_user where age = 18</code></p>
+<h4>2、创建索引</h4>
+<ul>
+<li>表中的<strong>主键列</strong>和<strong>外键列</strong> 和<strong>唯一列</strong>自动有索引</li>
+</ul>
+<h5>2.1 单列索引</h5>
+<pre><code class="language-mysql">create table t_user(
+    id int primary key,
+    name varchar(20),
+    index name_ind (name)   # select * from t_user where age = 18;
+); 
+或者
+create index ind_name on t_user(name);
+*细节：主键列，外键列，唯一列 自带索引
+</code></pre>
+<p>如此，再以name为条件查询时，速度会有很大提升</p>
+<p><code>select .. from .. where name = 'xxx'</code></p>
+<h5>2.2 联合索引</h5>
+<pre><code class="language-mysql">create index name_birth_ind on test3(name,birthday);
+</code></pre>
+<ul>
+<li>
+<p>select ..  from ..  where name = 'Mr_lee' and birthday = '2018/12/12' </p>
+</li>
+<li>
+<p>用and拼接的多个条件，此时如果有联合索引则会对查询效率有极大促进</p>
+</li>
+<li>
+<p>如果单独对name和birthday两列分别做索引，则因为每次查询时只能用一个索引，不如联合索引效率高</p>
+</li>
+</ul>
+<h5>2.3 删除索引</h5>
+<pre><code class="language-mysql">drop index name_ind on t_user;
+</code></pre>
+<h5>2.4 查看索引</h5>
+<pre><code class="language-mysql">show index from t_user;
+</code></pre>
+<h5>2.5 索引特性</h5>
+<ul>
+<li>
+<p>对查询有增益，使查询速度加快</p>
+</li>
+<li>
+<p>对于增删改会有额外的索引维护的时间消耗   </p>
+</li>
+<li>
+<p>索引不是越多越好  </p>
+</li>
+<li>
+<p>对于修改较多的表，不适合做过多索引</p>
+</li>
+<li>对于查询较多的表，在作为查询条件的列上做索引，提高查询效率</li>
+<li>盲目建索引，不仅增加大量的索引维护时间，而且也是对存储空间的严重侵蚀  </li>
+</ul>
+<h3>四、SQL分类</h3>
+<ul>
+<li>数据查询语言DQL（Data Query Language）：select、where、order by、group by、having。</li>
+<li>数据定义语言DDL（Data Definition Language）：create、alter、drop。</li>
+<li>数据操作语言DML（DataManipulation Language）：insert、update、delete 。</li>
+<li>事务处理语言TPL（Transaction Process Language）：commit、rollback 。数据控制语言DCL（Data Control Language）：grant、revoke。</li>
+<li>grant all privileges on *.* to 'root'@'%' identified by '222222' with grant option;   </li>
+<li>所有特权                 库.表           用户名@host                    密码           允许将特权授权给他人</li>
+<li>flush privileges; #刷新特权，使生效</li>
+</ul><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>安装步骤： - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>安装步骤：</h1><div class="meta">2024-10-07</div><h3>一、简介</h3>
+<h4>1、概述</h4>
+<ul>
+<li>MySQL是一个关系型数据库管理系统，由瑞典MySQL AB 公司开发，目前属于 Oracle 旗下产品。</li>
+</ul>
+<p>~~~markdown
+  # 1. MySQL是一个数据库，数据的仓库，用于存储数据，存储程序中的数据（注册时的用户名、密码、邮箱等、网站上的数据-当当网用户的信息、商品的信息）  数据库泄露 xx
+   目的：持久化存储 用户和密码 </p>
+<p># 2. Oracle公司：收购了MySQL  -自己也有一款数据库：oracle
+  ~~~</p>
+<ul>
+<li>
+<p>MySQL 是最流行的关系型数据库管理系统之一，在 WEB 应用方面，MySQL是最好的 RDBMS (Relational Database Management System，关系数据库管理系统) 应用软件。  </p>
+</li>
+<li>
+<p>MySQL是一种关系数据库管理系统，关系数据库将数据保存在不同的表中，而不是将所有数据放在一个大仓库内，这样就增加了速度并提高了灵活性。 </p>
+</li>
+<li>
+<p>MySQL系统结构是 “库”  “表”  “行”  “列”，每个库中有多张表，每张表中有多个行，每个行中有多个列。</p>
+</li>
+</ul>
+<p>~~~markdown
+  # 1. MySQL结构是由库、表、行、列来组成的
+  # 2. MySQL是一个大的数据仓库，在大仓库中又分了很多个小库（每个库都有一个名字），在每个小库中又包含了很多个表，而每个表中又有很多个行和列
+  ~~~</p>
+<h4>2、安装</h4>
+<p>（1）在 <a href="http://dev.mysql.com/downloads/mysql/">MySQL 下载</a>中下载 Windows 版本的 MySQL 安装包 </p>
+<p>（2）双击安装并配置环境变量</p>
+<p>​   手动配置环境变量： 右击计算机--属性-高级系统设置-环境变量-系统环境变量-path : 加入 mysql安装目录下的bin路径：<code>D:\Software\MySQL Server 5.5\bin</code></p>
+<p>（3）检查是否安装成功  （打开Dos窗口）</p>
+<pre><code class="language-markdown">mysqladmin --version                 //查看Mysql服务器版本
+</code></pre>
+<pre><code class="language-markdown"># 安装步骤：
+1. 双击&lt;mysql-5.5.60-winx64.msi&gt;安装包，下一步， 选择custom自定义安装，修改安装位置（切记：不要有中文路径）
+
+2. 配置环境变量： add bin directory to windows path 自己决定是否勾选
+
+3. 设置root密码，不要过于复杂，建议使用123456
+
+4. 最后一步时，确保前三个是勾，如果只有两个勾，需要使用geek卸载，删除注册表，重启电脑再重新安装
+</code></pre>
+<h4>3、密码设置</h4>
+<h5>3.1 设置初始密码（跳过）</h5>
+<pre><code class="language-mysql">mysqladmin -u root password &quot;123456&quot;    #安装过程中设置过密码 则可跳过
+</code></pre>
+<h5>3.2 修改密码</h5>
+<pre><code class="language-mysql">mysqladmin -u用户名 -p旧密码 password 新密码 
+</code></pre>
+<h5>3.3 重置root密码</h5>
+<pre><code>1. 关闭正在运行的MySQL服务。 net stop mysql
+2. 打开DOS窗口，转到mysql\bin目录 -- 如果配置了环境变量，则该步骤可以跳过。 
+3. 输入mysqld --skip-grant-tables 回车。--skip-grant-tables 的意思是启动MySQL服务的时候跳过权限表认证。
+4. 再开一个DOS窗口（因为刚才那个DOS窗口已经不能动了），输入mysql回车，如果成功，将出现MySQL提示符 &gt;。
+5. 连接权限数据库： use mysql; 。
+6. 改密码：update user set password=password(&quot;新密码&quot;) where user=&quot;root&quot;;（别忘了最后加分号） 。
+7. 刷新权限（必须步骤）：flush privileges;　。
+8. 退出  quit。
+</code></pre>
+<h4>4、登录和退出</h4>
+<h5>4.1 登录mysql</h5>
+<pre><code class="language-cmd">mysql -uroot -p123456      #在dos窗口中操作
+</code></pre>
+<h5>4.2 退出mysql</h5>
+<pre><code class="language-mysql">mysql&gt; quit;                #在mysql的交互式界面中
+</code></pre>
+<h3>二、数据库管理</h3>
+<h4>1、显示所有的数据库</h4>
+<pre><code class="language-mysql">mysql&gt;  show databases;     
+</code></pre>
+<h4>2、创建数据库</h4>
+<pre><code class="language-mysql">mysql&gt; create database 数据库名  charset=utf8;   #万国码 解决中文乱码       
+</code></pre>
+<h4>3、删除数据库</h4>
+<pre><code class="language-mysql">mysql&gt; drop database 数据库名;  
+</code></pre>
+<h4>4、选择数据库/查看当前选中的库</h4>
+<pre><code class="language-mysql">mysql&gt; use db_name;           //使用某个数据库
+
+mysql&gt; select database();     //查看当前选中的数据库
+</code></pre>
+<h4>5、显示数据库中的表</h4>
+<pre><code class="language-mysql">mysql&gt;  show tables;
+</code></pre>
+<h4></h4>
+<h3>三、简单建表操作</h3>
+<h4>1、创建表</h4>
+<pre><code class="language-mysql">mysql&gt;  create table 表名(列名1 数据类型 约束...，列名2...)
+       # create table t_user(id int auto_increment,name varchar(20))     
+</code></pre>
+<h4>2、简单数据类型</h4>
+<pre><code class="language-mysql">int / integer 整数
+
+varchar(n)  字符，n是字符长度
+
+datetime 日期
+</code></pre>
+<h4>3、简单约束</h4>
+<pre><code class="language-mysql">auto_increment 自动增长  由mysql自动维护(插入值时，可以不用给值) 默认从1开始
+
+primary key 主键  唯一标识数据库表中的每条记录    不重复且非空   primary key == unique + not null
+
+not null 非空
+
+unique 唯一 但可以为空 
+</code></pre>
+<h4>4、简单示例</h4>
+<pre><code class="language-mysql">mysql&gt; create database userDB charset=utf8;
+
+mysql&gt; use userDB;
+
+mysql&gt; create table t_user (id int auto_increment primary key,name varchar(20) not null ,age int,birthday datetime);
+</code></pre>
+<ul>
+<li>查看表结构</li>
+</ul>
+<p><code>mysql
+  mysql&gt; desc table_name;         # desc -- description</code></p>
+<ul>
+<li>插入数据</li>
+</ul>
+<p><code>mysql
+  insert into t_user(name,age,birthday) values("Mr_lee",18,"2000-07-11");</code></p>
+<ul>
+<li>查询数据</li>
+</ul>
+<p><code>mysql
+  select * from t_user;  --  表示所有列</code></p>
+<p>也可以查询指定列</p>
+<p><code>mysql
+  select name,age form t_user;</code></p>
+<h4>5、可视化工具navicat</h4>
+<p><img alt="1566820561025" src="MySQL_01.assets/1566820561025.png" /></p>
+<pre><code class="language-markdown">1. 先安装好navicate,不要打开
+2. 将注册机拷贝到安装目录下
+3. 以管理员身份运行注册机
+4. 激活：
+    (1) 点击右侧path
+    (2) 点击第4个中的generate 生成序列号，打开navicat把序列号复制过去,生成一个请求码，把请求码复制回到注册机
+    (3) 点击第4个最下面的generate即可
+</code></pre>
+<h3>四、SQL查询语句</h3>
+<p>结构化查询语言SQL（Structured Query Language）：用于存取数据、更新、查询和管理关系数据库系统的程序设计语言。 </p>
+<h4>1、查询表中的列</h4>
+<ul>
+<li>查询所有列</li>
+</ul>
+<p><code>mysql
+  select * from 表名;     # select * from t_user;</code></p>
+<ul>
+<li>查询指定列--部分列</li>
+</ul>
+<p><code>mysql
+  select 列名1，列名2 ... from 表名;</code></p>
+<h4>2、列操作</h4>
+<ul>
+<li>列运算：列查询支持算术运算【+ - * /】 运算中出现null 结果也为null</li>
+</ul>
+<p><code>mysql
+  select id+1，age * 2 from t_user；</code></p>
+<ul>
+<li>列拼接</li>
+</ul>
+<p><code>mysql
+  select concat(age,"岁") from t_user;</code></p>
+<ul>
+<li>列别名</li>
+</ul>
+<p><code>mysql
+  select name as 姓名 from t_user；
+  -- select 列名 as 别名 from t_user;</code></p>
+<p>注意： as可省略</p>
+<ul>
+<li>列去重（了解）</li>
+</ul>
+<p><code>mysql
+  select distinct age from t_user；</code></p>
+<h4>3、where子句</h4>
+<h5>3.1 条件查询</h5>
+<p>如需有条件地从表中选取一部分数据行，可将 WHERE 子句添加到 SELECT 语句中。 </p>
+<p>基本语法：</p>
+<pre><code class="language-mysql">    select ... from 表名  where 条件表达式 ;
+</code></pre>
+<p>如：查询年龄大于20的用户信息</p>
+<pre><code class="language-mysql">    select * from t_user where age &gt; 20;
+</code></pre>
+<ul>
+<li>比较运算符：【=   !=  &gt;  &lt;  &gt;=   &lt;=  &lt;&gt;】</li>
+<li>逻辑运算符：【and   or not】</li>
+<li>范围 ：【in(xxx,xxx,xxx...)     between.. and】</li>
+</ul>
+<pre><code class="language-mysql"># 查询“id大于3” 且 “年龄小于19” 或者 “名字是JJ” 的用户的 id,name,age
+select id,name,age from t_user where id &gt; 3 and age &lt; 19 or name = 'JJ'
+
+# 查询生日在‘2018-3-08 00:00:00’之后的用户
+select id,name from t_user where birthday &gt; '2018-3-08 00:00:00';
+
+# 查询年龄大于18 并且id在(1,3,5,7)其中之一的用户
+select id,name,age from t_user where age &gt; 18 and id in(1,3,5,7);
+
+# 查询年龄大于18 并且id在2-4之前的用户
+select id,name,age from t_user where id between 2 and 4;
+</code></pre>
+<h5>3.2 空值判断</h5>
+<p>语法：</p>
+<p>​   select ... from 表名 where 列名 <strong>IS NULL</strong> and 列名  <strong>IS NOT NULL</strong></p>
+<pre><code class="language-mysql">select id,name,age from t_user where name is null and age is not null;
+</code></pre>
+<p><strong>注意：不能用如下语句进行空值判断</strong></p>
+<pre><code class="language-sql">select * from t_user where birthday = null;     -- error
+select * from t_user where birthday = 'null';   -- error
+</code></pre>
+<h5>3.3 模糊查询</h5>
+<ul>
+<li>% 任意多个字符</li>
+<li>_ 一个字符</li>
+</ul>
+<p>语法：</p>
+<pre><code class="language-mysql">select ... from 表名 where 列名 like '%..%'
+</code></pre>
+<p>示例：</p>
+<pre><code class="language-mysql">查询名字中包含o的数据
+
+select * from t_user where name like &quot;%o%&quot;
+</code></pre>
+<ul>
+<li>like "%abc%"  含有abc</li>
+<li>like "%abc"   以abc结尾</li>
+<li>like "abc%"  以abc开头</li>
+<li>like "ab%_"  以ab开头，且ab后至少有一个字符</li>
+<li>like "%__%"  至少有2个字符      或  length(列名) &gt;=2</li>
+</ul>
+<h4>4、分页查询</h4>
+<pre><code>从第一条开始查询，共查询3条数据  == limit 0,3 
+select ... from 表名  limit 3;   
+
+从第一条开始，共查询2条
+select ... from 表名 limit 0,2;
+
+从第三条开始，共查询3条
+select ... from 表名 limit 2,3;
+
+每页显示n条，查询第m页
+select ... from 表名 limit (m-1)*n,n;
+</code></pre>
+<h4>5、ORDER BY子句：排序</h4>
+<p>语法：</p>
+<pre><code>   select ... from 表名  ORDER BY 列名
+</code></pre>
+<ul>
+<li>ASC : 升序(默认)       </li>
+<li>DESC : 降序</li>
+</ul>
+<pre><code class="language-mysql">根据id降序排列
+select * from t_user order by id desc;
+
+根据age升序排列，年龄相同按薪水升序排序
+select * from t_user order by age asc,salary asc;
+</code></pre>
+<h4>6、聚合函数：组函数</h4>
+<ul>
+<li>MAX( )   最大值</li>
+<li>MIN( )   最小值</li>
+<li>SUM( )  求和</li>
+<li>AVG( )  求平均值</li>
+<li>COUNT( )  总数</li>
+</ul>
+<pre><code class="language-mysql">查询最大id和年龄的平均值（结果只有一行）
+select max(id), avg(age) from t_user;
+
+查询共有多少个id（总数）
+select count(id) from t_user;
+
+查询年龄总和，和平均年龄
+select count(age),avg(age) from t_user;
+</code></pre>
+<p><strong>注意：</strong></p>
+<pre><code class="language-mysql">select max(age),name from t_user 
+-- 得到的结果是逻辑扭曲的 -- 
+</code></pre>
+<h4>7、GROUP BY：分组统计</h4>
+<p>语法：</p>
+<pre><code class="language-mysql">select ... from 表名  group by 列名  
+</code></pre>
+<p>示例：</p>
+<ul>
+<li>查询每个部门的最高工资，最低工资，最大年龄，部门id</li>
+</ul>
+<pre><code class="language-mysql">select max(salary),min(salary),max(age),detp_id from t_employee group by dept_id;
+</code></pre>
+<ul>
+<li>查询每个部门的平均工资，最低工资，工资总和，部门id</li>
+</ul>
+<pre><code class="language-mysql">select avg(salary),min(salary),sum(salary),dept_id from t_employee group by dept_id;
+</code></pre>
+<ul>
+<li>查询每个部门的员工总数</li>
+</ul>
+<pre><code class="language-mysql">select count(id),dept_id from t_employee group by dept_id;
+</code></pre>
+<ul>
+<li>聚合统计：将dept_id和age都相同的数据分到一组</li>
+</ul>
+<pre><code class="language-mysql">select age,dept_id from t_employee group by dept_id,age;
+</code></pre>
+<p><strong>注意：分组查询中除了组函数外，只能查询分组条件的字段</strong></p>
+<p><img alt="group_liucheng" src="MySQL_01.assets/group_liucheng.png" /></p>
+<h4>8、having子句：分组限制</h4>
+<p>语法：</p>
+<pre><code class="language-mysql">select ... from 表名 group by 列名 HAVING .. ;   
+</code></pre>
+<p>在group形成临时表之后，最终确定结果之前执行，即对每个临时表做筛选，满足having条件的临时表才可以将一条数据放入最终结果。</p>
+<p>示例：</p>
+<ul>
+<li>查询每个部门的平均工资大于10000的员工的平均年龄和最高工资  </li>
+</ul>
+<pre><code class="language-mysql">select avg(age),max(salary),dept_id from t_employee group by dept_id having avg(salary) &gt;10000;
+</code></pre>
+<ul>
+<li>查询最小年龄小于20的部门员工总数和部门id</li>
+</ul>
+<pre><code class="language-mysql">select count(id),dept_id from t_employee group by dept_id having min(age) &lt; 20;
+</code></pre>
+<p><strong>重点理解：HAVING的作用时刻</strong></p>
+<p><strong>注意：和where的区别是：</strong></p>
+<ul>
+<li>where先执行，用来对总表做数据筛选</li>
+<li>having在where之后的group之后执行，对分组过程中的临时表做筛选，每个临时表筛选一次</li>
+</ul>
+<p><strong>补充：如果一个需求，where和having都可以实现，建议使用where，效率更高</strong></p>
+<pre><code class="language-markdown">1. where是对总表做筛选，having是对分组表做筛选
+
+2. where后面接列名作为条件 （where后面不可以使用组函数）而having后面都可以接，但一般接组函数
+    - 如果是列名作为条件，使用where
+    - 如果是组函数作为条件，使用having
+</code></pre>
+<h4>9、case子句</h4>
+<p>语法：</p>
+<pre><code class="language-mysql">select 
+case  
+
+    when bool表达式 then 结果1
+    when bool表达式 then 结果2
+    ...
+    else
+        默认结果
+end，
+列名1，列名2...
+from 表名  ...
+</code></pre>
+<p>示例：</p>
+<pre><code class="language-mysql">select 
+case 
+    when age &lt; 20 then '青少年'
+    when age &gt;=20 and age &lt; 40 then '中年'
+    ELSE    '老年'
+end as '年龄段',
+age,name
+from t_employee order by age;
+</code></pre>
+<h4>10、子查询</h4>
+<p>将一个查询结果作为另一个查询的一部分，称为子查询</p>
+<ul>
+<li>查询工资大于平均工资的员工信息</li>
+</ul>
+<pre><code class="language-mysql">select * from t_employee where salary &gt; (select avg(salary) from t_employee);
+</code></pre>
+<ul>
+<li>查询工资小于平均值的员工数量</li>
+</ul>
+<pre><code class="language-mysql">select count(id) from t_employee where salary &lt; (select avg(salary) from t_employee)
+</code></pre>
+<ul>
+<li>查询平均工资大于10000的部门的员工信息</li>
+</ul>
+<pre><code class="language-mysql">select id,name,age,salary from t_employee where dept_id in 
+(select dept_id from t_employee group by dept_id having avg(salary)&gt;10000)
+-- 平均工资大小10000的部门有哪些 显示的部门id  1 3 5
+</code></pre>
+<ul>
+<li><strong>注意:子查询的执行效率，很低</strong></li>
+</ul>
+<h3>五、补充</h3>
+<ul>
+<li>LENGTH() 获取长度            </li>
+<li>LCASE() 转为小写字符 abcd</li>
+<li>UCASE() 转为大小字符 ABCD</li>
+<li>TRIM()  去除头部和尾部的空格</li>
+<li>NOW() 当前日期和时间</li>
+<li>CURDATE() 当前日期</li>
+<li>CURTIME() 当前时间</li>
+<li>DATE_FORMAT(NOW(),'%Y/%m/%d %H:%i:%s')  日期格式化</li>
+<li>DATABASE() 当前的数据库名称</li>
+<li>USER() 当前用户名</li>
+<li>VERSION() 当前服务器版本</li>
+</ul><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

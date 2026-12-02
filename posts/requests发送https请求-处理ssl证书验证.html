@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>requests发送https请求(处理ssl证书验证) - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>requests发送https请求(处理ssl证书验证)</h1><div class="meta">2020-10-29<span class="tag">requests</span></div><p>requests发送https请求(处理ssl证书验证)</p>
+<p>1、SSL是什么，为什么发送HTTPS请求时需要证书验证？</p>
+<pre><code class="language-markdown">    1.1 SSL：安全套接字层。是为了解决HTTP协议是明文，避免传输的数据被窃取，篡改，劫持等。
+
+    1.2 TSL：Transport Layer Security，传输层安全协议。TSL其实是SSL标准化后的产物，即SSL／TSL
+
+    实际上是一个东西。
+
+    1.3 HTTPS：HTTPS是兼容HTTP的，可以把HTTPS理解为'HTTP over TSL'，即HTTPS是HTTP协议
+
+    和TSL协议的组合。
+
+    1.4 HTTPS在传输数据时，同样会先建立TCP连接，建立起TCP连接后，会建立TSL连接.
+
+</code></pre>
+<p>1.5 请求可以为HTTPS请求验证SSL证书，就像web浏览器一样，SSL验证默认是开启的，</p>
+<p>如果证书验证失败，请求会抛出SSLError:</p>
+<pre><code class="language-python"> &gt;&gt;&gt;import requests
+
+ &gt;&gt;&gt;requests.get('https:xxxx.com')    #发起一个https请求
+
+ &gt;&gt;&gt;requests.exceptions.SSLError: xx
+</code></pre>
+<p>1.7 HTTPS请求进行SSL验证或忽略SSL验证才能请求成功，忽略方式为<code>verify=False</code></p><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

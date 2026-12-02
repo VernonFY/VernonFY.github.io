@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>网络安全 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>网络安全</h1><div class="meta">2024-07-17<span class="tag">网络安全学习</span></div><h2>反弹shell</h2>
+<p>https://forum.ywhack.com/reverse-shell/ </p>
+<h2>工具库</h2>
+<p>https://forum.ywhack.com/bountytips.php?downloa</p>
+<h2>下载命令生成</h2>
+<p>https://github.com/r0eXpeR/File-Download-Generator.git</p>
+<pre><code class="language-text">文件上传下载-解决无图形化&amp;解决数据传输 
+Linux：wget curl python ruby perl java 等 
+Windows：PowerShell Certutil Bitsadmin msiexec mshta rundll32 等 
+</code></pre>
+<h2>nc</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>-n</td>
+<td>直接使用IP地址</td>
+</tr>
+<tr>
+<td>-p</td>
+<td>&lt;通信端口&gt;，设置本地主机使用的通信端口</td>
+</tr>
+<tr>
+<td>-u</td>
+<td>使用UDP传输协议</td>
+</tr>
+<tr>
+<td>-v</td>
+<td>显示指令执行过程。</td>
+</tr>
+<tr>
+<td>-w</td>
+<td>&lt;超时秒数&gt;，设置等待连线的时间。</td>
+</tr>
+<tr>
+<td>-z</td>
+<td>使用0输入/输出模式，只在扫描通信端口时使用。</td>
+</tr>
+<tr>
+<td>-k</td>
+<td>永久占用某端口。RHEL7 or later只支持TCP端口的永久占用。</td>
+</tr>
+<tr>
+<td>-l</td>
+<td>使用监听模式，管理传入的信息</td>
+</tr>
+<tr>
+<td>-e</td>
+<td>将传入的信息以命令执行</td>
+</tr>
+</tbody>
+</table>
+<h2><strong>netstat 命令介绍</strong></h2>
+<p>netstat 网络连接状态查看命令，可以查看的网络中的传输层（TCP、UDP）信息</p>
+<p>命令参数：</p>
+<ul>
+<li><code>-a</code> 或 <code>--all</code>：显示所有网络连接（包括监听和非监听的）和监听端口</li>
+<li><code>-t</code> 或 <code>--tcp</code>：仅显示TCP连接</li>
+<li><code>-u</code> 或 <code>--udp</code>：仅显示UDP连接</li>
+<li><code>-n</code> 或 <code>--numeric</code>：显示IP地址和端口号，而不是进行域名解析和端口服务名称解析</li>
+<li><code>-r</code> 或 <code>--route</code>：显示路由表</li>
+<li><code>-l</code> 或 <code>--listening</code>：显示监听中的套接字（等待连接的端口）</li>
+<li><code>-p</code>（在某些系统中需要）：显示与每个连接或监听端口相关的进程ID和进程名称</li>
+<li><code>-s</code> 或 <code>--statistics</code>：显示每个协议的统计信息</li>
+<li><code>-i</code> 或 <code>--interfaces</code>：显示网络接口的信息，包括收发数据包的统计</li>
+<li><code>-c</code> 或 <code>--continuous</code>：持续列出网络状态，可以配合 <code>-w</code>（刷新时间间隔）使用</li>
+<li><code>-b</code>（在Windows中）：显示正在创建网络连接或监听端口的可执行文件的路径</li>
+</ul>
+<p>"pikachu" &amp;&amp; country="CN" &amp;&amp; title=="Get the pikachu"</p>
+<p>https://telegraph-image-6fs.pages.dev/file/5aa1aa617172eb721e535.jpg</p>
+<h3>http状态码</h3>
+<pre><code>200 正常
+3xx重定向 跳转 处置过程 判断可有可无
+4xx不存在  文件夹403存在  404不存在
+          文件200存在  404不存在
+
+5xx服务器错误
+</code></pre>
+<h1>信息收集</h1>
+<h1><strong>文件共享服务端口：</strong></h1>
+<table>
+<thead>
+<tr>
+<th><strong>端口号</strong></th>
+<th><strong>端口说明</strong></th>
+<th><strong>攻击方向</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>21/22/69</td>
+<td>FTP/TFTP文件传输协议</td>
+<td>允许匿名的上传、下载、爆破和嗅探操作</td>
+</tr>
+<tr>
+<td>2049</td>
+<td>Nfs服务</td>
+<td>配置不当</td>
+</tr>
+<tr>
+<td>139</td>
+<td>Samba服务</td>
+<td>爆破、未授权访问、远程代码执行</td>
+</tr>
+<tr>
+<td>389</td>
+<td>Ldap目录访问协议</td>
+<td>注入、允许匿名访问、弱口令</td>
+</tr>
+</tbody>
+</table>
+<h1><strong>远程连接服务端口：</strong></h1>
+<table>
+<thead>
+<tr>
+<th><strong>端口号</strong></th>
+<th><strong>端口说明</strong></th>
+<th><strong>攻击方向</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>22</td>
+<td>SSH远程连接</td>
+<td>爆破、SSH隧道及内网代理转发、文件传输</td>
+</tr>
+<tr>
+<td>23</td>
+<td>Telnet远程连接</td>
+<td>爆破、嗅探、弱口令</td>
+</tr>
+<tr>
+<td>3389</td>
+<td>Rdp远程桌面连接</td>
+<td>Shift后门（需要Windows Server 2003以下的系统）、爆破</td>
+</tr>
+<tr>
+<td>5900</td>
+<td>VNC</td>
+<td>弱口令爆破</td>
+</tr>
+<tr>
+<td>5632</td>
+<td>PyAnywhere服务</td>
+<td>抓密码、代码执行</td>
+</tr>
+</tbody>
+</table>
+<h1><strong>Web应用服务端口：</strong></h1>
+<table>
+<thead>
+<tr>
+<th><strong>端口号</strong></th>
+<th><strong>端口说明</strong></th>
+<th><strong>攻击方向</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>80/443/8080</td>
+<td>常见的Web服务端口</td>
+<td>Web攻击、爆破、对应服务器版本漏洞</td>
+</tr>
+<tr>
+<td>7001/7002</td>
+<td>WebLogic控制台</td>
+<td>Java反序列化、弱口令</td>
+</tr>
+<tr>
+<td>8080/8089</td>
+<td>Jboss/Resin/Jetty/Jenkins</td>
+<td>反序列化、控制台弱口令</td>
+</tr>
+<tr>
+<td>9090</td>
+<td>WebSphere控制台</td>
+<td>Java反序列化、弱口令</td>
+</tr>
+<tr>
+<td>4848</td>
+<td>GlassFish控制台</td>
+<td>弱口令</td>
+</tr>
+<tr>
+<td>1352</td>
+<td>Lotus domimo邮件服务</td>
+<td>弱口令、信息泄露、爆破</td>
+</tr>
+<tr>
+<td>10000</td>
+<td>Webmin-Web控制面板</td>
+<td>弱口令</td>
+</tr>
+</tbody>
+</table>
+<h1><strong>数据库服务端口：</strong></h1>
+<table>
+<thead>
+<tr>
+<th><strong>端口号</strong></th>
+<th><strong>端口说明</strong></th>
+<th><strong>攻击方向</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3306</td>
+<td>MySQL</td>
+<td>注入、提权、爆破</td>
+</tr>
+<tr>
+<td>1433</td>
+<td>MSSQL数据库</td>
+<td>注入、提权、SA弱口令、爆破</td>
+</tr>
+<tr>
+<td>1521</td>
+<td>Oracle数据库</td>
+<td>TNS爆破、注入、反弹shell</td>
+</tr>
+<tr>
+<td>5432</td>
+<td>PostgreSQL数据库</td>
+<td>爆破、注入、弱口令</td>
+</tr>
+<tr>
+<td>27017/27018/27019/28017</td>
+<td>MongoDB</td>
+<td>爆破、未授权访问</td>
+</tr>
+<tr>
+<td>6379</td>
+<td>Redis数据库</td>
+<td>可尝试未授权访问、弱口令爆破</td>
+</tr>
+<tr>
+<td>5000</td>
+<td>SysBase/DB2数据库</td>
+<td>爆破、注入</td>
+</tr>
+</tbody>
+</table>
+<h1><strong>邮件服务端口：</strong></h1>
+<table>
+<thead>
+<tr>
+<th><strong>端口号</strong></th>
+<th><strong>端口说明</strong></th>
+<th><strong>攻击方向</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>25</td>
+<td>SMTP邮件服务</td>
+<td>邮件伪造</td>
+</tr>
+<tr>
+<td>110</td>
+<td>POP3服务</td>
+<td>爆破、嗅探</td>
+</tr>
+<tr>
+<td>143</td>
+<td>IMAP协议</td>
+<td>爆破</td>
+</tr>
+</tbody>
+</table>
+<h1><strong>网络常见协议端口：</strong></h1>
+<table>
+<thead>
+<tr>
+<th><strong>端口号</strong></th>
+<th><strong>端口说明</strong></th>
+<th><strong>攻击方向</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>53</td>
+<td>DNS域名系统</td>
+<td>允许区域传送、DNS劫持、缓存投毒、欺骗</td>
+</tr>
+<tr>
+<td>67/68</td>
+<td>DHCP服务</td>
+<td>劫持、欺骗</td>
+</tr>
+<tr>
+<td>161</td>
+<td>SNMP协议</td>
+<td>爆破、搜集目标内网信息</td>
+</tr>
+</tbody>
+</table>
+<h1><strong>特殊服务端口：</strong></h1>
+<table>
+<thead>
+<tr>
+<th><strong>端口号</strong></th>
+<th><strong>端口说明</strong></th>
+<th><strong>攻击方向</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2181</td>
+<td>Zookeeper服务</td>
+<td>未授权访问</td>
+</tr>
+<tr>
+<td>8069</td>
+<td>Zabbix服务</td>
+<td>远程执行、SQL注入</td>
+</tr>
+<tr>
+<td>9200/9300</td>
+<td>Elasticsearch服务</td>
+<td>远程执行</td>
+</tr>
+<tr>
+<td>11211</td>
+<td>Memcache服务</td>
+<td>未授权访问</td>
+</tr>
+<tr>
+<td>512/513/514</td>
+<td>Linux Rexec服务</td>
+<td>爆破、Rlogin登录</td>
+</tr>
+<tr>
+<td>873</td>
+<td>Rsync服务</td>
+<td>匿名访问、文件上传</td>
+</tr>
+<tr>
+<td>3690</td>
+<td>Svn服务</td>
+<td>Svn泄露、未授权访问</td>
+</tr>
+<tr>
+<td>50000</td>
+<td>SAP Management Console</td>
+<td>远程执行</td>
+</tr>
+</tbody>
+</table>
+<h1>cdn</h1>
+<p>超级 Ping：https://www.17ce.com/ </p>
+<p>接口查询：https://get-site-ip.com/ </p>
+<p>国外请求：https://tools.ipip.net/cdn.php </p>
+<p>全网扫描：https://github.com/Tai7sy/fuckcdn</p><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

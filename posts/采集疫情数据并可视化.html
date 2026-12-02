@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>采集疫情数据并可视化 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>采集疫情数据并可视化</h1><div class="meta">2020-10-12<span class="tag">爬虫</span></div><p>采集疫情数据并可视化</p>
+<h2>采集疫情数据并可视化</h2>
+<pre><code class="language-python"># _*_coding:UTF-8 _*_
+import requests
+import json
+import MySQLdb
+from pyecharts.charts import Map, Bar, Page
+from pyecharts import options as opts
+
+conn = MySQLdb.connect(
+    host='localhost',
+    port=3306,
+    user='root',
+    passwd='123456',
+    db='spider',
+    charset='utf8'
+)
+cursor = conn.cursor()
+url = &quot;https://view.inews.qq.com/g2/getOnsInfo?name=disease_h5&quot;
+res = requests.get(url).json()
+print(res)
+for province in json.loads(res['data'])['areaTree']:
+    for province_data in province['children']:
+        sql = &quot;insert into province values(%s,%s)&quot;
+        cursor.execute(sql, [province_data['name'], province_data['today']['confirm']])
+        conn.commit()
+        print(province_data['name'], province_data['today']['confirm'])
+
+data = json.loads(res['data'])['chinaTotal']
+print(data)
+sql = 'insert into china_count values(%s,%s,%s,%s)'
+cursor.execute(sql, [data['confirm'], data['heal'], data['dead'], data['suspect']])
+conn.commit()
+
+sql = &quot;select * from province&quot;
+cursor.execute(sql)
+datas = cursor.fetchall()
+china_sql = 'select * from china_count'
+cursor.execute(china_sql)
+china_data = cursor.fetchone()
+# 地图
+map_obj = (
+    Map()
+        .add(&quot;&quot;, datas, &quot;china&quot;)
+        .set_global_opts(
+        title_opts=opts.TitleOpts(title=&quot;疫情情况&quot;, subtitle=&quot;截止目前为止,全国共有累计确诊{}例,累计治愈{}例,累计死亡{}例,疑似{}例&quot;
+                                  .format(china_data[0], china_data[1], china_data[2], china_data[3])
+                                  ),
+        visualmap_opts=opts.VisualMapOpts(max_=3),
+    )
+)
+name_list = [name[0] for name in datas]
+data_list = [name[1] for name in datas]
+# 柱状图
+bar_obj = (
+    Bar()
+        .add_xaxis(name_list)
+        .add_yaxis(&quot;各省份数据对比&quot;, data_list)
+        .set_global_opts(title_opts=opts.TitleOpts(title=&quot;各省份目前情况&quot;),
+                         datazoom_opts=[opts.DataZoomOpts()]
+                         )
+)
+# page对象用于整合地图
+p = Page(layout=Page.SimplePageLayout)
+p.add(map_obj, bar_obj)
+p.render(&quot;疫情实时监控.html&quot;)
+</code></pre><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

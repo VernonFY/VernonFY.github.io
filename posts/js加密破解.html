@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>js加密破解 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>js加密破解</h1><div class="meta">2020-11-01<span class="tag">Js加密破解</span></div><p>1.前端加密  2.后端加密  3.加密算法</p>
+<h1>js加密破解</h1>
+<h2>分类</h2>
+<pre><code class="language-markdown">1.前端加密
+    加密逻辑在前端
+2.后端加密
+    加密逻辑在后台,一般直接使用加密算法经行加密操作
+3.加密算法
+    Base64,Hex编码,MD5,AES,HASH,DES,RSA等
+</code></pre>
+<h2>前端加密</h2>
+<pre><code class="language-markdown">破解思路
+    1.找到加密的逻辑代码
+        a.用python代码模拟加密过程
+        b.使用python第三方库执行js代码
+            直接执行js,生成对应的值
+            execjs
+    2.js加密分类
+        A.常规js代码加密
+        B.js压缩
+            把js代码中不必要的空格,换行等内容去除掉使得源码压缩为一行,降低代码的可读性,也可以防止断点调试,同时提高网站的加载速度,不方便后期维护
+        C.js混淆
+            对js代码进行混淆处理
+            可以使用变量替换,字符串阵列化,控制流平坦化,僵尸代码,调试保护等手段,使得源码变得难以阅读和分析,但不会影响代码的原有功能
+        D.js代码加密
+            将js逻辑使用c/c++等语言编写,通过js调用执行,从而达到二进制的防护作用
+    3.找不到js加密逻辑
+        使用无头浏览器
+        selenium
+        速度慢
+        pyppeteer
+</code></pre>
+<h2>selenium无头浏览器</h2>
+<pre><code class="language-markdown">1. 是一个自动化测试的工具
+    可以使用代码操作,类似于按键精灵
+2. 采集效率极低,消耗资源大,是一个浏览器内核,基本就相当于浏览器,可以获取浏览器上能获取到的数据.
+3. 需要通过驱动来操作浏览器
+</code></pre><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python--函数练习题 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>Python--函数练习题</h1><div class="meta">2020-07-17<span class="tag">Python</span></div><p>python</p>
+<p>写一个函数，接受一个整数，输出这个整数的所有因子</p>
+<p>写一个函数，接受一个整数，输出这个数是几位数</p>
+<p>写一个函数，传入两个参数，第一个参数为底数，第二个参数为幂，函数返回底数的幂运算值</p>
+<p>写一个函数，计算两点（x1,y1）和（x2,y2）之间的距离</p>
+<p>哥德巴赫猜想：任何一个大于6的偶数，都能分解成两个质数的和。要求输出一个整数，输出这个数能被分解成哪两个质数和</p>
+<!-- more -->
+
+<h2>写一个函数，接受一个整数，输出这个整数的所有因子</h2>
+<pre><code class="language-python"># def get_factor():
+#     n = int(input(&quot;请输入一个整数:&quot;))
+#     for i in range(1,n+1):
+#         if n % i == 0:
+#             print(f&quot;n的因子是{i}&quot;)
+#
+# get_factor()
+</code></pre>
+<h2></h2>
+<h2>写一个函数，接受一个整数，输出这个数是几位数</h2>
+<pre><code class="language-python"># def digit():
+#     n =input(&quot;请输入整数:&quot;)
+#     s= len(n)
+#     print(f&quot;n是{s}位数&quot;)
+#
+# digit()
+</code></pre>
+<pre><code class="language-python">写一个函数，传入两个参数，第一个参数为底数，第二个参数为幂，函数返回底数的幂运算值
+# def power_operation(a,b):
+#     s = a**b
+#     return s
+#
+# print(power_operation(10,5))
+
+写一个函数，计算两点（x1,y1）和（x2,y2）之间的距离
+# def distance(x, y):
+#     dis = ((b[1] - a[1]) ** 2 + (b[0] - a[0]) ** 2) ** 0.5
+#     return dis
+#
+#
+# a = [int(i) for i in input(&quot;请输入x坐标:&quot;).split(',')]
+# b = [int(i) for i in input(&quot;请输入y坐标:&quot;).split(',')]
+# print(a, b)
+# print(distance(a, b))
+</code></pre>
+<h2>哥德巴赫猜想：任何一个大于6的偶数，都能分解成两个质数的和。要求输出一个整数，输出这个数能被分解成哪两个质数和</h2>
+<pre><code class="language-python"># def resolve():
+#     n = int(input(&quot;请输入大于6的偶数:&quot;))
+#     a = []
+#     for i in range(2, 1000):
+#         for j in range(2, int(i ** 0.5) + 1):
+#             if i % j == 0:
+#                 break
+#         else:
+#             a.append(i)
+#     # print(a)
+#
+#     for i in range(len(a)):
+#         if (n - a[i]) in a and a[i]&lt;= n-a[i]:
+#             print(a[i],n-a[i])
+#
+# resolve()
+
+# def is_prim(i):
+#     if i &lt; 2:
+#         return False
+#     for i in range(2, int(n ** 0.5)):
+#         if n % i == 0:
+#             return False
+#     return True
+#
+# def all_peime():
+#     l = []
+#     for i in range(2, n):
+#         if is_prim(i):
+#             l.append(i)
+#
+# def print_two(n):
+#     l = all_peime(n)
+#     print(l)
+#     for i in l:
+#         if is_prim(n - i):
+#             print(i, n - i)
+#
+# print_two(20)
+</code></pre><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

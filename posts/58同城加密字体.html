@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>58同城加密字体 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>58同城加密字体</h1><div class="meta">2020-10-10<span class="tag">爬虫</span></div><p>攻克加密字体的思路,详细代码</p>
+<h1>58同城加密字体</h1>
+<h2>攻克加密字体的思路</h2>
+<pre><code class="language-markdown">1.分析网页,找到加密字体的字体文件
+2.对于加密字体,如果是base64编码的字符串,需要保存转换为二进制到woff文件中
+3.将字体转换为xml文件,用FontCreator软件观察字体,结合xml分析关系
+4.将编码替换为正常字体
+</code></pre>
+<h3>找到加密字体文件</h3>
+<p class="img-note">（图片：原外链图床 / 本地路径图片已移除）</p>
+
+<h3>加密字体</h3>
+<p class="img-note">（图片：原外链图床 / 本地路径图片已移除）</p>
+
+<h3>发现规律</h3>
+<p class="img-note">（图片：原外链图床 / 本地路径图片已移除）</p>
+
+<pre><code class="language-markdown">可以看到code为0x958f这个编码对应的是数字3，对应的 name 编码是 glyph00004
+</code></pre>
+<p class="img-note">（图片：原外链图床 / 本地路径图片已移除）</p>
+
+<pre><code class="language-markdown">依然是 0x958f 这个编码，两次对应的 name 分别是 glyph00004 和 glyph00007，两次对应的数字分别是 3 和 6，那么结论就来了，每次发送请求，code 对应的 name 会随机发生变化，而 name 对应的数字不会发生变化，glyph00001 对应数字 0、glyph00002 对应数字 1
+</code></pre>
+<h3>进行替换字体</h3>
+<pre><code class="language-python">'''
+循环查找这十个 code 在 xml 文件里对应的 name 的值，然后将 name 的值与字典文件的 key 值进行对比，如果两者值相同，则获取这个 key 的 value 值，最终得到的列表 num_list，里面的元素就是 unicode_list 列表里面每个加密字体的真实值
+'''
+def find_font():
+    # 以glyph开头的编码的对应的数字
+    glyph_list = {
+        'glyph00001': '0',
+        'glyph00002': '1',
+        'glyph00003': '2',
+        'glyph00004': '3',
+        'glyph00005': '4',
+        'glyph00006': '5',
+        'glyph00007': '6',
+        'glyph00008': '7',
+        'glyph00009': '8',
+        'glyph00010': '9'
+    }
+    # 十个加密字体编码
+    unicode_list = ['0x9476', '0x958f', '0x993c', '0x9a4b', '0x9e3a', '0x9ea3', '0x9f64', '0x9f92', '0x9fa4', '0x9fa5']
+    num_list = []
+    # 利用xpath语法匹配xml文件内容
+    font_data = etree.parse('./58font.xml')
+    for unicode in unicode_list:
+        # 依次循环查找xml文件里code对应的name
+        result = font_data.xpath(&quot;//cmap//map[@code='{}']/@name&quot;.format(unicode))[0]
+        # print(result)
+        # 循环字典的key，如果code对应的name与字典的key相同，则得到key对应的value
+        for key in glyph_list.keys():
+            if key == result:
+                num_list.append(glyph_list[key])
+    print('已成功找到编码所对应的数字！')
+    # print(num_list)
+    # 返回value列表
+    return num_list
+
+
+# 替换文字
+def replace_font(num, page_response):
+    # 9476 958F 993C 9A4B 9E3A 9EA3 9F64 9F92 9FA4 9FA5
+    result = page_response.replace('&amp;#x9476;', num[0]).replace('&amp;#x958f;', num[1]).replace('&amp;#x993c;', num[2]).replace('&amp;#x9a4b;', num[3]).replace('&amp;#x9e3a;', num[4]).replace('&amp;#x9ea3;', num[5]).replace('&amp;#x9f64;', num[6]).replace('&amp;#x9f92;', num[7]).replace('&amp;#x9fa4;', num[8]).replace('&amp;#x9fa5;', num[9])
+    print('已成功将所有加密字体替换！')
+    return result
+</code></pre>
+<h3>完整代码</h3>
+<pre><code class="language-python">import re
+import requests
+import time
+import random
+import base64
+import pymysql
+from lxml import etree
+#from Spider.ip_pool import Pool
+from fontTools.ttLib import TTFont
+
+headers = {
+    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/75.0.3770.142 Safari/537.36'
+}
+#ips = Pool(10)
+#proxy = ips.offer_ip()
+#print(proxy)
+# 获取字体文件并转换为xml文件
+def get_font(page_url, page_num):
+    #response = requests.get(url=page_url, headers=headers, proxies=proxy)
+    response = requests.get(url=page_url, headers=headers)
+    # 匹配 base64 编码的加密字体字符串
+    base64_string = response.text.split(&quot;base64,&quot;)[1].split(&quot;'&quot;)[0].strip()
+    # print(base64_string)
+    # 将 base64 编码的字体字符串解码成二进制编码
+    bin_data = base64.decodebytes(base64_string.encode())
+    # 保存为字体文件
+    with open('58font.woff', 'wb') as f:
+        f.write(bin_data)
+    print('第' + str(page_num) + '次访问网页，字体文件保存成功！')
+    # 获取字体文件，将其转换为xml文件
+    font = TTFont('58font.woff')
+    font.saveXML('58font.xml')
+    print('已成功将字体文件转换为xml文件！')
+    return response.text
+
+
+# 将加密字体编码与真实字体进行匹配
+def find_font():
+    # 以glyph开头的编码对应的数字
+    glyph_list = {
+        'glyph00001': '0',
+        'glyph00002': '1',
+        'glyph00003': '2',
+        'glyph00004': '3',
+        'glyph00005': '4',
+        'glyph00006': '5',
+        'glyph00007': '6',
+        'glyph00008': '7',
+        'glyph00009': '8',
+        'glyph00010': '9'
+    }
+    # 十个加密字体编码
+    unicode_list = ['0x9476', '0x958f', '0x993c', '0x9a4b', '0x9e3a', '0x9ea3', '0x9f64', '0x9f92', '0x9fa4', '0x9fa5']
+    num_list = []
+    # 利用xpath语法匹配xml文件内容
+    font_data = etree.parse('./58font.xml')
+    for unicode in unicode_list:
+        # 依次循环查找xml文件里code对应的name
+        result = font_data.xpath(&quot;//cmap//map[@code='{}']/@name&quot;.format(unicode))[0]
+        # print(result)
+        # 循环字典的key，如果code对应的name与字典的key相同，则得到key对应的value
+        for key in glyph_list.keys():
+            if key == result:
+                num_list.append(glyph_list[key])
+    print('已成功找到编码所对应的数字！')
+    # print(num_list)
+    # 返回value列表
+    return num_list
+
+
+# 替换掉网页中所有的加密字体编码
+def replace_font(num, page_response):
+    # 9476 958F 993C 9A4B 9E3A 9EA3 9F64 9F92 9FA4 9FA5
+    result = page_response.replace('&amp;#x9476;', num[0]).replace('&amp;#x958f;', num[1]).replace('&amp;#x993c;', num[2]).replace(
+        '&amp;#x9a4b;', num[3]).replace('&amp;#x9e3a;', num[4]).replace('&amp;#x9ea3;', num[5]).replace('&amp;#x9f64;', num[6]).replace(
+        '&amp;#x9f92;', num[7]).replace('&amp;#x9fa4;', num[8]).replace('&amp;#x9fa5;', num[9])
+    print('已成功将所有加密字体替换！')
+    return result
+
+
+# 提取租房信息
+def parse_pages(pages):
+    num = 0
+    ele = etree.HTML(pages)
+    city = ele.xpath('//head/title/text()')[0].split('-')[1][:-4]
+    title = ele.xpath('//h2/a/text()')
+    rooms = ele.xpath('//div[@class=&quot;des&quot;]/p[@class=&quot;room&quot;]/text()')
+    address = ele.xpath('//div[@class=&quot;des&quot;]/p[@class=&quot;infor&quot;]/a/text()')
+    # subway_rule = '&lt;/em&gt;(.*?) &lt;/p&gt;'
+    # subway = re.findall(subway_rule, pages)
+    price = ele.xpath('//div[@class=&quot;money&quot;]/b/text()')
+    # print(title[0].split('\n')[1].strip())
+    # print(rooms[0].replace(' ',''))
+    # print(address[0]+&quot; &quot;+address[1])
+    # print(subway[0].replace(' ',''))
+    # print(price)
+    print(len(title))
+    for i in title:
+        index = title.index(i)
+        try:
+            if title[index] =='':
+                title[index] == '无'
+            data = [title[index].split('\n')[1].strip(), rooms[index].replace(' ', ''),
+                    address[index * 2] + &quot; &quot; + address[index * 2 + 1], price[index] + '元/月', city]
+            num += 1
+        except Exception as e:
+            print(e)
+        save_to_mysql(data)
+
+        print('第' + str(num) + '条数据爬取完毕，暂停2秒！')
+        time.sleep(2)
+
+# 创建MySQL数据库的表：58tc_data
+def create_mysql_table():
+    db = pymysql.connect(host='localhost', user='root', password='123456', port=3306, db='spider')
+    cursor = db.cursor()
+    sql = 'CREATE TABLE IF NOT EXISTS 58tc_data (title VARCHAR(100) PRIMARY KEY,rooms VARCHAR(255) NOT NULL, address VARCHAR(100) ,price VARCHAR(255),city VARCHAR(255) )'
+    cursor.execute(sql)
+    db.close()
+
+
+# 将数据储存到MySQL数据库
+def save_to_mysql(data):
+    db = pymysql.connect(host='localhost', user='root', password='123456', port=3306, db='spider')
+    cursor = db.cursor()
+    sql = 'INSERT INTO 58tc_data(title,rooms,address,price,city) values(%s, %s, %s, %s,%s)'
+    try:
+        cursor.execute(sql, (data[0], data[1], data[2], data[3], data[4]))
+        db.commit()
+    except Exception as e:
+        print(e)
+        db.rollback()
+    db.close()
+
+
+if __name__ == '__main__':
+    # create_mysql_table()
+    # print('MySQL表58tc_data创建成功！')
+
+    for i in range(1, 71):
+        url = 'https://bj.58.com/chuzu/pn' + str(i) + '/'
+        response = get_font(url, i)
+        num_list = find_font()
+        pro_pages = replace_font(num_list, response)
+        parse_pages(pro_pages)
+        print('第' + str(i) + '页数据爬取完毕！')
+        time.sleep(random.randint(3, 10))
+    print('所有数据爬取完毕！')
+
+</code></pre><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

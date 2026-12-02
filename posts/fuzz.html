@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FUZZ学习 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>FUZZ学习</h1><div class="meta">2022-04-09<span class="tag">渗透测试</span></div><h1>FUZZ</h1>
+<h2><em>什么是Fuzz技术?</em></h2>
+<pre><code class="language-markdown">Fuzz是一种基于黑盒的自动化软件模糊测试技术,简单的说一种懒惰且暴力的技术融合了常见的以及精心构建的数据文本进行网站、软件安全性测试;
+</code></pre>
+<p><em>Fuzz的核心思想:</em></p>
+<ul>
+<li>目录Fuzz(漏洞点)</li>
+<li>参数Fuzz(可利用参数)</li>
+<li>PayloadFuzz(bypass)</li>
+</ul>
+<p>针对一部分网站可以扫描的全面，只要你的字典足够强大就可以扫描到绝大多部分的目录和文件</p>
+<h2>应用场景</h2>
+<ul>
+<li>
+<p>爆破<strong>敏感目录</strong></p>
+</li>
+<li>
+<p><strong>敏感文件可利用参数</strong></p>
+</li>
+<li>fuzz参数来达到Jsonp劫持以及XSS漏洞等等;</li>
+<li>越权验证信息</li>
+<li>FBypass </li>
+<li>SQL injection Bypass</li>
+<li>Open redirect</li>
+<li>XSS Fuzzer</li>
+</ul>
+<h2>常用工具</h2>
+<ul>
+<li>御剑: 界面化目录和文件扫描</li>
+<li>Dirsearch : 扫描模式和dirbuster是差不多</li>
+<li>Nikto : 作用在于目录的爆破</li>
+<li>wfuzz : 可以进行web应用暴力猜解，也支持对网站目录，登录信息，应用资源文件等的暴力猜解，还可以进行get及post参数的猜解，sql注入，xss漏洞的测试等。该工具所有功能都依赖于字典</li>
+</ul>
+<p><strong>burp插件CO2</strong>: Sqlmapper模块</p><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linux运维 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>Linux运维</h1><div class="meta">2024-10-24<span class="tag">Linux</span></div><p>Linux检查系统内存和存储空间</p>
+<pre><code># 获取内存总大小
+grep MemTotal /proc/meminfo
+# 获取交换分区大小
+grep SwapTotal /proc/meminfo
+
+#获取内存使用情况
+free
+</code></pre>
+<p><img alt="微信截图_20241024185514" src="assets/微信截图_20241024185514.png" /></p>
+<h2>检查存储空间</h2>
+<pre><code># 检查目录可用空间
+df -h /mount_point/dir_name
+</code></pre>
+<h2>mount 挂载</h2>
+<p><code>mount</code>命令的一些常用选项：</p>
+<table>
+<thead>
+<tr>
+<th>选项</th>
+<th>描述</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>-a</td>
+<td>挂载/etc/fstab中列出的所有文件系统</td>
+</tr>
+<tr>
+<td>-t [type]</td>
+<td>指定文件系统类型</td>
+</tr>
+<tr>
+<td>-o options</td>
+<td>指定挂载选项</td>
+</tr>
+<tr>
+<td>-r</td>
+<td>以只读模式挂载文件系统</td>
+</tr>
+<tr>
+<td>-w</td>
+<td>以读写模式挂载文件系统</td>
+</tr>
+<tr>
+<td>-v</td>
+<td>详细模式，描述每个操作</td>
+</tr>
+</tbody>
+</table>
+<h3>Linux mount命令的实例</h3>
+<p>以下是一些<code>mount</code>命令的常见用法示例：</p>
+<pre><code>挂载一个设备：
+sudo mount /dev/sdb1 /mnt
+</code></pre>
+<pre><code>只读模式挂载
+sudo mount -o ro /dev/sdb1 /mnt
+</code></pre>
+<pre><code>挂载一个iso文件
+sudo mount -o loop /tmp/image.iso /mnt/cdrom
+</code></pre>
+<pre><code># 将/dev/sdb1挂载到/mnt/usb目录上
+ sudo mount /dev/sdb1 /mnt/usb
+</code></pre>
+<pre><code># 卸载/mnt/usb目录
+sudo umount /mnt/usb
+</code></pre>
+<h2>xhost 是用来控制X server访问权限的。</h2>
+<p>通常当你从hostA登陆到hostB上运行hostB上的应用程序时，做为应用程序来说，hostA是client，但是对图形来说，是在hostA上显示的，需要使用hostA的Xserver，所以hostA是server。因此在登陆到hostB前，需要在hostA上运行xhost +来使其它用户能够访问hostA的Xserver。</p>
+<pre><code>xhost + 是使所有用户都能访问Xserver.
+
+xhost + ip使ip上的用户能够访问Xserver.
+
+xhost + nis:user@domain使domain上的nis用户user能够访问
+
+xhost + inet:user@domain使domain上的inet用户能够访问
+
+</code></pre>
+<h2>chmod 改变文件权限</h2>
+<p><code>[root@server1 ~]# ls -l</code></p>
+<pre><code class="language-shell">-rw-r--r--    1  Mr_lee  staff    29 12 14 16:15  1.txt
+drwxr-xr-x    4  Mr_lee  staff   136 10 11 18:44 Applications
+</code></pre>
+<p>第1列：表示是否是目录或文件  -代表文件  d代表目录
+第2-4列：表示用户权限 user
+第5-7列：表示所在的组权限 group
+第8-10列：表示其他人权限 other</p>
+<p>r : read     可读
+w : write    可写
+x : execution 可执行
+u : user
+g : group
+o : other
+a : all   等价于ugo</p>
+<p>=： 表示赋予（设置）指定权限，要注意它会覆盖原权限 </p>
+<p>+： add permission 添加权限</p>
+<p>-： take away permission 移除权限</p>
+<p>示例：</p>
+<ul>
+<li><code>chmod a+rwx 1.h</code>  给所有人(ugo)添加可读可写可执行权限   </li>
+<li><code>chmod go-wx 1.h</code>  给所在的组和其他人移除写和执行权限</li>
+</ul>
+<p><strong>数字表示法：</strong>
+<code>chmod 755 1.h</code>   等价于 用户:rwx 所在组:r-x 其他人:r-x 
+即r = 2^2 , w = 2^1 , x =  2^0 ,而 "-" = 0</p>
+<h2>Linux捕获网络流量</h2>
+<h3>1. 使用 <code>tcpdump</code></h3>
+<p><code>tcpdump</code> 是一个强大的命令行工具，可以捕获和分析通过网络接口的流量。</p>
+<ul>
+<li><strong>安装 tcpdump</strong>（如果尚未安装）：</li>
+</ul>
+<p><code>sudo apt-get install tcpdump  # Ubuntu/Debian
+  sudo yum install tcpdump      # CentOS/RHEL</code></p>
+<ul>
+<li><strong>捕获流量</strong>：</li>
+</ul>
+<p><code>sudo tcpdump -i eth0</code></p>
+<p>这里 <code>-i</code> 指定要监听的网络接口，<code>eth0</code> 是一个示例，你需要根据实际情况替换。</p>
+<ul>
+<li><strong>保存捕获数据</strong>：</li>
+</ul>
+<p><code>sudo tcpdump -i eth0 -w capture.pcap</code></p>
+<ul>
+<li><strong>分析捕获数据</strong>：</li>
+</ul>
+<p><code>sudo tcpdump -r capture.pcap</code></p>
+<h3>2. 使用 <code>Wireshark</code></h3>
+<ul>
+<li><strong>选择网络接口并开始捕获</strong>：选择要监视的接口，然后点击“开始捕获”。</li>
+<li><strong>使用过滤器</strong>：可以使用过滤器来专注于特定类型的流量，例如：</li>
+<li><code>http</code>：只显示 HTTP 流量</li>
+<li><code>ip.addr == 192.168.1.1</code>：只显示与特定 IP 地址相关的流量</li>
+</ul>
+<h3>4. 使用 <code>nload</code></h3>
+<p><code>nload</code> 是一个简单的命令行工具，用于监控网络流量的实时图形。</p>
+<ul>
+<li><strong>安装 nload</strong>：</li>
+</ul>
+<p><code>sudo apt-get install nload  # Ubuntu/Debian
+  sudo yum install nload      # CentOS/RHEL</code></p>
+<ul>
+<li><strong>运行 nload</strong>：</li>
+</ul>
+<p><code>nload eth0</code></p>
+<h3>5. 使用 <code>netstat</code> 和 <code>ss</code></h3>
+<ul>
+<li><strong>查看网络连接</strong>：</li>
+</ul>
+<p><code>netstat -tuln</code></p>
+<p>或者使用 <code>ss</code>：</p>
+<p><code>ss -tuln</code></p>
+<ul>
+<li><strong>查看流量统计</strong>：</li>
+</ul>
+<p><code>netstat -i</code></p>
+<h3>6. 使用 <code>iptraf</code></h3>
+<p><code>iptraf</code> 是一个基于文本的网络流量监控工具，提供实时的流量统计。</p>
+<ul>
+<li><strong>安装 iptraf</strong>：</li>
+</ul>
+<p><code>sudo apt-get install iptraf  # Ubuntu/Debian
+  sudo yum install iptraf      # CentOS/RHEL</code></p>
+<ul>
+<li><strong>运行 iptraf</strong>：</li>
+</ul>
+<p><code>sudo iptraf</code></p><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

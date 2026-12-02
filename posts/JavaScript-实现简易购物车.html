@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JavaScript-实现简易购物车 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>JavaScript-实现简易购物车</h1><div class="meta">2020-08-16<span class="tag">JavaScript</span></div><p>实现简易购物车,删除,全选,合计</p>
+<!-- more -->
+
+<h1>JavaScript实现简易购物车</h1>
+<h3>实现的效果图</h3>
+<p class="img-note">（图片：原外链图床 / 本地路径图片已移除）</p>
+
+<h2>HTML代码</h2>
+<pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+    &lt;meta charset=&quot;UTF-8&quot;&gt;
+    &lt;title&gt;购物车&lt;/title&gt;
+
+
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;my_css.css&quot;&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div id=&quot;box&quot;&gt;
+    &lt;table id=&quot;t&quot;&gt;
+        &lt;thead&gt;
+        &lt;tr&gt;
+            &lt;th width=&quot;100px&quot;&gt;&lt;label&gt;
+                &lt;input type=&quot;checkbox&quot; class=&quot;check-box&quot; onclick=&quot;check_all(this)&quot;&gt; 全选&lt;/label&gt;&lt;/th&gt;
+            &lt;th&gt;商品&lt;/th&gt;
+            &lt;th width=&quot;100px&quot;&gt;单价&lt;/th&gt;
+            &lt;th&gt;数量&lt;/th&gt;
+            &lt;th width=&quot;100px&quot;&gt;小计&lt;/th&gt;
+            &lt;th width=&quot;100px&quot;&gt;操作&lt;/th&gt;
+        &lt;/tr&gt;
+        &lt;/thead&gt;
+
+        &lt;tr&gt;
+            &lt;td&gt;&lt;input class=&quot;checkbox&quot; type=&quot;checkbox&quot; onclick=&quot;check(this)&quot;&gt;&lt;/td&gt;
+            &lt;td class=&quot;goods&quot;&gt;&lt;img src=&quot;1.jpg&quot; alt=&quot;图片加载失败&quot;&gt;&lt;span&gt;Casio/卡西欧 EX-TR350&lt;/span&gt;&lt;/td&gt;
+            &lt;td class=&quot;price&quot;&gt;5999.88&lt;/td&gt;
+            &lt;td class=&quot;count&quot;&gt;
+                &lt;input type=&quot;button&quot; class=&quot;reduce&quot; value=&quot;-&quot; onclick=&quot;reduce(this)&quot;&gt;
+                &lt;input class=&quot;count-input&quot; type=&quot;text&quot; value=&quot;1&quot; size=&quot;1px&quot;&gt;
+                &lt;input type=&quot;button&quot; class=&quot;add&quot; value=&quot;+&quot; onclick=&quot;add(this)&quot;&gt;
+            &lt;/td&gt;
+            &lt;td class=&quot;subtotal&quot;&gt;5999.88&lt;/td&gt;
+            &lt;td class=&quot;operation&quot;&gt;&lt;a class=&quot;delete&quot; href=&quot;javascript:void(0)&quot; onclick=&quot;delete1(this)&quot;&gt;删除&lt;/a&gt;&lt;/td&gt;
+        &lt;/tr&gt;
+        &lt;tr&gt;
+            &lt;td&gt;&lt;input class=&quot;checkbox&quot; type=&quot;checkbox&quot; onclick=&quot;check(this)&quot;&gt;&lt;/td&gt;
+            &lt;td class=&quot;goods&quot;&gt;&lt;img src=&quot;2.jpg&quot; alt=&quot;图片加载失败&quot;&gt;&lt;span&gt;Canon/佳能 PowerShot SX50 HS&lt;/span&gt;&lt;/td&gt;
+            &lt;td class=&quot;price&quot;&gt;3888.50&lt;/td&gt;
+            &lt;td class=&quot;count&quot;&gt;
+                &lt;input type=&quot;button&quot; class=&quot;reduce&quot; value=&quot;-&quot; onclick=&quot;reduce(this)&quot;&gt;
+                &lt;input class=&quot;count-input&quot; type=&quot;text&quot; value=&quot;1&quot; size=&quot;1px&quot;&gt;
+                &lt;input type=&quot;button&quot; class=&quot;add&quot; value=&quot;+&quot; onclick=&quot;add(this)&quot;&gt;
+            &lt;/td&gt;
+            &lt;td class=&quot;subtotal&quot;&gt;3888.50&lt;/td&gt;
+            &lt;td class=&quot;operation&quot;&gt;&lt;a class=&quot;delete&quot; href=&quot;javascript:void(0)&quot; onclick=&quot;delete1(this)&quot;&gt;删除&lt;/a&gt;&lt;/td&gt;
+        &lt;/tr&gt;
+        &lt;tr&gt;
+            &lt;td&gt;&lt;input class=&quot;checkbox&quot; type=&quot;checkbox&quot; onclick=&quot;check(this)&quot;&gt;&lt;/td&gt;
+            &lt;td class=&quot;goods&quot;&gt;&lt;img src=&quot;3.jpg&quot; alt=&quot;图片加载失败&quot;&gt;&lt;span&gt;Sony/索尼 DSC-WX300&lt;/span&gt;&lt;/td&gt;
+            &lt;td class=&quot;price&quot;&gt;1428.50&lt;/td&gt;
+            &lt;td class=&quot;count&quot;&gt;
+                &lt;input type=&quot;button&quot; class=&quot;reduce&quot; value=&quot;-&quot; onclick=&quot;reduce(this)&quot;&gt;
+                &lt;input class=&quot;count-input&quot; type=&quot;text&quot; value=&quot;1&quot; size=&quot;1px&quot;&gt;
+                &lt;input type=&quot;button&quot; class=&quot;add&quot; value=&quot;+&quot; onclick=&quot;add(this)&quot;&gt;
+            &lt;/td&gt;
+            &lt;td class=&quot;subtotal&quot;&gt;1428.50&lt;/td&gt;
+            &lt;td class=&quot;operation&quot;&gt;&lt;a class=&quot;delete&quot; href=&quot;javascript:void(0)&quot; onclick=&quot;delete1(this)&quot;&gt;删除&lt;/a&gt;&lt;/td&gt;
+        &lt;/tr&gt;
+        &lt;tr&gt;
+            &lt;td&gt;&lt;input class=&quot;checkbox&quot; type=&quot;checkbox&quot; onclick=&quot;check(this)&quot;&gt;&lt;/td&gt;
+            &lt;td class=&quot;goods&quot;&gt;&lt;img src=&quot;4.jpg&quot; alt=&quot;图片加载失败&quot;&gt;&lt;span&gt;Fujifilm/富士 instax mini 25&lt;/span&gt;&lt;/td&gt;
+            &lt;td class=&quot;price&quot;&gt;640.60&lt;/td&gt;
+            &lt;td class=&quot;count&quot;&gt;
+                &lt;input type=&quot;button&quot; class=&quot;reduce&quot; value=&quot;-&quot; onclick=&quot;reduce(this)&quot;&gt;
+                &lt;input class=&quot;count-input&quot; type=&quot;text&quot; value=&quot;1&quot; size=&quot;1px&quot;&gt;
+                &lt;input type=&quot;button&quot; class=&quot;add&quot; value=&quot;+&quot; onclick=&quot;add(this)&quot;&gt;
+            &lt;/td&gt;
+            &lt;td class=&quot;subtotal&quot;&gt;640.60&lt;/td&gt;
+            &lt;td class=&quot;operation&quot;&gt;&lt;a class=&quot;delete&quot; href=&quot;javascript:void(0)&quot; onclick=&quot;delete1(this)&quot;&gt;删除&lt;/a&gt;&lt;/td&gt;
+        &lt;/tr&gt;
+        &lt;tr&gt;
+            &lt;td colspan=&quot;5&quot;&gt;
+                &lt;div id=&quot;foot&quot;&gt;
+                    &lt;label&gt;&lt;input type=&quot;checkbox&quot; class=&quot;check-box&quot; onclick=&quot;check_all(this)&quot;&gt; 全选&lt;/label&gt;
+                    &lt;a id=&quot;deleteAll&quot; href=&quot;javascript:void(0)&quot; onclick=&quot;delete_all()&quot;&gt;删除&lt;/a&gt;
+                &lt;/div&gt;
+                &lt;div id=&quot;selected&quot;&gt;已选商品&lt;span id=&quot;selectedTotal&quot;&gt;0&lt;/span&gt;件&lt;span id=&quot;hidden&quot;&gt;︽&lt;/span&gt;&lt;/div&gt;
+                &lt;div&gt;合计：￥&lt;span id=&quot;priceTotal&quot;&gt;0&lt;/span&gt;&lt;/div&gt;
+            &lt;/td&gt;
+            &lt;td&gt;
+
+                &lt;div onclick=&quot;getTotal();&quot;&gt;结 算&lt;/div&gt;
+
+            &lt;/td&gt;
+        &lt;/tr&gt;
+    &lt;/table&gt;
+&lt;/div&gt;
+
+&lt;script src=&quot;my_js.js&quot;&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<h2>CSS代码</h2>
+<pre><code class="language-css">table {
+    margin: 0 auto;
+    border: 1px #CADEFF solid;
+    text-align: center;
+    border-spacing: 0;
+}
+a {
+    color: #666;
+    text-decoration: none;
+}
+th {
+    background: #e2f2ff;
+}
+td {
+    text-align: center;
+    padding: 10px;
+    color: #444;
+}
+#box table th, #box table td {
+    border: 1px solid #CADEFF;
+    border-spacing: 0;
+}
+.goods span {
+    width: 180px;
+    margin-top: 30px;
+    text-align: left;
+    float: left;
+}
+img {
+    width: 100px;
+    height: 80px;
+    margin-right: 10px;
+    float: left;
+}
+
+#foot {
+    float: left;
+    margin-right: 300px;
+}
+#selected {
+    float: left;
+}
+.count .add, .count .reduce {
+    height: 25px;
+    width: 17px;
+    background: #f0f0f0;
+    text-align: center;
+    line-height: 25px;
+    color: #444;
+}
+.count input {
+    height: 25px;
+    line-height: 25px;
+    border: 1px solid #aaa;
+    color: #343434;
+    text-align: center;
+    background-color: #fff;
+}
+.price {
+    width: 130px;
+}
+.count {
+    width: 90px;
+}
+</code></pre>
+<h2>JS代码</h2>
+<pre><code class="language-javascript">//数量点击减少事件
+function reduce(th) {
+    var reduce1 = Number(th.nextElementSibling.value);     //获取数量
+    var element = th.nextElementSibling;    //获取减少框的兄弟标签数量框
+    var reduce2 = reduce1 - 1;              //点击事件时,数量减一
+    element.value = reduce2;                //赋值操作
+    if (reduce2 === 0) {                    //数量不能为0
+        th.disabled = true                  //禁用属性,停止使用
+    }
+    var price = th.parentNode.previousElementSibling.textContent ;//获取单价
+    var subtotal = th.parentNode.nextElementSibling; // 获取小计
+    var subtotal1 = Number(price) * Number(element.value);  //计算小计 ,转换为number属性,原属性为string
+    subtotal.textContent = subtotal1.toFixed(2);  //toFixed保留小数
+    getP()                      //调用合计方法
+}
+//添加商品
+function add(th) {
+    th.previousElementSibling.previousElementSibling.disabled = false;  //重置disabled属性
+    var add1 = Number(th.previousElementSibling.value);
+    var element = th.previousElementSibling;
+    var add2 = add1 + 1;
+    element.value = add2;
+    var price = th.parentNode.previousElementSibling.textContent;
+    var subtatal = th.parentNode.nextElementSibling;
+    var subtatal1 = Number(price) * Number(element.value);
+    subtatal.textContent = subtatal1.toFixed(2);
+    getP()
+}
+//删除商品
+function delete1(th) {
+    th.parentNode.parentNode.remove();
+    getP()
+}
+//点击事件
+function check(th) {
+    getP();
+}
+var checked = document.getElementsByClassName(&quot;checkbox&quot;);//获取所有的checkbox类的列表
+//选择商品删除
+function delete_all(th) {
+    for (var i = checked.length - 1; i &gt;= 0; i--) {     //长度 1开始,下标0开始 反向遍历, 正向删除,下标会变化
+        if (checked[i].checked) {
+            checked[i].parentNode.parentNode.remove();
+        }
+    }
+    getP()
+}
+//全选或不选
+function check_all(th) {
+    // console.log(checked);
+    var check1 = th.checked;
+    var check2 = document.getElementsByClassName(&quot;check-box&quot;);
+    for (var i = 0; i &lt; checked.length; i++) {
+        checked[i].checked = th.checked;
+    }
+    check2[0].checked = check1;
+    check2[1].checked = check1;
+    getP()
+}
+//合计和已选商品
+function getP() {
+    var selected = document.getElementById(&quot;selectedTotal&quot;);  //已选择的物品件数
+    var priceTotal = document.getElementById(&quot;priceTotal&quot;);   //已选择的物品总价格
+    var subtotal = document.getElementsByClassName(&quot;subtotal&quot;);  //获取小计的数组
+    var count = document.getElementsByClassName(&quot;count-input&quot;); //获取所有的物品数量数组
+    var selected1 = 0;
+    var priceTotal1 = 0;
+    for (var j = 0; j &lt; checked.length; j++) {
+        if (checked[j].checked) {
+            selected1 += Number(count[j].value);
+            priceTotal1 += Number(subtotal[j].textContent);
+        }
+    }
+    selected.textContent = selected1;
+    priceTotal.textContent = priceTotal1.toFixed(2);
+
+}
+
+</code></pre><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

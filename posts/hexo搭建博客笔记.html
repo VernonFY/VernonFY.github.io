@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hexo+GitHub搭建博客 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>hexo+GitHub搭建博客</h1><div class="meta">2022-04-09<span class="tag">hexo</span><span class="tag">github</span><span class="tag">博客</span></div><h1>hexo和github搭建博客</h1>
+<h2>安装 Hexo、git</h2>
+<ul>
+<li>Node.js 官网下载地址：https://nodejs.org/en/download/</li>
+<li>Git 官网下载地址：https://git-scm.com/downloads</li>
+</ul>
+<pre><code>$ npm install hexo-cli -g
+$ npm install hexo-deployer-git --save
+</code></pre>
+<p class="img-note">（图片：原外链图床 / 本地路径图片已移除）</p>
+
+<h3>hexo初始化</h3>
+<p>在刚才新建的文件夹里面再次<strong>新建</strong>一个 Hexo 文件夹,进入该 Hexo 文件夹右键鼠标，点击 Git Bash Here，输入以下命令，如图所示则安装成功</p>
+<pre><code>hexo init
+</code></pre>
+<p class="img-note">（图片：原外链图床 / 本地路径图片已移除）</p>
+
+<h2>本地查看</h2>
+<p>这里一定是 http://localhost:4000/</p>
+<p>有的浏览器默认打开的<strong>https</strong>的需要注意，显示失败</p>
+<pre><code>hexo generate
+</code></pre>
+<p class="img-note">（图片：原外链图床 / 本地路径图片已移除）</p>
+
+<pre><code>hexo server
+</code></pre>
+<p class="img-note">（图片：原外链图床 / 本地路径图片已移除）</p>
+
+<p class="img-note">（图片：原外链图床 / 本地路径图片已移除）</p>
+
+<h2>github部署仓库</h2>
+<ol>
+<li>
+<p>注册 Github 账户：<a href="https://github.com/">点击此处</a>访问 Github 官网，点击 Sign Up 注册账户</p>
+</li>
+<li>
+<p>创建项目代码库：点击 New repository 开始创建</p>
+</li>
+<li>
+<p>配置 SSH 密钥：只有配置好 SSH 密钥后，我们才可以通过 git 操作实现本地代码库与 Github 代码库同步，在你第一次新建的文件夹里面</p>
+</li>
+</ol>
+<p>~~~~
+   $ ssh-keygen -t rsa -C "your email@example.org"
+   //引号里面填写你的邮箱地址
+   ~~~~</p>
+<p>~~~~~
+   Generating public/private rsa key pair.
+   Enter file in which to save the key (/c/Users/you/.ssh/id_rsa):
+   //到这里可以直接回车将密钥按默认文件进行存储
+   ~~~~~</p>
+<p>~~~
+   Enter passphrase (empty for no passphrase):
+   //这里是要你输入密码，其实不需要输什么密码，直接回车就行
+   Enter same passphrase again:
+   ~~~</p>
+<p>~~~~
+   Your identification has been saved in /c/Users/you/.ssh/id_rsa.
+   Your public key has been saved in /c/Users/you/.ssh/id_rsa.pub.
+   The key fingerprint is:
+   这里是各种字母数字组成的字符串，结尾是你的邮箱
+   The key's randomart image is:
+   这里也是各种字母数字符号组成的字符串
+   ~~~~</p>
+<p>可以寻找本地C盘用户下存储的.ssh下的id_rsa.pub</p>
+<ol start="4">
+<li>
+<p>将自己生成的公钥id_rsa.pub内容复制添加到github</p>
+</li>
+<li>
+<p>测试</p>
+</li>
+</ol>
+<p>输入以下命令：注意：<a href="mailto:git@github.com">git@github.com</a>不要做任何更改！</p>
+<p class="img-note">（图片：原外链图床 / 本地路径图片已移除）</p>
+
+<ol start="6">
+<li>配置个人信息</li>
+</ol>
+<p>~~~~
+   git config --global user.name "此处填你的用户名"
+   git config --global user.email "此处填你的邮箱"
+   ~~~~</p>
+<h2>将hexo部署到github</h2>
+<ul>
+<li>找到自己的仓库复制ssh</li>
+</ul>
+<p>~~~~
+  git@github.com:xxxxx/xxxxx.github.io.git
+  ~~~~</p>
+<ul>
+<li>将ssh复制到本地的_config.yml</li>
+</ul>
+<p>~~~~
+  # Deployment
+  ## Docs: https://hexo.io/docs/one-command-deployment
+  deploy:
+    type: git
+    repository: git@github.com:VernonFY/VernonFY.github.io.git
+    branch: master</p>
+<p>~~~~</p>
+<p class="img-note">（图片：原外链图床 / 本地路径图片已移除）</p>
+
+<ul>
+<li>在 Hexo 文件夹下分别执行以下命令</li>
+</ul>
+<p>~~~~
+  hexo g -d
+  ~~~~</p>
+<p class="img-note">（图片：原外链图床 / 本地路径图片已移除）</p>
+
+<p>执行完之后会让你输入你的 Github 的账号和密码，如果此时报以下错误，说明你的 deployer 没有安装成功</p>
+<pre><code>ERROR Deployer not found: git
+</code></pre>
+<p>需要执行以下命令再安装一次：</p>
+<pre><code>npm install hexo-deployer-git --save
+</code></pre>
+<p class="img-note">（图片：原外链图床 / 本地路径图片已移除）</p>
+
+<h2>访问博客</h2>
+<p>你的博客地址：https://你的用户名.github.io</p>
+<p><a href="https://hexo.io/themes/">点击此处</a>进入 Hexo 官网的主题专栏</p>
+<p>找到自己喜欢的，克隆他的模板 Github 上的地址</p>
+<p>打开 Hexo 文件夹下的 themes 目</p>
+<p>录右键 Git Bash Here，输入以下命令：</p>
+<pre><code>$ git clone 此处填写你刚才复制的主题地址
+</code></pre>
+<p>等待下载完成后即可在 <strong>themes</strong> 目录下生成 <strong>hexo-theme-aero-dual</strong> 文件夹，然后打开 Hexo 文件夹下的配置文件 _config.yml ，找到关键字 <strong>theme</strong>，修改参数为：<strong>theme：hexo-theme-aero-dual （其他主题修改成相应名称即可）</strong>，再次注意冒号后面有一个空格！</p>
+<pre><code>$ hexo clean  
+//该命令的作用是清除缓存，若不输入此命令，服务器有可能更新不了主题
+$ hexo g -d
+</code></pre><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

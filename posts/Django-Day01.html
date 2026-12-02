@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Django框架 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>Django框架</h1><div class="meta">2024-10-07</div><h1>Django框架</h1>
+<h3>一、Django简介</h3>
+<h4>1、概述</h4>
+<p>Django是一个开放源代码-免费-的Web应用框架，由Python写成，用于开发后台程序（服务器程序、后端程序）。 在众多的Python Web框架中Django是重量级选手中最有代表性的一位。许多成功的网站和APP都基于Django</p>
+<p>框架: 程序员自己通过代码写的一个半成品软件,提供很多api,做二次开发</p>
+<h4>2、入门目标</h4>
+<p>快速构建简易但完整的web项目，认识MTV结构，熟悉django开发流程。</p>
+<h3>二、Django环境搭建</h3>
+<h4>1、安装Django</h4>
+<ul>
+<li><code>pip install django==2.0.6</code> </li>
+</ul>
+<p><strong>检查是否安装成功</strong> 
+cmd下进入python环境 ：</p>
+<pre><code class="language-python">import django 
+
+django.VERSION 或 django.get_version()
+</code></pre>
+<h3>三、创建Django项目</h3>
+<h4>1、命令行创建项目（跳过）</h4>
+<p>安装 Django 之后，在虚拟环境的Scripts目录下已经有了可用的管理工具 django-admin.py/django-admin.exe。我们可以使用 django-admin 来创建一个项目: </p>
+<ul>
+<li>使用 django-admin 来创建 HelloWorld 项目： </li>
+</ul>
+<pre><code>django-admin startproject HelloWorld
+</code></pre>
+<ul>
+<li>进入HelloWorld目录，输入以下命令，启动服务器：</li>
+</ul>
+<pre><code>python manage.py runserver  
+</code></pre>
+<ul>
+<li>在浏览器输入你服务器的ip及端口号 </li>
+</ul>
+<h4>2、Pycharm创建项目</h4>
+<ul>
+<li>打开Pycharm，选择菜单项【File】-&gt;【New Project】-&gt;【Django】-&gt;【Location】-&gt;【Existing interprter】 </li>
+</ul>
+<h4>3、项目目录结构</h4>
+<pre><code>|-- helloworld
+    |-- helloworld
+    |   |-- __init__.py
+    |   |-- settings.py
+    |   |-- urls.py
+    |   `-- wsgi.py
+    `-- manage.py
+    url:统一资源定位符
+</code></pre>
+<p>目录说明：</p>
+<ul>
+<li>helloworld: 项目的容器。</li>
+<li>manage.py:是每个Django项目中自动生成的一个用于管理项目的脚本文件，需要通过python命令执行。 </li>
+<li>helloworld<ul>
+<li>_ <em>init</em> _.py: 一个空文件，告诉 Python 该目录是一个 Python 包。</li>
+<li>settings.py: 该 Django 项目的设置/配置。</li>
+<li>urls.py: 该 Django 项目的 URL 声明; 一份由 Django 驱动的网站"目录"。</li>
+<li>wsgi.py: 一个 WSGI 兼容的 Web 服务器的入口，以便运行你的项目。</li>
+</ul>
+</li>
+</ul>
+<h4>4、视图和URL配置</h4>
+<h5>4.1 创建视图</h5>
+<p>在helloworld/helloworld目录下创建一个views.py文件，并加入以下代码：</p>
+<pre><code class="language-python">from django.http import HttpResponse
+
+def hello(request):
+        return HttpResponse(&quot;Hello world ! &quot;)   # 小括号中的字符串最终会响应到前端页面 
+</code></pre>
+<h5>4.2 绑定url</h5>
+<p>打开urls.py文件，并做如下修改：</p>
+<pre><code class="language-python">from helloworld import views            #引入views模块
+
+urlpatterns = [
+    path('admin/', admin.site.urls),
+    path('hello/', views.hello),     # view.hello函数 127.0.0.1:8000/hello
+]
+</code></pre>
+<p>我们使用 django.http.HttpResponse() 来输出"Hello World！"。该方式将HTML代码与Python代码混合在一起，不符合MVC思想。</p>
+<h5>4.3 MVC模式</h5>
+<p>MVC 全名是Model View Controller，是模型(model)－视图(view)－控制器(controller)的缩写，一种软件设计典范，用一种业务逻辑、数据、界面显示分离的方法组织代码。 </p>
+<p>M是指业务模型，V是指用户界面，C则是控制器，使用MVC的目的是将M和V的实现代码分离，从而使同一个程序可以使用不同的表现形式。C存在的目的则是确保M和V的同步，一旦M改变，V应该同步更新。 </p>
+<p><img src="Django-Day01.assets/MVC1.png" width="50%"> </p>
+<h3>四、模板templates</h3>
+<p>模板用于分离文档的表现形式和内容。</p>
+<h4>1、创建templates目录</h4>
+<p>在helloworld根目录下创建一个templates目录。</p>
+<h4>2、创建html文件</h4>
+<p>打开templates目录，并创建一个hello.html文件。</p>
+<h4>3、添加html内容</h4>
+<p>在html文件中可以添加如下内容：</p>
+<pre><code class="language-html">&lt;h1&gt;hello&lt;/h1&gt;       
+</code></pre>
+<h4>4、修改settings.py</h4>
+<p>接下来我们需要向Django说明模板文件的路径，修改helloworld/settings.py，修改 TEMPLATES 中的 DIRS 为 <code>'DIRS': [os.path.join(BASE_DIR, 'templates')]</code>，如下所示:</p>
+<h4>5、修改views.py</h4>
+<pre><code class="language-python">from django.shortcuts import render   
+
+#render()函数 更简洁直接
+def hello(request):
+    return render(request,'hello.html')   
+</code></pre>
+<h3>五、创建APP</h3>
+<p>项目的开发过程中，会有模块化开发，如电商系统中的用户模块，订单模块，OA系统中的财务模块，人力模块等。每个模块都是project的一个APP，APP内是相关模块的功能集合，包含所有相关的功能及完整的实现。将一个project划分为多个APP是一个解耦的过程，整个项目结构松散，利于维护。   一个app对应一个功能模块</p>
+<ul>
+<li>在Pycharm的左下角的terminal中，执行如下命令（terminal中自动激活了当前项目所使用的虚拟环境）：</li>
+</ul>
+<pre><code>python manage.py startapp firstapp 
+                           app名称（模块名称）
+</code></pre>
+<ul>
+<li>App目录结构如下：</li>
+</ul>
+<pre><code>helloworld
+|-- firstapp
+|   |-- __init__.py
+|   |-- admin.py
+|   |-- models.py
+|   |-- tests.py
+|   `-- views.py
+</code></pre>
+<ul>
+<li>添加app到settings.py中的INSTALL_APPS中（跳过）：</li>
+</ul>
+<pre><code class="language-python">INSTALLED_APPS = [
+    'django.contrib.admin',
+    'django.contrib.auth',
+    'django.contrib.contenttypes',
+    'django.contrib.sessions',
+    'django.contrib.messages',
+    'django.contrib.staticfiles',
+    'FirstApp',                        # 新创建的app
+]
+</code></pre>
+<ul>
+<li>在views.py文件中加入如下代码：</li>
+</ul>
+<pre><code class="language-python">from django.shortcuts import render
+
+def hello(request):
+    return render(request,'hello.html')
+</code></pre>
+<ul>
+<li>修改urls.py</li>
+</ul>
+<pre><code class="language-python">from django.contrib import admin
+from django.urls import path
+
+from FirstApp import views    # 引入views模块
+
+urlpatterns = [
+    path('admin/', admin.site.urls),
+    path('hello/',views.hello),  # 绑定url
+]
+</code></pre>
+<h3>六、<strong>虚拟环境管理工具</strong></h3>
+<h4>1、虚拟环境搭建</h4>
+<p>在开发Python应用程序的时候，系统安装了Python3的一个版本：3.5。所有第三方的包都会被pip安装到Python3的site-packages目录下。</p>
+<p>如果我们要同时开发多个应用程序，那这些应用程序都会共用一个Python，就是安装在系统的Python 3。如果应用A需要依赖jinja 2.7，而应用B需要依赖jinja 2.6怎么办？</p>
+<p>这种情况下，每个应用可能需要各自拥有一套“独立”的Python运行环境。virtualenv就是用来为一个应用创建一套“隔离”的Python运行环境。</p>
+<p><strong>虚拟环境</strong>--在当前主机上的，一个独立于本地环境的一个python运行环境</p>
+<ul>
+<li>安装virtualenv   </li>
+</ul>
+<pre><code>pip install virtualenv
+</code></pre>
+<ul>
+<li>创建虚拟环境</li>
+</ul>
+<p>cmd下进入某个目录，执行：</p>
+<pre><code>virtualenv TestDemo      # 虚拟环境的名字
+</code></pre>
+<ul>
+<li>激活虚拟环境</li>
+</ul>
+<p>进入TestDemo下的Scripts目录，打开cmd执行</p>
+<pre><code>activate    
+</code></pre>
+<ul>
+<li>安装依赖库</li>
+</ul>
+<pre><code># pip install &quot;pillow &gt; 4.3&quot;
+
+# pip install &quot;pillow==5&quot;
+
+pip install &quot;Django==2.0.6&quot;  安装指定版本  
+
+# pip install django   安装最新版本 
+</code></pre>
+<ul>
+<li>关闭虚拟环境</li>
+</ul>
+<pre><code>deactivate   
+</code></pre>
+<p><strong>注意：</strong>Python3自带了虚拟环境工具pyvenv，类库中增加了一个venv模块： </p>
+<pre><code>python -m venv  TestDemo
+</code></pre>
+<h4>2、虚拟环境管理工具</h4>
+<ul>
+<li><strong>virtualenvwrapper</strong> 是一个基于virtualenv之上的工具，它将所有的虚拟环境统一管理。 </li>
+</ul>
+<pre><code>pip install virtualenv                  # 安装virtualenv包
+
+pip install virtualenvwrapper-win       # 安装管理虚拟环境的包
+
+# 安装之后配置环境变量
+WORKON_HOME=E:\Python Web\Python-Web-Lee\05 Django\Django-Virtual-Env
+# 此目录用来统一存放所有创建的虚拟环境  默认目录是：c:\users\用户名\envs
+
+# 创建虚拟环境
+mkvirtualenv Test      # 在WORKON_HOME目录下创建名为Test的虚拟环境，且在创建后自己激活虚拟环境
+# 后续如果要使用虚拟环境
+workon Test
+
+#退出虚拟环境
+deactivate 
+</code></pre>
+<p>总结：</p>
+<pre><code class="language-python"># 创建Django项目的完整流程：
+# 1、打开Pycharm，新建Django的项目，注意选择项目的解释器--虚拟环境的解释器
+# 2、创建app  -- 打开Pycharm左下角的terminal ，执行python manager.py startapp app名
+# 3、打开app的views.py文件 定义视图函数
+# 4、每个视图函数必须返回一个响应
+#    （1）通过HttpResponse(&quot;xxx&quot;)
+#    （2）通过render(request,&quot;xxx.html&quot;)  如果使用模板文件，需要在项目根目录的templates目录中添加模板文件
+# 5、每个视图函数都应该有一个访问路径，在urls.py文件中定义path
+# 6、启动项目服务器 -- 通过pycharm的菜单项中的run即
+# 7、打开浏览器，输入url即可访问
+</code></pre><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

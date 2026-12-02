@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vue-day2 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>vue-day2</h1><div class="meta">2024-10-07</div><h1>vue-day2</h1>
+<h2>1. 计算属性与监听事件</h2>
+<h3>1.1 计算属性computed</h3>
+<blockquote>
+<p><code>computed</code>: 中声明的是方法属性, 不可与data的变量重复</p>
+</blockquote>
+<pre><code class="language-vue">&lt;div id=&quot;app&quot;&gt;
+
+    &lt;!--  多个变量的显示依赖于一个变量的变化  --&gt;
+    &lt;p @click=&quot;low_num&quot;&gt;{{num}}&lt;/p&gt;
+    &lt;p&gt;十位: {{parseInt(num / 10)}}&lt;/p&gt;
+    &lt;p&gt;个位: {{num % 10}}&lt;/p&gt;
+
+    &lt;hr&gt;
+
+    &lt;!--  一个变量的值依赖于多个变量 且依赖的任意一个变量发生改变,则该变量都会变化 --&gt;
+    &lt;!--    &lt;input type=&quot;text&quot; v-model=&quot;shi&quot;&gt;--&gt;
+    &lt;!--    &lt;input type=&quot;text&quot; v-model=&quot;ge&quot;&gt;--&gt;
+    &lt;input type=&quot;number&quot; v-model=&quot;shi&quot; max=&quot;9&quot; min=&quot;0&quot;&gt;
+    &lt;input type=&quot;number&quot; v-model=&quot;ge&quot; max=&quot;9&quot; min=&quot;0&quot;&gt;
+    结果: &lt;b&gt;{{ shi * 10 + +ge }}&lt;/b&gt;
+    结果: &lt;b&gt;{{result}}&lt;/b&gt;
+
+&lt;/div&gt;
+
+&lt;script src=&quot;js/vue.min.js&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+    new Vue({
+        el: &quot;#app&quot;,
+        data: {
+            num: 34,
+            shi: &quot;&quot;,
+            ge: &quot;&quot;,
+            // result: &quot;1&quot;,     不能与方法属性重名
+        },
+        methods: {
+            low_num() {
+                this.num--;
+            },
+        },
+        // 1. computed用来声明方法属性
+        // 2. 声明的方法属性不能在data中重复定义
+        // 3. 定义的方法属性必须在页面中渲染使用才生效  才会对内部的变量进行监听
+        computed: {
+            // 定义的方法属性
+            result() {
+                console.log(&quot;11111&quot;)
+                return this.shi * 10 + +this.ge;
+            },
+        }
+    })
+&lt;/script&gt;
+</code></pre>
+<pre><code class="language-markdown"># 总结
+        // 1. computed用来声明方法属性
+        // 2. 声明的方法属性不能在data中重复定义
+        // 3. 定义的方法属性必须在页面中渲染使用才生效  才会对内部的变量进行监听
+</code></pre>
+<h3>1.2 监听事件</h3>
+<blockquote>
+<p>当多个变量依赖于一个属性,则可以使用<code>watch</code>来监听这个属性的变化</p>
+</blockquote>
+<pre><code class="language-vue">&lt;div id=&quot;app&quot;&gt;
+
+    &lt;p @click=&quot;clickMe&quot;&gt;{{num}}&lt;/p&gt;
+    &lt;p&gt;十位: {{shi}}&lt;/p&gt;
+    &lt;p&gt;个位: {{ge}}&lt;/p&gt;
+
+&lt;/div&gt;
+
+&lt;script src=&quot;js/vue.min.js&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+    new Vue({
+        el: &quot;#app&quot;,
+        data: {
+            num: 99,
+            shi: &quot;&quot;,
+            ge: &quot;&quot;,
+        },
+        methods: {
+            clickMe() {
+                this.num -= 3;
+            },
+        },
+        // 1. 监听属性监听的是data中已存在的变量的变化
+        // 2. 监听的值一旦发生改变,则就会触发监听事件
+        // 3. 监听事件不需要返回值
+        watch: {
+            // 代表监听的是data中的num变量
+            num() {
+                this.shi = parseInt(this.num / 10);
+                this.ge = this.num % 10;
+            },
+        },
+    })
+&lt;/script&gt;
+</code></pre>
+<pre><code class="language-markdown"># 总结    
+        // 1. 监听属性监听的是data中已存在的变量的变化
+        // 2. 监听的值一旦发生改变,则就会触发监听事件
+        // 3. 监听事件不需要返回值
+</code></pre>
+<h2>2. 箭头函数</h2>
+<h3>1.1 箭头函数写法</h3>
+<blockquote>
+<p>箭头函数就是对于匿名函数的简化</p>
+</blockquote>
+<pre><code class="language-js">&lt;script&gt;
+
+    // 正常函数
+    function add(a, b) {
+        console.log(a + b)
+    }
+
+    // add(2, 6)
+
+    // 匿名函数
+    let app = function (a, b, c) {
+        console.log(a + b * c)
+    }
+
+    // app(4, 5, 6)
+
+    // 箭头函数其实就是对于匿名函数写法的简化
+    // (参数列表) =&gt; 如果在函数体只有一条语句则可以省略{}
+    let app2 = (a, b, c) =&gt; console.log(a + b + c)
+    // app2(2, 5, 8)
+
+    let app3 = function (a, b) {
+        console.log(a + b);
+        console.log(a * b);
+    }
+    app3(4, 5)
+
+    let app4 = (a, b) =&gt; {
+        console.log(a + b);
+        console.log(a * b);
+    }
+    app4(5,6)
+
+&lt;/script&gt;
+</code></pre>
+<h3>1.2 箭头函数</h3>
+<blockquote>
+<p>在回调函数中使用箭头函数不会改变原有的this指向</p>
+</blockquote>
+<pre><code class="language-vue">&lt;script&gt;
+
+    let user = {
+        username: &quot;小黑&quot;,
+        app: function () {
+            // 当前this指向的是当前的user实例
+            console.log(this.username)
+        }
+    }
+
+    user.app()
+
+    let student = {
+        username: &quot;小黄&quot;,
+        app: function () {
+            // 在回调函数中this的指向会被改变  不再指向当前student实例
+            setTimeout(function () {
+                // 获取不到this对象了  已经被改变了
+                console.log(this.username)
+            })
+        }
+    }
+    student.app()
+
+    let emp = {
+        username: &quot;小绿&quot;,
+        // 回调函数中this指向会被改变
+        app: function () {
+            // 在回调函数中使用箭头函数不会改变this指向
+            setTimeout(() =&gt; {
+                console.log(this.username);
+            })
+        }
+    }
+    emp.app()
+
+    new Vue({
+        el: &quot;#app&quot;,
+        data: {},
+    })
+&lt;/script&gt;
+
+</code></pre>
+<h2>3. Vue的生命周期[重要]</h2>
+<pre><code class="language-vue">&lt;div id=&quot;app&quot;&gt;
+
+    &lt;span id=&quot;span&quot;&gt;文本&lt;/span&gt;
+
+    &lt;h3 @click=&quot;change&quot; id=&quot;sp&quot;&gt;{{number}}&lt;/h3&gt;
+
+&lt;/div&gt;
+
+
+&lt;script src=&quot;js/vue.min.js&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+
+    // 在这一步创建了一个vue的实例  初始化  运行 销毁
+    // 初始化之前   数据赋值之前  数据赋值以后
+    new Vue({
+        el: &quot;#app&quot;,
+        data: {
+            number: 50,
+        },
+        methods: {
+            change() {
+                this.number--;
+            },
+        },
+
+        // 1. vue的声明周期的第一个钩子  该钩子函数在执行时vue实例仅完成了自身事件的绑定以及生命周期初始化
+        // 此时vue实例中还没有 data  el  methods等属性
+        beforeCreate: function () {
+            console.log(&quot;beforeCreate: &quot; + this.number);
+        },
+        // 2. 第二个钩子  在这个函数执行时vue实例已经初始化了data属性 methods等相关方法
+        created: function () {
+            console.log(&quot;create: &quot; + this.number)
+        },
+        // 3. 该函数在执行时vue将el作为执行范围来进行模板编译
+        beforeMount() {
+            console.log(&quot;beforeMount: &quot; + document.getElementById(&quot;span&quot;).innerText);
+        },
+        // 4. 次函数在执行时已经将数据渲染到了页面并完成了页面数据的更新
+        mounted() {
+            console.log(&quot;mounted: &quot; + document.getElementById(&quot;span&quot;).innerText);
+        },
+        // 5. 该函数是在数据被修改时执行 这个执行仅仅是vue实例中数据变化但页面显示的依旧是原来的数据
+        beforeUpdate() {
+            console.log(&quot;beforeUpdate: &quot; + this.number)
+            console.log(&quot;beforeUpdate: &quot; + document.getElementById(&quot;sp&quot;).innerText)
+        },
+        // 6. 该函数在执行时  vue实例中数据和页面中渲染的数据已经更新完成了
+        updated(){
+            console.log(&quot;updated: &quot; + this.number)
+            console.log(&quot;updated: &quot; + document.getElementById(&quot;sp&quot;).innerText)
+        },
+        // 7. 该钩子函数在执行时  vue实例中的data和methods还没有被销毁
+        beforeDestroy(){
+
+        },
+        // 8. 次函数执行时  vue实例已经被销毁了
+        destroyed(){
+
+        },
+    })
+&lt;/script&gt;
+</code></pre>
+<p><img alt="1603252581488" src="assets/1603252581488.png" /></p>
+<p><img alt="image-20200904114225183" src="assets/image-20200904114225183-1603260207190.png" /></p>
+<h2>4. vue的组件[重要]</h2>
+<blockquote>
+<p>组件的作用: 用来减少vue实例中的代码量,日后在开发过程中可以将一些重复的代码以组件的形式进行封装</p>
+</blockquote>
+<h3>4.1 组件的概念</h3>
+<pre><code class="language-markdown">1. 组件: 一个组件就是html css js的独立的集合体, 可以完成前端页面的代码复用
+2. 组件可以分为根组件,全局组件,局部组件
+</code></pre>
+<h3>4.2 全局组件</h3>
+<blockquote>
+<p>全局组件是将定义好的组件直接注册给vue实例, 以后在任意vue的范围内使用组件都可以生效</p>
+</blockquote>
+<pre><code class="language-vue">&lt;div id=&quot;app&quot;&gt;
+
+    &lt;com&gt;&lt;/com&gt;
+    &lt;com&gt;&lt;/com&gt;
+    &lt;com&gt;&lt;/com&gt;
+
+&lt;/div&gt;
+
+&lt;script src=&quot;js/vue.min.js&quot;&gt;&lt;/script&gt;
+&lt;!--  组件的使用包括三部分:  组件的定义  组件的注册  组件的渲染  --&gt;
+&lt;script&gt;
+
+    // 1. 组件的定义  组件就是一个普通的js对象
+    let com = {
+        // html页面
+        template: `
+            &lt;div&gt;这是我的第一个组件&lt;/div&gt;
+        `,
+    }
+
+    // 2. 组件的注册 全局注册  局部注册
+    // 全局组件的注册: Vue.component(&quot;组件注册后的名称&quot;, &quot;组件对象&quot;)
+    Vue.component(&quot;com&quot;, com)
+
+    new Vue({
+        el: &quot;#app&quot;,
+        data: {},
+    })
+&lt;/script&gt;
+</code></pre>
+<h3>4.3 组件中data的使用</h3>
+<blockquote>
+<ol>
+<li>组件中的data是一个函数, 但是不能写成箭头函数</li>
+<li>除了data的定义与vue实例中的data不同,二者在使用方面没有区别</li>
+<li>组件中的data是相互隔离的,两者互不影响</li>
+</ol>
+</blockquote>
+<pre><code class="language-vue">&lt;div id=&quot;app&quot;&gt;
+    &lt;first&gt;&lt;/first&gt;
+&lt;/div&gt;
+
+&lt;script src=&quot;js/vue.min.js&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+
+    let first = {
+        template: `
+          &lt;div&gt;
+          这又是一个组件
+          &lt;br&gt;
+          &lt;span @click=&quot;change&quot;&gt;这是组件的span, {{username}}&lt;/span&gt;
+          &lt;/div&gt;
+        `,
+        // 组件中data对应的值的 函数
+        data: function () {
+            return {
+                username: &quot;小黑&quot;,
+            }
+        },
+        methods: {
+            change(){
+                alert()
+            }
+        }
+    }
+
+    Vue.component(&quot;first&quot;, first)
+
+    new Vue({
+        el: &quot;#app&quot;,
+        data: {},
+    })
+&lt;/script&gt;
+</code></pre>
+<h3>4.4 局部组件</h3>
+<blockquote>
+<p>局部组件的定义以及使用方式与全局组件保持一致，只不过是注册方式不同。 且局部组件只在注册的vue实例中生效</p>
+</blockquote>
+<pre><code class="language-vue">&lt;div id=&quot;app&quot;&gt;
+
+    &lt;second&gt;&lt;/second&gt;
+
+&lt;/div&gt;
+
+&lt;script src=&quot;js/vue.min.js&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+
+    let second = {
+        template: `
+            &lt;div&gt;这是局部组件&lt;/div&gt;
+        `
+    }
+
+    // 全局注册
+    // Vue.component(&quot;second&quot;, second)
+
+    // 根组件
+    new Vue({
+        el: &quot;#app&quot;,
+        data: {},
+        // 将second注册给某个vue实例
+        // 局部组件只能在注册的vue的实例中使用  其他作用范围不能使用
+        components: {
+            &quot;second&quot;: second,
+        }
+    })
+&lt;/script
+</code></pre>
+<h3>4.5 props属性</h3>
+<blockquote>
+<ol>
+<li>组件中独有一个<code>props</code>属性，在vue实例中不存在</li>
+<li>作用：用来给组件传递相应的静态或者动态数据</li>
+</ol>
+</blockquote>
+<pre><code class="language-vue">&lt;div id=&quot;app&quot;&gt;
+
+    &lt;com css=&quot;red&quot; user=&quot;tom&quot;&gt;&lt;/com&gt;
+    &lt;com css=&quot;green&quot; user=&quot;marry&quot;&gt;&lt;/com&gt;
+
+&lt;/div&gt;
+
+&lt;script src=&quot;js/vue.min.js&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+
+    // z组件中的template中只能有一个唯一的根标签,不能有同级的标签
+    // 组件的根标签可以不是div 不能有兄弟标签
+
+    let com = {
+        template: `
+            &lt;div&gt;
+                &lt;div :class=&quot;css&quot;&gt;这还是我的组件&lt;/div&gt;
+            &lt;/div&gt;
+
+        `,
+        // 可以在组件内接受组件标签传递过来的参数  从而使组件内部可以拥有动态的属性
+        // props可以理解为一个数组  里面是所有组件可以接收的参数,相当于参数名
+        // 可以将props理解为一个只读的data属性
+        props: [&quot;css&quot;, &quot;user&quot;],
+        created: function () {
+            console.log(this.user)
+        }
+    }
+
+    new Vue({
+        el: &quot;#app&quot;,
+        data: {},
+        components: {
+            &quot;com&quot;: com,
+        },
+    })
+&lt;/script&gt;
+</code></pre>
+<h2>5. 组件间的数据传递</h2>
+<h3>5.1 父传子</h3>
+<pre><code class="language-vue">&lt;div id=&quot;app&quot;&gt;
+
+    &lt;input type=&quot;text&quot; v-model=&quot;username&quot;&gt;
+    &lt;br&gt;
+    父组件的值: {{username}}
+    &lt;hr&gt;
+
+    &lt;!--  父组件向子组件传递数据: 在子组件的标签上绑定一个属性 :任意属性名=&quot;父组件的变量&quot;  --&gt;
+    &lt;app :test=&quot;username&quot;&gt;&lt;/app&gt;
+
+&lt;/div&gt;
+
+&lt;script src=&quot;js/vue.min.js&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+
+    // 组件1
+    let app = {
+        template: `
+          &lt;div&gt;
+          这是子组件传递的数据: {{ test }}
+          &lt;/div&gt;
+        `,
+        // 通过props来接收父组件传递的参数
+        props: ['test']
+    }
+
+    // new vue 也是一个特殊的组件  由于组件1直接注册到了组件2 的内部  所以组件2是组件1的父组件
+    // 组件2
+    new Vue({
+        el: &quot;#app&quot;,
+        data: {
+            username: &quot;&quot;,
+        },
+        components: {
+            app: app,
+        }
+    })
+&lt;/script&gt;
+</code></pre>
+<pre><code class="language-markdown"># 总结
+    1. 父组件向子组件传递数据的方式是在子组件的标签上绑定一个属性  :任意属性名=&quot;父组件的变量&quot;
+    2. 父组件传递的值可以在子组件内部通过props接收
+    3. 尽量不要在子组件的内部修改来自于父组件的值
+</code></pre>
+<h3>5.2 子传父</h3>
+<blockquote>
+<p>子传父是通过<code>this.$emit("自定义事件", "要传递的参数")</code>来向父组件传递参数</p>
+</blockquote>
+<pre><code class="language-vue">&lt;div id=&quot;app&quot;&gt;
+
+    这是父组件中的username: {{username}}
+    &lt;hr&gt;
+    &lt;!-- 接收子组件传递的自定义事件  并且绑定父组件的方法   --&gt;
+    &lt;com @btn=&quot;clickMe&quot;&gt;&lt;/com&gt;
+
+&lt;/div&gt;
+
+&lt;script src=&quot;js/vue.min.js&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+
+    let com = {
+        template: `
+          &lt;div&gt;
+          这是子组件:
+          &lt;button @click=&quot;clickBtn&quot;&gt;按钮&lt;/button&gt;
+          &lt;/div&gt;
+        `,
+        methods: {
+            // 在子组件触发的函数内部提交一个自定义事件  且这个事件要包含传递的参数
+            clickBtn() {
+                // 向父组件触发一个自定义事件  参数1: 事件名  参数2: 要传递的数据
+                this.$emit(&quot;btn&quot;, &quot;百知教育&quot;)
+            },
+        }
+    }
+
+
+    new Vue({
+        el: &quot;#app&quot;,
+        data: {
+            username: &quot;小黑&quot;,
+        },
+        methods: {
+            clickMe(username) {
+                console.log(username);
+                this.username = username;
+            },
+        },
+        components: {
+            com: com,
+        }
+    })
+&lt;/script&gt;
+</code></pre>
+<h2>6. vue-cli 脚手架</h2>
+<h3>6.1 vue-cli的概念</h3>
+<blockquote>
+<p>Vue CLI 是一个基于 Vue.js 进行快速开发的完整系统 。使用脚手架可以让我们开发的页面成为一个完整的系统（项目）。脚手架将vue的每个组件都做成了单独的组件</p>
+</blockquote>
+<h3>6.2  vue-cli安装</h3>
+<h4>6.2.1 环境准备</h4>
+<blockquote>
+<p>如果想要安装vue-cli脚手架, 必须先安装好node.js的环境.</p>
+</blockquote>
+<pre><code class="language-markdown"># 1. 下载node.js
+    http://nodejs.cn/download/
+        windows: .msi 安装包(exe)可以指定安装位置  .zip(压缩包) 直接解压可以使用
+        mac:  pkg 安装包直接配置好环境无需操作
+
+# 2. 安装时需要勾选 add to path  如果没有勾选,需要手动配置环境变量
+    NODE_HOME=&quot;C:\Program Files\nodejs;&quot;
+    PATH=&quot;xxxx;%NODE_HOME%&quot;
+
+# 3. 验证是否成功
+    node -v
+
+# 4. npm介绍
+    npm -v
+    相当于python pip
+    node package manager  nodejs的包管理工具 前端主流技术都可以通过npm安装
+
+# 5. 配置npm 淘宝镜像
+    npm config set registry https://registry.npm.taobao.org
+
+# 6. 验证配置环境
+        npm config ls
+
+# 7. 配置npm 下载依赖的位置
+    npm config set cache &quot;D:\node_space\npm_cache&quot;
+    npm config set prefix &quot;D:\node_space\npm_global&quot;
+</code></pre>
+<h1>作业</h1>
+<pre><code class="language-markdown">1. 课堂案例完成
+2. 安装node
+</code></pre><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

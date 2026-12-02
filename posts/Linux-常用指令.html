@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linux-常用指令 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>Linux-常用指令</h1><div class="meta">2020-09-03<span class="tag">Linux</span></div><p>1.基础命令2.vi编辑模式3.网络4.压缩文件</p>
+<!-- more -->
+
+<h1>Linux常用指令</h1>
+<h2>1.基础命令</h2>
+<pre><code class="language-markdown">ls:显示当前目录清单
+
+cd: 切换目录
+
+​   cd ~ 或者 cd 切换到用户主目录
+
+​   cd / 切换到根目录
+
+​   cd .. 上一级目录
+
+pwd: 显示当前工作目录
+man: 查看帮助
+
+mkdir 创建目录
+rmdir 删除目录
+touch 创建文件
+
+rm -rf 强制删除
+mv 移动文件或目录
+*匹配任意字符
+?匹配一个字符
+
+cat 显示文件内容
+
+ps -ef | grep 进程名  显示所有的进程
+
+kill -9 进程名 强制杀死
+
+</code></pre>
+<h2>2.vi编辑模式</h2>
+<pre><code class="language-markdown">- :w  保存文本
+- :q   不保存文本并退出vi
+- :q!  不保存文本并强制退出vi （常用）
+- :wq 保存文本并退出vi （常用）
+</code></pre>
+<pre><code class="language-markdown">#### 进入文本编辑器，输入【i/I、o/O、a/A、r/R】进入编辑模式：
+
+-  i：在光标处插入(常用)
+-  I：在光标所在行第一个非空格字符处插入 -- 行首 (常用)
+- o：在光标所在行的下一行插入新的一行(常用)   -- Other
+- O：在光标所在行的上一行插入新的一行
+- a：在光标所在位置的下一个字符处开始插入
+- A：在光标所在行的最后一个位置开始插入 -- 行尾 (常用)
+- r：替换光标所在位置的字符(只替换一次)    
+- R：一直替换光标所在位置的字符，直到按(esc)键为止
+</code></pre>
+<pre><code class="language-markdown">##### 删除、复制、粘贴、撤消
+
+- ​    dd：删除(剪切)光标所在行
+- ​    ndd: 删除(剪切)光标所在的向下n行   5dd
+- ​    yy: 复制当前行
+- ​    nyy: 复制光标所在的向下n行     6yy
+- ​    p: 将已复制的数据在光标下一行粘贴 
+- ​    P: 将已复制的数据在光标上一行粘贴
+- ​    u: 撤消删除 
+- ​    shift + g 文件尾
+- ​    shift + G 文件头
+</code></pre>
+<h2>3.网络</h2>
+<h4>1.查看ip</h4>
+<p>ip addr</p>
+<h4>2.设置虚拟机ip</h4>
+<pre><code class="language-markdown">1.  vi  /etc/sysconfig/network-scripts/ifcfg-eno167xxxx    
+#### 将其中的 ONBOOT=yes
+2.重启网络服务
+    systemctl restart network
+
+</code></pre>
+<h4>3.设置防火墙</h4>
+<pre><code class="language-markdown">- 查看防火墙状态
+    systemctl status firewalld.service
+- 关闭防火墙
+    systemctl stop firewalld.service`
+- 启动防火墙
+     systemctl start firewalld.service
+ - 永久关防火墙
+    systemctl disable firewalld.service
+
+</code></pre>
+<h2>4.压缩文件</h2>
+<h4>tar命令</h4>
+<p>参数 </p>
+<ul>
+<li>c 压缩文件</li>
+<li>x 解压文件</li>
+<li>z 格式为gzip</li>
+<li>v 显示执行文件列表</li>
+<li>f 要操作的文件</li>
+</ul>
+<p>直接解压 </p>
+<h4>tar –zxvf xxx.tar   / xxx.tar.gz</h4>
+<p>解压后，编译安装</p><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

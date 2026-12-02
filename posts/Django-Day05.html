@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>请求与响应 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>请求与响应</h1><div class="meta">2024-10-07</div><h1>请求与响应</h1>
+<p>三种形式 -&gt; url -&gt;视图函数-&gt; 接受请求-&gt;处理请求  -&gt;返回响应</p>
+<h3>一、请求与响应</h3>
+<ul>
+<li>
+<h4>请求与响应过程</h4>
+</li>
+</ul>
+<pre><code class="language-markdown">登录请求-&gt;点击登录-&gt;用户名和密码-&gt;view视图函数-&gt;接收请求（传递的数据）request.POST.get()
+
+def login_logic(request):
+
+    print(type(request))  -&gt; HttpRequest
+
+    return HttpResponse('')
+
+</code></pre>
+<p>当用户发起一个请求时，Django 把请求的数据包装成一个 HttpRequest 对象，然后 Django 加载对应的view 函数，把这个 HttpRequest 对象作为第一个参数传给 view 函数。任何 view 函数都应该返回一个 HttpResponse 对象。 </p>
+<p><img alt="请求与响应" src=".\Django-notes-pic\请求与响应.jpg" /></p>
+<ul>
+<li>客户端发送一个请求，并携带参数到达服务器端     Browser -&gt; Server </li>
+<li>服务器会接收请求，并通过request对象获取参数</li>
+<li>服务器会进行逻辑处理（查询数据库，验证）</li>
+<li>服务器返回响应回到客户端 Server -&gt; Browser</li>
+</ul>
+<h3>二、HttpRequest请求对象</h3>
+<p>HttpRequest 对象表示来自客户端的一个单独的 HTTP 请求。HttpRequest 对象是 Django 自动创建的，且会传递给视图函数作为第一个参数。 </p>
+<p><strong>HttpRequest常用的属性：</strong></p>
+<ul>
+<li>method -- 返回一个字符串，表示请求使用的HTTP方法 </li>
+</ul>
+<p>```python
+  if request.method == "POST":</p>
+<pre><code>...
+</code></pre>
+<p>elif request.method == "GET":</p>
+<pre><code>...
+</code></pre>
+<p>```</p>
+<ul>
+<li>GET、POST -- 一个类似于字典的对象，包含GET、POST请求时传递的的所有参数</li>
+</ul>
+<p><code>python
+  def formRequest(request):
+      if request.method == 'GET':
+          a = request.GET.get('uname')              # 通过GET的get方法得到uname对应的值 
+          b = request.GET['upwd']                   # 通过字典形式获取
+          return HttpResponse("表单传参" + a + b)
+      else:
+          a = request.POST.get('uname')
+          b = request.POST.get('upwd')
+          return HttpResponse("表单传参" + a + b)</code></p>
+<ul>
+<li>COOKIES -- 包含所有cookies的标准Python字典对象。Keys和values都是字符串。 </li>
+</ul>
+<h3>三、HttpResponse响应对象</h3>
+<h4>1、响应对象简介</h4>
+<p>Request 和 Response 对象起到了服务器与客户端之间的信息传递作用。Request 对象用于接收客户端浏览器提交的数据，而 Response 对象的功能则是将服务器端的数据发送到客户端浏览器。 </p>
+<p>对于 HttpRequest 对象来说，是由 Django 自动创建, 但是，HttpResponse 对象就必须我们自己创建。每个 View 方法必须返回一个 HttpResponse 对象。 </p>
+<h4>2、创建Response对象</h4>
+<h5>2.1 不调用模板，直接返回数据</h5>
+<pre><code class="language-python">from django.http import HttpResponse
+
+def index(request):
+    return HttpResponse('HelloWorld')
+</code></pre>
+<h5>2.2 调用模板</h5>
+<ul>
+<li><strong>使用render()函数</strong></li>
+</ul>
+<p>```python
+  from django.http import HttpResponse，render</p>
+<p>def index(request):
+    return render(request, "index.html")     # 建议使用更简易的这种写法
+  ```</p>
+<h3>四、view跳转</h3>
+<h4>1、跳转的情景</h4>
+<p>一个View接到请求，处理完业务逻辑后，最后都需要给出响应。而响应内容的生成一般不由View负责，Template是专业的响应内容生成者，则此时需要View和Template之间做衔接、跳转。</p>
+<ul>
+<li>基本的跳转：从view跳转到template</li>
+</ul>
+<pre><code class="language-python">from django.http import HttpResponse，render
+
+def index(request):
+    return render(request, &quot;index.html&quot;)     # 跳转到模板中，并将模板内容显示在客户端
+</code></pre>
+<ul>
+<li>更复杂的跳转：从view跳转到view，再跳转到template（用户注册完成后，自动跳转到登录页面）</li>
+</ul>
+<pre><code class="language-python">def regist_logic(request):
+    try:
+        name = request.POST.get(&quot;userName&quot;)
+        password = request.POST.get(&quot;userPwd&quot;)
+        user = User.objects.create(name=name, password=password)
+        #return HttpResponseRedirect(&quot;/redirect/login/&quot;)       # 从一个页面，重定向到另一个页面
+        return redirect(&quot;/redirect/login/&quot;)       # 从一个页面，重定向到另一个页面
+    except:
+        return HttpResponse(&quot;注册失败&quot;)
+</code></pre>
+<p><strong>跳转方式：</strong></p>
+<ul>
+<li><strong>转发</strong>：基本的跳转，浏览器中的URL不变</li>
+</ul>
+<p>转发发生在一个请求内的跳转，用于View到Template间的跳转， <strong><code>render(request, "test.html")</code></strong>  即为在一个请求内由View转发跳转到Template</p>
+<ul>
+<li><strong>重定向</strong>：从view跳转到view，浏览器中的URL发生改变</li>
+</ul>
+<p>重定向发生在不同请求之间，用于View之间的跳转 <strong><code>redirect("另外的View的请求路径：/a/b/c/")</code></strong></p>
+<h4>2、重定向与转发的区别</h4>
+<ol>
+<li>转发用于View和Template，重定向用于View和View</li>
+<li>转发是一次请求内的跳转(地址栏不变)，重定向会自动触发第二次请求(地址栏会改变)</li>
+</ol>
+<h3>五、Cookie</h3>
+<h4>1、Cookie简介</h4>
+<p>Cookie实际上是一种数据存储技术，由服务器端生成，并保存在客户端(浏览器)的一种技术。  </p>
+<p>HTTP协议是无状态的协议。一旦数据交换完毕，客户端与服务器端的连接就会关闭，再次交换数据需要建立新的连接。   </p>
+<p>比如你登录邮箱，我们经常会在此时设置30天内记住我，或者自动登录选项。 </p>
+<h4>2、Cookie的使用场合</h4>
+<ul>
+<li>保存登录信息 </li>
+<li>保存用户的搜索关键词 </li>
+</ul>
+<h4>3、Cookie的使用过程</h4>
+<h5>3.1 存储cookie</h5>
+<p>存储cookie是由Response对象来完成，当通过Response对象设置好cookie后，再响应到客户端，cookie会随之存入到客户端。</p>
+<p>由服务器生成，通过Response对象传递给客户端浏览器并保存</p>
+<ul>
+<li>不使用模板</li>
+</ul>
+<p><code>python
+  def index(request):
+      res = HttpResponse("测试cookie")
+      res.set_cookie("uname","Mr_lee") 
+      return res;</code></p>
+<ul>
+<li>使用模板</li>
+</ul>
+<p><code>python
+  def index2(request):
+      res = render(request,'cookie_demo/index.html')
+      res.set_cookie("age",18)
+      return res;</code></p>
+<p><strong>设置过期时长：</strong>默认是浏览器关闭后失效 --  一个会话周期  </p>
+<p>max_age=0 会删除cookie，如：res.set_cookie("password",max_age=0)</p>
+<p>max_age=-1，或不设置max_age 都是会话级cookie</p>
+<p>max_age=100 存活100秒，100秒后失效</p>
+<pre><code class="language-python"> res.set_cookie(&quot;age&quot;,18，max_age=100)
+</code></pre>
+<h5>3.2 读取cookie</h5>
+<p>请求服务器时，当再次访问项目时，request会携带本项目的所有cookie到达服务器，通过request对象可以读取cookie中的数据。</p>
+<pre><code class="language-python">def index(request):
+    #返回所有cookie
+    print(request.COOKIES)             #{'uname': 'Mr_lee', 'age': 18}
+    print(type(request.COOKIES))       #dict
+    request.COOKIES['age']  
+    request.COOKIES.get(&quot;age&quot;) 
+</code></pre>
+<p><img alt="cookie过程" src="Django-notes-pic\cookie过程.png" /></p>
+<pre><code class="language-markdown">Cookie的实现原理：
+    1. 存储cookie： 客户端浏览器发起一个请求，到达服务器，服务器处理请求，符合某些条件时（登录请求，用户名和密码验证正确，且勾选了‘7天自动登录’），服务器的视图函数通过re.sponse对象来设置cookie值，并返回给客户端浏览器，然后客户端浏览器会将cookie值存储起来
+    2. 读取cookie:  当客户端浏览器再次发起一个请求时，会通过request对象携带cookie数据到达服务器的视图函数，然后通过request.COOKIES来读取数据
+</code></pre>
+<h4></h4>
+<p><strong>测试实例：记住我</strong>  </p>
+<h3>六、Session</h3>
+<h4>1、Session简介</h4>
+<p>Cookie是将少量信息存储于客户端（本地浏览器）的，而Session技术是一种将会话状态保存在服务器端的技术。</p>
+<p>Session（会话）一般是指浏览器这个页面打开到关闭的这段时间 ，Session用作多个请求之间，共享数据。</p>
+<p>常见情景：登录请求成功之后，可以访问其它的页面（我的订单、我的余额等页面）。</p>
+<h4>2、Session使用</h4>
+<h5>2.1 启用Seesion功能</h5>
+<ul>
+<li>settings.py中如下设置，开启后，请求到达服务器时，就可以使用session了：</li>
+</ul>
+<pre><code class="language-python">INSTALLED_APPS = [
+    ...
+    'django.contrib.sessions',
+    ...
+]
+MIDDLEWARE = [
+    ...
+    'django.contrib.sessions.middleware.SessionMiddleware',
+    ...
+]
+</code></pre>
+<ul>
+<li>在使用session前，需要为<strong>django.contrib.sessions</strong>做移植生成数据表，用于存储session数据</li>
+</ul>
+<pre><code class="language-python">python manage.py migrate
+</code></pre>
+<h5>2.2 Session生命周期</h5>
+<p>Session默认存活两周，可以修改为一个会话周期，在settings.py中：</p>
+<pre><code class="language-python">SESSION_EXPIRE_AT_BROWSER_CLOSE=True
+</code></pre>
+<h5>2.3 存储Session</h5>
+<pre><code class="language-python">#注意，django默认的session存储位置为数据库的django_session表，需要通过python manage.py migrate生成
+def xxx(req):
+    req.session['username']=&quot;Mr_lee&quot;   
+    req.session['login']=1
+    ...
+</code></pre>
+<h5>2.4 读取Session</h5>
+<pre><code class="language-python">def xxx(req):
+    print(req.session['username'])
+    print(req.session.get('login'))
+    ...
+</code></pre>
+<p><strong>注意session没有中文问题，没有长度限制，相比存在客户端的cookie更安全</strong></p>
+<h5>2.5 手动清除Session</h5>
+<pre><code class="language-python">req.session.flush() # 清除数据，置空cookie中的sessionid，清除数据表中的记录
+req.session.clear() #清除数据 但表中的记录还在
+del req.session['username'] #清除一个key的数据
+</code></pre>
+<h5>2.6 Session存储位置</h5>
+<ul>
+<li>数据库：<strong>INSTALLED_APPS</strong> 中的 <strong>django.contrib.sessions</strong> 会在执行移植文件时生成数据表（默认）</li>
+<li>缓存：为Project设置缓存组件，则session可以存入缓存，提高执行效率(redis)</li>
+<li>文件：存于服务器本地文件中（不建议）</li>
+<li>cookie：存取客户端的cookie中（不建议，适合小项目）</li>
+</ul>
+<h5>2.7  Seesion实现原理</h5>
+<p>浏览器第一次请求session对象时，服务器会创建一个session并且生成一个sessionId，存储在数据库中，并将sessionid返回给浏览器，这个sessionId会被保存在浏览器的会话cookie中</p>
+<p>在浏览器不关闭的情况下，之后的每次请求请求头都会携带这个sessionId到服务器。服务器接收到请求后就得到该请求的sessionID，服务器找到该id对应的session返还给请求者使用。 </p>
+<h5>2.8 Cookie Session选择</h5>
+<ul>
+<li>需要在多个请求间多次共享使用的数据，保持状态，使用session，如在多个请求间持续保持一些数据  （session多用于一个会话间的状态保持）</li>
+<li>需要在一段时间后依然可以保持的小块数据，使用cookie，如“记住我”，保证一段时间后，可以自动登录  （cookie多用于多个会话间的状态保持）</li>
+<li>每个网站在一个浏览器中的cookie数据上限是4kb，session没限制</li>
+<li>cookie存在浏览器本地，隐私性不好。安全性较低</li>
+</ul>
+<p><strong>测试实例</strong>：强制登录</p>
+<h3>七、全局错误视图设置</h3>
+<p>2xx</p>
+<p>​   成功</p>
+<p>3xx</p>
+<p>​   重定向</p>
+<p>4xx</p>
+<p>​   资源未找到</p>
+<p>5xx</p>
+<p>​   服务器错误</p>
+<p>http请求的响应状态码  200=成功  404=资源未找到  500=服务器错误   400=bad request...</p>
+<p>可以为常见的错误定制错误页面</p>
+<p>关闭调试模式，设置allowed_hosts</p>
+<p>在templates下新建：404.html   500.html  400.html,在出现对应错误时，会自动跳转错误页面</p>
+<h3>八、基于View的事务控制</h3>
+<p>=</p>
+<p>Django手动配置事务的方式主要有二种：</p>
+<ul>
+<li>
+<p>第一种是将每个请求都包裹在一个事务中。  </p>
+</li>
+<li>
+<p>需要在settings.py中的database配置中加入<code>'ATOMIC_REQUESTS': True</code></p>
+</li>
+</ul>
+<p><code>python
+  DATABASES = {
+      'default': {
+          'ENGINE': 'django.db.backends.mysql',
+          'NAME': 'jangodb',
+          'USER':'root',
+          'PASSWORD':'123456',
+          'HOST':'localhost',
+          'PORT':3306,
+          'ATOMIC_REQUESTS':True
+      }
+  }</code></p>
+<ul>
+<li>当有请求过来时，Django会在调用视图方法前开启一个事务。如果请求正确处理并正确返回了结果，Django就会提交该事务。否则，Django会回滚该事务。 </li>
+</ul>
+<pre><code class="language-python"># 运行View前已经开启事务
+def test(request):
+    Person(name=&quot;tx_name22&quot;, age=18).save()
+    Person(name=&quot;tx_name33&quot;, age=18).save()
+    a=10/0 #出现异常，事务自动回滚
+    return HttpResponse(&quot;abc&quot;)
+</code></pre>
+<p><strong>注意：</strong></p>
+<p><strong>如下情况，事务依然提交</strong></p>
+<p>基于View的事务控制，不能处理异常，否则事务行为被破坏</p>
+<p>如果在view中try了异常，django就认为整个View没有异常，则事务正常提交</p>
+<pre><code class="language-python">def test(request):
+    try:
+        Person(name=&quot;tx_name22&quot;, age=18).save()
+        Person(name=&quot;tx_name33&quot;, age=18).save()
+        a=10/0
+    except Exception:
+        print(&quot;error&quot;)
+        raise
+        return render(request,&quot;error1.html&quot;)
+    return render(request,&quot;success.html&quot;)
+</code></pre>
+<ul>
+<li>第二种是自己在view中通过上下文管理器灵活控制事务。 </li>
+</ul>
+<pre><code class="language-python">def testt(request):
+    try:
+        with transaction.atomic():#开始一个事务 环境,with结束时，如果没有异常，事务提交；否则回滚
+            Person(name=&quot;tx_name22&quot;, age=18).save()
+            Person(name=&quot;tx_name33&quot;, age=18).save()
+            a=10/0
+            return render(request,&quot;success.html&quot;)
+    except:
+        print(&quot;error&quot;) #此时的异常已经回滚
+        return render(request,&quot;error.html&quot;) #还可以为错误提供专用的视图页面
+</code></pre>
+<h3>九、反向解析</h3>
+<h4>1、简介</h4>
+<p>在实际的Django项目中，经常需要获取某条URL，为生成的内容配置URL链接。 </p>
+<p>比如提交表单时，跳转到某个url，点击a标签链接到某个url，此时在表单和a标签中一定不能硬编码URL 。</p>
+<pre><code class="language-html">&lt;!-- 都使用了硬编码 --&gt;
+&lt;form action=&quot;/account/loginlogic/&quot; method=&quot;post&quot;&gt; &lt;/form&gt;
+
+&lt;a href=&quot;/account/regist/&quot;&gt;注册&lt;/a&gt; 
+</code></pre>
+<pre><code class="language-python">path('loginlogic/',views.login_logic),
+path('regist/', views.regist_view),
+</code></pre>
+<p>一旦URLconf中的的路由配置发生修改，则需要在所有使用到该url的地方去作修改。显然这种做法是比较stupid。</p>
+<h4>2、反向解析</h4>
+<p>此时我们需要一种安全、可靠、自适应的机制，当修改URLconf中的代码后，无需在项目源码中大范围搜索、替换失效的硬编码URL。</p>
+<p>为了解决这个问题，Django提供了一种解决方案，只需在URL中提供一个name参数，并赋值一个你自定义的、好记的、直观的字符串。</p>
+<p>通过这个name参数，可以反向解析URL、反向URL匹配、反向URL查询或者简单的URL反查。</p>
+<pre><code class="language-python">urlpatterns = [
+    path('index/',views.index,name='index'),
+]
+</code></pre>
+<h4>3、如何使用</h4>
+<p>在需要解析URL的地方，对于不同层级，Django提供了不同的工具用于URL反查：</p>
+<ul>
+<li>在模板语言中：使用<code>url</code>模板标签。(也就是写前端网页时）</li>
+</ul>
+<p><code>html
+  &lt;a href="{% url 'index' %}"&gt;反向解析&lt;/a&gt;</code></p>
+<ul>
+<li>在Python代码中：</li>
+</ul>
+<pre><code class="language-python">def index(request):
+    #url = reverse('index')   # 可用作重定向的url等
+    #print(url)   
+
+    return redirect(&quot;index&quot;)  --  path('index/',views.index,name='index'),
+</code></pre>
+<h4>4、URL命名空间</h4>
+<p>URL名称name使用的字符串可以包含任何你喜欢的字符，但是过度的放纵有可能带来重名的冲突，比如两个不同的app，在各自的urlconf中为某一条url取了相同的name，这就会带来麻烦。为了解决这个问题，又引出了下面的命名空间。 </p>
+<p>URL命名空间可以保证反查到唯一的URL，即使不同的app使用相同的URL名称。 </p>
+<p>实现命名空间的做法很简单，在当前app下的urls文件中添加<code>app_name = 'xxx'</code> 即可。</p>
+<pre><code class="language-python">#-- urls.py -- #
+
+app_name='reverse_app'       # 定义app_name
+
+urlpatterns = [
+    path('index/',views.index,name='index'),
+]
+</code></pre>
+<p>使用时在name前加app_name:url_name即可：</p>
+<pre><code class="language-python">def index(request):
+    url = reverse('reverse_app:index')   # 使用方式 app_name:url_name
+    print(url)
+    return render(request, 'index.html')
+</code></pre>
+<pre><code class="language-html">&lt;a href=&quot;{% url 'reverse_app:index' %}&quot;&gt;反向解析&lt;/a&gt;
+</code></pre>
+<p><strong>作业：</strong></p>
+<p>技术点熟悉，练习</p>
+<p>登录  注册  </p>
+<p>index 如果没有登陆状态的情况下 强制登陆,有登陆状态可以正常访问</p>
+<p>记住我七天:如果用户勾选了这个选项提交表单,储存cookies,下次用户再访问登陆页面时候直接登陆</p>
+<p>重新写 反向解析 加一个事务控制 </p>
+<p>​              </p><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

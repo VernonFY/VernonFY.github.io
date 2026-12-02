@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>模型_01 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>模型_01</h1><div class="meta">2024-10-07</div><h1>模型_01</h1>
+<h3>一、模型简介</h3>
+<h4>1、模型概述</h4>
+<ul>
+<li>
+<p><strong>模型（Models）：</strong>用来构建和操作你的web应用中的数据，模型是你的数据的唯一的、权威的信息源。它包含你所储存数据的必要字段和行为。通常，每个模型对应数据库中唯一的一张表。 </p>
+</li>
+<li>
+<p><strong>模板(Templates)</strong>：模板层提供了设计友好的语法来展示信息给用户。使用模板方法可以动态地生成HTML。模板包含所需HTML 输出的静态部分，以及一些特殊的语法，描述如何将动态内容插入。 </p>
+</li>
+<li>
+<p><strong>视图（views）</strong>：用于封装负责处理用户请求及返回响应的逻辑。视图可以看作是前端与数据库的中间人，它会将前端想要的数据从数据库中读出来给前端。也会将用户要想保存的数据写到数据库。</p>
+</li>
+</ul>
+<h4>2、ORM</h4>
+<h5>2.1 ORM概念</h5>
+<p>ORM是对象关系映射(Object Relational Mapping)的缩写，由于程序设计者更多采用面向对象的思想，而数据库则以关系作为其基础，ORM的作用使得我们可以采用面向对象的思路来设计数据库，使数据库设计更加简单。 </p>
+<pre><code class="language-markdown">写类和对象 -&gt; 操作数据库
+不再写原生的SQL语句
+在之前的课程中，都是使用原生的SQL来操作数据：
+    1. 连接数据库 conn = MySQLdb.connect(host,port)
+    2. 声明游标对象 cursor = conn.cursor()
+    3. 执行SQL语句 cursor.execute(sql语句)  fetch 或 commit
+    4. 关闭游标和连接
+</code></pre>
+<h5>2.2 ORM的优势</h5>
+<p>Django的ORM操作本质上会根据对接的数据库引擎，翻译成对应的sql语句；所有使用Django开发的项目无需关心程序底层使用的是MySQL、Oracle、sqlite....，如果数据库迁移，只需要更换Django的数据库引擎配置即可。</p>
+<h3>二、Model层开发过程</h3>
+<h4>1、安装数据库驱动</h4>
+<pre><code>pip install mysqlclient
+</code></pre>
+<h4>2、数据库配置</h4>
+<p>在项目的 settings.py 文件中找到 DATABASES 配置项，将其信息修改为： </p>
+<pre><code class="language-python">DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.mysql',     # 数据库引擎
+        'NAME': 'test',                           # 数据库名
+        'USER': 'root',                         # 用户名
+        'PASSWORD': '123456',                   # 密码
+        'HOST':'localhost',                     # 主机ip
+        'PORT':3306,                            # 端口号
+    }
+}  
+</code></pre>
+<h4>3、创建App，安装App（挂载APP）</h4>
+<ul>
+<li>Django规定，如果要使用模型，必须要创建一个app：</li>
+</ul>
+<pre><code>python manage.py startapp testapp
+</code></pre>
+<ul>
+<li>安装App  在settings.py文件中</li>
+</ul>
+<pre><code class="language-python">INSTALLED_APPS = [
+    'django.contrib.admin',
+    'django.contrib.auth',
+    'django.contrib.contenttypes',
+    'django.contrib.sessions',
+    'django.contrib.messages',
+    'django.contrib.staticfiles',
+    'testapp',                       # 创建的app名
+]
+</code></pre>
+<h4>4、定义Model类</h4>
+<p>在App目录下的Models.py文件中，添加Model类：</p>
+<pre><code class="language-python">from django.db import models
+
+class User(models.Model):                           # 一个Model类将对应数据库中的一个表  -- 基类
+    name = models.CharField(max_length=30)
+    age = models.IntegerField()
+    salary = models.DecimalField(max_digits=7,decimal_places=2)
+    birthday = models.DateTimeField()
+</code></pre>
+<h4>5、生成移植文件记录</h4>
+<pre><code class="language-python">python manage.py makemigrations            # 生成迁移记录
+</code></pre>
+<p>补充：<code>python manage.py sqlmigrate modelapp 0001</code> 查看对应的sql语句</p>
+<h4>6、执行移植操作</h4>
+<pre><code class="language-python">python manage.py migrate                   # 执行迁移操作--应用到数据库
+</code></pre>
+<h4>7、测试Model</h4>
+<pre><code class="language-python">-- views.py -- 
+def testdb(request):
+    userlist = User.objects.all()
+    str = ''
+    for user in userlist:
+        str += (user.name+',')
+    return HttpResponse('查询结果：'+str)
+</code></pre>
+<h3>三、模型字段</h3>
+<h4>1、常用字段类型</h4>
+<table>
+<thead>
+<tr>
+<th>字段类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AutoField</td>
+<td>一般不用直接使用，Model中默认的主键类型。<br />Django默认给每个Model一个主键字段(如果没有自己定义的话)</td>
+</tr>
+<tr>
+<td>SmallIntegerField</td>
+<td>2字节  smallint</td>
+</tr>
+<tr>
+<td>IntegerField</td>
+<td>4字节  int</td>
+</tr>
+<tr>
+<td>BigIntegerField</td>
+<td>8字节   bigint</td>
+</tr>
+<tr>
+<td>FloatField</td>
+<td>double</td>
+</tr>
+<tr>
+<td>DecimalField</td>
+<td>DecimalField(max_digits=5,decimal_places=2)  decimal。  <br />必填：max_digits=5 #共有几位数<br />必填：decimal_places=2#其中小数位占几位</td>
+</tr>
+<tr>
+<td>CharField</td>
+<td>CharField(max_length=20) max_length是必填属性 == varchar(20)</td>
+</tr>
+<tr>
+<td>TextField</td>
+<td>longtext</td>
+</tr>
+<tr>
+<td>BooleanField</td>
+<td>接收“True/False”  tinyint</td>
+</tr>
+<tr>
+<td>NullBooleanField</td>
+<td>接收“True/False/None”  tinyint</td>
+</tr>
+<tr>
+<td>DateTimeField</td>
+<td>datetime</td>
+</tr>
+<tr>
+<td>DateField</td>
+<td>可选：auto_now=true 可做修改时间记录<br />可选：auto_now_add=True 可做首次添加时间<br />注意：以上两属性之一指定后，该字段不允许被编辑</td>
+</tr>
+<tr>
+<td>TimeField</td>
+<td>time</td>
+</tr>
+<tr>
+<td>ForeignKey</td>
+<td>ForeignKey(to=关系对方的类或类名或‘self’，on_delete=级联选项)</td>
+</tr>
+<tr>
+<td>OneToOneFiled</td>
+<td>OneToOneFiled(to=关系对方的类或类名或‘self’，on_delete=级联选项)</td>
+</tr>
+<tr>
+<td>ManyToManyFiled</td>
+<td>ManyToManyFiled(to=关系对方的类或类名或‘self’)</td>
+</tr>
+</tbody>
+</table>
+<h4>2、字段参数</h4>
+<ul>
+<li>null   默认False,不能为空</li>
+</ul>
+<p><code>python
+  name = models.CharField(max_length=20,null=True) #可为空</code></p>
+<ul>
+<li>default  定义默认值</li>
+</ul>
+<p><code>python
+  name = models.CharField(max_length=20,default="Mr_lee9")
+  age = models.IntegerField(default=18)
+  birthday = models.DateTimeField(default="2018-12-12")</code></p>
+<p>默认值不会作用在数据库上，而是django自己的约定，通过Model.save()时，会使用默认值</p>
+<ul>
+<li>primary_key</li>
+</ul>
+<p><code>python
+  id = models.AutoFiled(primary_key=True) #默认追加，不用自己定义
+  id = models.CharField(primary_key=True,max_length=32)#如果需要字符串类型的ID可以自己定义</code></p>
+<ul>
+<li>unique  列是否唯一</li>
+</ul>
+<p><code>python
+  name = models.CharField(max_length=20,unique=True)</code></p>
+<ul>
+<li>db_column    自定义列名，默认和field同名 </li>
+</ul>
+<p><code>python
+  name = models.CharField(max_length=20,db_column="name9")</code></p>
+<ul>
+<li>db_index   是否在列上建立索引</li>
+</ul>
+<p><code>python
+  name = models.CharField(max_length=20,db_index=True)</code></p>
+<ul>
+<li>blank  默认Flase，用于前端页面的form验证（了解）</li>
+</ul>
+<p><code>note = models.CharField(max_length=20,blank=True)</code></p>
+<h4>3、元数据Meta</h4>
+<p>模型的元数据，指的是“除了字段外的所有内容”，例如排序方式、数据库表名、人类可读的单数或者复数名等等。 </p>
+<ul>
+<li>db_table = 'xxx' 设置表名（修改django默认生成的表名）</li>
+<li>unique_together = (('列名1','列名2'),(...))  设置联合唯一约束</li>
+<li>ordering = ['列名1']  或 ['列名1','列名2'] </li>
+</ul>
+<pre><code class="language-python">class MyModel(models.Model):
+   salary = models.DecimalField(...)
+   .....
+   age = models.xxx
+   name = models.xxx
+   class Meta:  
+        unique_together = ((&quot;salary&quot;, &quot;salary2&quot;),(&quot;age&quot;,&quot;age2&quot;,&quot;age3&quot;))
+        db_table=&quot;my_user&quot;
+        ordering=['-age','name'] #根据age降序排列，如果age相同，再按照name升序排列
+</code></pre>
+<h3>四、Model-API增删改</h3>
+<h4>1、创建对象（添加数据）</h4>
+<p>在Terminal中执行<code>python manage.py shell</code>进入python解释器或直接点“Python Console”进入python环境：</p>
+<pre><code class="language-python">from testapp.models import User
+
+user = User(name='Mr_lee',age=18,salary=20000,birthdayday='1985-7-12 10:10:08') #创建对象
+user.save()  # 向数据库插入一条数据
+
+# 或者
+# 创建对象并保存数据，一步完成
+user= User.objects.create(name='Mr_lee',age=18,salary=20000,birthdayday='1985-7-12 10:10:08') 
+
+</code></pre>
+<h4>2、删除数据</h4>
+<pre><code class="language-python">user = User.objects.get(pk=3) / (id=3)
+user.delete()   
+# User.objects.get(pk=3).delete()
+# 只删除id=3的数据 函数链 等价 user = User.objects.get(pk=3) user.delete() 
+
+User.objects.all().delete()     # 删除所有数据
+</code></pre>
+<h4>3、修改数据</h4>
+<pre><code class="language-python">user = User.objects.get(age=18)
+user.name=&quot;new_name&quot;
+user.save()  # 注意：修改后要save()
+</code></pre>
+<h3>五、查询操作</h3>
+<h4>1、QuerySet</h4>
+<p>每个Model类都有一个默认的manager实例，名为objects。对数据库中对象的检索， 是通过 model Manager 来构造一个 QuerySet 对象来实现。</p>
+<ul>
+<li>QuerySet 对象是一个model 类对应的实例集合，是一个可遍历的结构  。</li>
+<li>manger 对象是可理解为对QuerySet进行管理的一个类，可以通过manager的一些方法获取到QuerySet集合</li>
+</ul>
+<pre><code class="language-python">User.objects # 返回的是manager对象
+
+User.objects.all() # 返回 -0]\-
+'-的是一个QuerySet信息，它是通过manager的all()方法来返回的
+</code></pre>
+<h4>2、查询方法</h4>
+<p>如下所有查询方法都是<strong>QuerySet</strong>实现的，只不过每个Model中都会有一个Manager,Manager接受到如下方法的调用时，会去调用<strong>QuerySet</strong>的方法，最终实现数据查询。</p>
+<p>所以<strong>QuerySet</strong>这个类是查询动作的核心支撑。</p>
+<p>Manager的任务是管理<strong>QuerySet</strong>，即，在需要的时候去调用QuerySet的对应方法。  </p>
+<h5>2.1 基本查询方法</h5>
+<ul>
+<li>all()  -- 返回值是QuerySet对象，包含了查询到的所有的数据行对应的Model对象</li>
+</ul>
+<pre><code class="language-python">User.objects.all() #返回QuerySet,其中是所有User的数据
+# &lt;QuerySet [&lt;User: id:1, name:Tom, ,age:18, salary:1234.210000, birthday:1990-07-12 21:04:39+00:00&gt;]&gt;
+</code></pre>
+<ul>
+<li>get()  -- 返回一个model对象</li>
+</ul>
+<pre><code class="language-python"># id为1的数据
+User.objects.get(id=1)              #返回查到的数据，没有数据或数据多于1条 报错
+
+#name='Mr_lee' 且 age=18的数据
+User.objects.get(name=&quot;Mr_lee&quot;,age=18) #返回查到的数据，没有数据或数据多于1条 报错
+</code></pre>
+<ul>
+<li>filter() -- 返回QuerySet对象 </li>
+</ul>
+<pre><code class="language-python">#filter如果不穿参数 默认查所有
+#如果没有符合filter条件的数据,返回一个空的queryset
+#如果有多条数据符合查询条件,则返回一个queryset(内部有多个model对象)
+User.objects.filter(id=1)                # 返回一个QuerySet,其中是满足条件的数据
+
+User.objects.filter(name='Mr_lee',age=18)   # 可以有多条数据，如果没有数据，就返回一个空白的QuerySet
+</code></pre>
+<ul>
+<li>count()</li>
+</ul>
+<pre><code class="language-python">User.objects.count()       #数据数量
+User.objects.all().count() #数据数量 和上面等价
+User.objects.filter(age=18).count()  # 查询年龄为18的数据行数
+</code></pre>
+<ul>
+<li>exclude() -QuerySet (了解)</li>
+</ul>
+<pre><code class="language-python">User.objects.exclude(pk=1) #和filter相反，取不满足条件的数据，返回QuerySet
+User.objects.exclude(gender=True)# True/False 或者  1/0 和bool的filed比较
+</code></pre>
+<ul>
+<li>first()  - 对象 （了解）</li>
+</ul>
+<pre><code class="language-python">User.objects.first() #获取QuerySet中的第一个元素，返回一个对象或None
+</code></pre>
+<ul>
+<li>last() - 对象 （了解）</li>
+</ul>
+<pre><code class="language-python">User.objects.last() #获取QuerySet中的最后一个元素，返回一个对象或None(空queryset调用返回None)
+User.objects.filter(pk=1,name=&quot;Mr_lee&quot;).last()
+</code></pre>
+<ul>
+<li>exists() - Boolean （了解）</li>
+</ul>
+<pre><code class="language-python">User.objects.exists() #User对应的表中是否有数据，判断数据表是否为空。返回True/False
+</code></pre>
+<p><strong>补充：将QuerySet对象转为list</strong></p>
+<pre><code>list(User.objects.all())
+</code></pre>
+<h5>2.2 排序 order_by('列名')</h5>
+<pre><code class="language-python">User.objects.order_by(&quot;pk&quot;) #根据id升序，返回QuerySet
+User.objects.all().order_by(&quot;age&quot;)
+User.objects.filter(age=18).order_by(&quot;-name&quot;)  # 
+User.objects.all().order_by(&quot;age&quot;,&quot;-name&quot;) #根据age升序，age相同的根据name倒序
+</code></pre>
+<h5>2.3 限制操作</h5>
+<p>取结果集中的某一部分数据</p>
+<pre><code class="language-python">User.objects.filter(pk=1,name=&quot;Mr_lee&quot;)[2] #返回QuerySet中第3个对象
+
+uname=&quot;Mr_lee&quot; #可以使用变量在查询中
+User.objects.filter(pk=1,name=uname)[2] #返回QuerySet中第3个对象
+
+User.objects.exclude(pk=1,name=&quot;Mr_lee&quot;)[1:3] #返回包含第[2,4)个对象(前闭后开)的新的QuerySet (子集)
+User.objects.exclude(pk=1,name=&quot;Mr_lee&quot;)[:3] # 等价于[0:3]
+User.objects.exclude(pk=1,name=&quot;Mr_lee&quot;)[2:] # 返回第3个到最后一个对象的新的QuerySet
+# 如果想用负的索引进行切片将queryset对象转成list对象
+</code></pre>
+<h5>2.4 条件查询</h5>
+<p>在众多查询方法中适合做条件查询的有：get(pk=1)、filter(name="xx")、exclude(pk=1)</p>
+<p>get(pk=1,name="Mr_lee") 如此只是等值查询，远不能满足查询需求。</p>
+<p>对于比较运算：</p>
+<p>并不支持【&gt; &lt; &gt;= &lt;=】这些符号的操作，替换为关键字lt、gt、lte、gte       </p>
+<pre><code class="language-python">User.objects.filter(pk__lt=10) #id小于10
+User.objects.filter(pk__gt=100,age__lte=18) #id大于100且age小于等于18
+#日期比较也可以
+User.objects.exclude(birthday__gte=&quot;2018-5-22 12:12:12&quot;) #yyyy-mm-dd HH:MM:SS格式
+User.objects.filter(birthday__gt=datetime.now())
+
+dd = &quot;2018-5-22 12:12:12&quot;#使用变量
+User.objects.exclude(birthday__gte=dd，name=&quot;xxx&quot;) #使用变量
+</code></pre>
+<h5>2.5 模糊查询</h5>
+<ul>
+<li>contains、icontains            包含、包含（对大小写不敏感--忽略）    “%xx%”  </li>
+<li>startswith、istartswith       以..开始                                                       "xx%"</li>
+<li>endswith、iendswith          以..结尾                                                       "%xx"     </li>
+</ul>
+<pre><code class="language-python">User.objects.filter(name__contains=&quot;s&quot;) #name中包含&quot;s&quot;
+User.objects.filter(name__icontains=&quot;s&quot;) #name中包含&quot;s&quot;或&quot;S&quot; 忽略大小写  ignore
+
+User.objects.filter(name__startswith=&quot;s&quot;)
+User.objects.filter(name__istartswith=&quot;s&quot;)# name是以&quot;s&quot;或&quot;S&quot;开始 忽略大小写
+
+User.objects.filter(name__endswith=&quot;s&quot;)
+User.objects.filter(name__iendswith=&quot;s&quot;)# name是以&quot;s&quot;或&quot;S&quot;结尾 忽略大小写
+</code></pre>
+<h5>2.6 范围查询</h5>
+<ul>
+<li>in    在某个集合中    id__in=(1,2,4)     </li>
+<li>range 在某个范围中 id__range=(2,5) </li>
+</ul>
+<pre><code class="language-python">User.objects.filter(name__in=(&quot;Mr_lee&quot;,&quot;zz&quot;)) # where name in(&quot;Mr_lee&quot;,&quot;zz&quot;)
+User.objects.filter(age__in=(18,19,22))
+
+User.objects.filter(age__range=(18,20)) # where age between 18 and 20  [18,20]
+User.objects.filter(birthday__range=('2018-05-10','2018-06-14'))
+</code></pre>
+<h5>2.7 空值查询</h5>
+<pre><code class="language-python">Employee.objects.filter(name=None)
+
+User.objects.filter(age__isnull=True)   # 判断年龄是否为空
+</code></pre>
+<h5>2.8 日期查询（了解）</h5>
+<ul>
+<li>
+<p>year</p>
+</li>
+<li>
+<p>month  1-12</p>
+</li>
+<li>
+<p>day</p>
+</li>
+<li>
+<p>hour</p>
+</li>
+<li>
+<p>minute</p>
+</li>
+<li>
+<p>second</p>
+</li>
+<li>
+<p>week    一年的第几周  1-52 or 53</p>
+</li>
+<li>
+<p>week_day  周几 周日=1  周六=7</p>
+</li>
+</ul>
+<p><code>python
+  User.objects.filter(birthday__year="2018")
+  User.objects.filter(birthday__month="1") # 生日是1月 可选值1-12
+  User.objects.filter(birthday__week_day__gt=1) # 生日日期大于周日</code></p>
+<h5>2.9 映射查询-部分列</h5>
+<p><code>select * from t_user;</code>  查询全部列  </p>
+<p><code>select id,name from t_user;</code>查询部分列--映射查询</p>
+<ul>
+<li>values()  返回QuerySet对象，包含的元素都是dict</li>
+</ul>
+<pre><code class="language-python">User.objects.values() #  返回QuerySet对象，包含的元素都是dict   User.objects.values()
+
+#查询部分列(返回QuerySet,其中每个元素都是一个dict)
+User.objects.all().values(&quot;pk&quot;) #等价写法：select id from t_user;
+
+User.objects.filter(age__lt=20).values(&quot;name&quot;)  # select name from t_user where age&lt;20
+
+#select id,age from t_user where name like &quot;%m%&quot;
+User.objects.filter(name__contains=&quot;m&quot;).values(&quot;pk&quot;,&quot;age&quot;)
+</code></pre>
+<h5>2.10 聚合函数(需要导包) - aggregate</h5>
+<ul>
+<li>Max( )</li>
+<li>Min( )</li>
+<li>Avg( )</li>
+<li>Sum( )</li>
+<li>Count( ) </li>
+</ul>
+<pre><code class="language-python">from django.db.models import Count, Max,Avg,Min,Sum
+#返回 {'pk__max': 4, 'name__min': '2134'}
+User.objects.aggregate(Max(&quot;pk&quot;),Min('salary')) #select max(id),min(salary) from t_user;
+
+#可以定义别名，影响返回值结构 -- 返回 {'mm': 4, 'name__min': '2134'}
+User.objects.aggregate(mm = Max(&quot;pk&quot;),Min('salary'))#select max(id) as mm,min(salary) from t_user;
+</code></pre>
+<p>##### 2.11 分组查询 - annotate\</p>
+<p>语法： </p>
+<pre><code>Models.objects.values('age').annotate(Max(&quot;salary&quot;)) 
+# 分组查询时，是将values中的列作为分组条件的列
+</code></pre>
+<p>示例：</p>
+<pre><code class="language-python">User.objects.values('age').annotate(Count('age'));
+# select age,Count(age) from userlist group by age;
+</code></pre>
+<pre><code class="language-python">#每种年龄中的用户的最大id和用户的最小生日
+#select age,max(id),min(birthday) from t_user group by age
+User.objects.values(&quot;age&quot;).annotate(Max('pk'),Min('birthday'))
+
+#大于18的每种年龄中的用户的最大id和用户的最小生日
+#加where : select age,max(id),min(birthday) from t_user where age &gt; 18 group by age
+User.objects.values(&quot;age&quot;).filter(age__gt=18).annotate(Max('pk'),Min('birthday'))
+
+#加别名
+User.objects.values(&quot;age&quot;).filter(age__gt=18).annotate(Min('birthday'),mm=Max('pk'))
+
+#加having : select age,max(id),min(salary) from t_user having max(id)&gt;3
+User.objects.values(&quot;age&quot;).annotate(Min('salary') ,p = Max('id')).filter(p__gt=3)
+
+#加排序
+User.objects.values(&quot;age&quot;).filter(age__gt=18).annotate(Min('birthday'),mm=Max('pk')).order_by('mm')
+</code></pre>
+<h5>2.12 F()和Q()函数</h5>
+<p>User.objects.filter(id__gt=1) #id大于1</p>
+<p>问题：查询id大于age的用户？  尝试：User.objects.filter(id__gt=age)--错误</p>
+<p>​                                                                  User.objects.filter(id__gt="age")--错误</p>
+<ul>
+<li><strong>当查询条件中需要另外的列时，可以使用F</strong></li>
+</ul>
+<p>User.objects.filter(id__gt=F('age'))--正确</p>
+<pre><code class="language-python">from django.db.models import F
+User.objects.filter(id__lt=F('age')) #id小于age
+User.objects.filter(id__lt=F('age')+1) #id小于age+1
+User.objects.filter(id__lt=F('age')*10/2) #id小于age*10/2
+User.objects.filter(id__lt=F('age')+F('salary')) #id小于age+salary
+</code></pre>
+<p>User.objects.filter(id__lt=2,name__contains="a") #id小于2 而且 name包含“a”</p>
+<p>问题：查询id小于2 或 name含有“a”的数据？</p>
+<p>​           查询name不含有“a”的数据？</p>
+<ul>
+<li><strong>当需要 “或 （|） 非（~）” 逻辑时，可以使用Q</strong></li>
+</ul>
+<pre><code class="language-python">from django.db.models import Q
+User.objects.filter(Q(id__gt=3)|Q(id__lt=2)) #id大于3 或 id小于2
+User.objects.filter(Q(id__gt=3)|~Q(name__contains=&quot;Mr_lee&quot;)) #id大于3 或 name不含有“Mr_lee”
+User.objects.filter(Q(id__lt=3)|Q(age__gt=F(&quot;id&quot;)*10)) #id小于3 或 age大于id*10
+
+User.objects.filter(Q(id__gt=3)|Q(name__contains=&quot;Mr_lee&quot;)，age__lt=2) #id大于3 或 name包含&quot;Mr_lee&quot; 且 age小于2
+
+User.objects.filter(Q(id__gt=3)|Q(name__contains=&quot;Mr_lee&quot;)，~Q(age__lt=2) #id大于3 或 name包含&quot;Mr_lee&quot; 且 age不小于2
+</code></pre>
+<h3>六、Raw-SQL-懒加载</h3>
+<p>如果以上的支持不能满足需求，Django也支持直接执行原生SQL语句。</p>
+<pre><code class="language-python">users = User.objects.raw(&quot;select id,name from userlist where id=1&quot;)
+users = User.objects.raw(&quot;select id,name from userlist where age=%s and name=%s&quot;,[18,'Mr_lee'])
+for user in users:
+    print(user)
+
+# 注意不要在外部拼接sql字符串
+sql_str = &quot;select id,name from userlist where age=%d and name='%s'&quot;%(18,'Mr_lee')
+User.objects.raw(sql_str) # 会有sql注入风险
+
+    sql_str = &quot;select id,name from userlist where age=%d and name='%s'&quot;%(18,&quot;' or '1'='1&quot;)
+</code></pre><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

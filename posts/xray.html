@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>xray学习 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>xray学习</h1><div class="meta">2022-04-09<span class="tag">渗透测试</span><span class="tag">xray</span></div><ol>
+<li>使用基础爬虫爬取并对爬虫爬取的链接进行漏洞扫描</li>
+</ol>
+<p><code>xray webscan --basic-crawler http://example.org --html-output vuln.html</code></p>
+<ol start="2">
+<li>使用 HTTP 代理进行被动扫描</li>
+</ol>
+<p><code>xray webscan --listen 127.0.0.1:7777 --html-output proxy.html</code></p>
+<p>设置浏览器 http 代理为 <code>http://127.0.0.1:7777</code>，就可以自动分析代理流量并扫描。</p>
+<blockquote>
+<p>如需扫描 https 流量，请阅读下方文档 <code>抓取 https 流量</code> 部分</p>
+</blockquote>
+<ol start="3">
+<li>只扫描单个 url，不使用爬虫</li>
+</ol>
+<p><code>xray webscan --url http://example.org/?a=b --html-output single-url.html</code></p>
+<ol start="4">
+<li>手动指定本次运行的插件</li>
+</ol>
+<p>默认情况下，将会启用所有内置插件，可以使用下列命令指定本次扫描启用的插件。</p>
+<p><code>xray webscan --plugins cmd-injection,sqldet --url http://example.org
+   xray webscan --plugins cmd-injection,sqldet --listen 127.0.0.1:7777</code></p>
+<ol start="5">
+<li>指定插件输出</li>
+</ol>
+<p>可以指定将本次扫描的漏洞信息输出到某个文件中:</p>
+<p><code>xray webscan --url http://example.org/?a=b \
+   --text-output result.txt --json-output result.json --html-output report.html</code></p><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

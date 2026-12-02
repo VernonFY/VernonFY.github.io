@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nginx服务器 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>Nginx服务器</h1><div class="meta">2020-10-29<span class="tag">Nginx</span></div><p>Nginx服务器,nginx与uWSGI,集群和负载均衡策略,uWSGI服务器</p>
+<h1>Nginx服务器</h1>
+<h2>一、Nginx概述</h2>
+<h3>1、简介</h3>
+<p>Nginx是一款轻量级的web服务器/反向代理服务器,占内存小,并发能力强.</p>
+<h4>作用</h4>
+<pre><code class="language-markdown">静态http服务器(处理静态资源-动静分离):
+首先,Nginx是http服务器,可以上传静态资源(图片,css,js文件)通过http协议展示给客户端.
+将静态资源交给nginx服务器
+</code></pre>
+<p>Nginx提供动静分离是指动态的请求和静态的请求分离开,合适的服务器处理合适的请求,使整个服务系统的性能,效率更高</p>
+<p>uWSGI更适合做动态内容的执行,nginx更适合做静态内容的处理,客户端请求直接访问nginx服务器,留下静态部分处理,动态部分转发给uWSGI服务器,实现"动静分离"</p>
+<h4>反向代理服务器</h4>
+<p>反向代理是指代理服务器nginx来接受internet上的请求,然后将请求转发给内部网络上的其他服务器uWSGI,并将uWSGI服务器上的得到的结果返回给Internet上请求的客户端,此时代理服务器对外表现为反向代理服务器.</p>
+<h4>代理均衡</h4>
+<p>多在高并发情况下需要使用,原理时将数据流量分摊成多个服务器执行,减轻每台服务器的压力,多服务器(集群)共同完成工作任务,从而提高数据的吞吐量.</p>
+<h3>2、安装步骤</h3>
+<ul>
+<li>
+<p>将tar包发送的linux</p>
+</li>
+<li>
+<p>解压 <code>tar -zxvf nginx-1.11.1.tar.gz</code> </p>
+</li>
+<li>
+<p>安装依赖 <code>yum install gcc zlib-devel pcre-devel</code>   </p>
+</li>
+<li>
+<p>cd到解压目录：<code>./configure</code>    #配置检测</p>
+</li>
+<li>
+<p>cd到解压目录：<code>make &amp;&amp; make install</code>  #编译并安装</p>
+</li>
+<li>
+<p>安装完成，安装路径为<code>/usr/local/nginx</code>   ,日志路径为 <code>/usr/local/nginx/logs</code> ,</p>
+</li>
+</ul>
+<p>可执行文件路径为 <code>/usr/local/nginx/sbin</code> ,配置文件路径为 <code>/usr/local/nginx/conf</code></p>
+<p>欢迎页面路径为 <code>/usr/local/nginx/html</code></p>
+<ul>
+<li>
+<p><code>ln -s /usr/local/nginx/sbin/nginx /usr/bin/nginx</code> 制作连接，便于执行<code>nginx</code>指令</p>
+</li>
+<li>
+<p><code>nginx  #启动</code> 
+  <code>nginx -s stop #关闭</code>
+  <code>nginx -s reload #重启</code></p>
+</li>
+</ul>
+<p><code>http://ip:80即可访问nginx欢迎页面</code></p>
+<h2>二、nginx与uWSGI</h2>
+<p>nginx配置--到配置路径中的<code>nginx.conf</code>      <code>/usr/local/nginx/conf/nginx.conf</code> </p>
+<pre><code class="language-nginx">upstream ems{
+    server 192.168.157.141:9001; # uWSGI's socket = 
+    #server 192.168.157.142:9001; #192.168.x.x:9001
+    #可以在添加其他的uWSGI的服务器
+}
+
+server {
+    listen 80;
+    server_name  192.168.157.142;   # nginx服务器的ip
+    charset utf-8;
+
+    location / {
+        uwsgi_pass ems; #和上面的upstream转接  
+        include  /usr/local/nginx/conf/uwsgi_params; # the uwsgi_params file you installed
+    }   
+    location /static { #http://ip:80/static/a/b/c/d.png  ==&gt; /usr/local/static/a/b/c/d.png  
+        alias /usr/local/static; # your Django project's static files - amend as required
+    }
+ ...
+｝
+</code></pre>
+<p>配置好后，重启nginx即可，可以使用Nginx服务器来访问项目</p>
+<p><strong>注意关闭防火墙！！</strong></p>
+<p>两台虚拟主机，一个运行nginx，其中保存project的静态资源；一个运行uwsgi，其中保存并部署project。</p>
+<h2>三、集群和负载均衡策略</h2>
+<p>搭建uWSGI集群，只需要多做几份uWSGI的配置文件，文件中设置不同的ip:port，指向相同的project，然后启动多个uWSGI即可。</p>
+<pre><code class="language-python">*默认:轮询
+        upstream django {
+            server 192.168.0.103:8989;   
+            server 192.168.0.104:8989;
+        }
+*iphash:基于ip的负载均衡.  
+        upstream django {
+            ip_hash;
+            server 192.168.0.103:8989;
+            server 192.168.0.104:8990;
+        }
+*权重轮询:
+        upstream django {
+            server 192.168.0.103:8989 weight=1;   
+            server 192.168.0.104:8990 weight=2;   
+        }
+*最小连接数：
+        upstream django {
+            least_conn;   
+            server 192.168.0.103:8989;
+            server 192.168.0.104:8990;
+        }*默认:轮询
+        upstream django {
+            server 192.168.0.103:8989;   
+            server 192.168.0.104:8989;
+        }
+*iphash:基于ip的负载均衡.  
+        upstream django {
+            ip_hash;
+            server 192.168.0.103:8989;
+            server 192.168.0.104:8990;
+        }
+*权重轮询:
+        upstream django {
+            server 192.168.0.103:8989 weight=1;   
+            server 192.168.0.104:8990 weight=2;   
+        }
+*最小连接数：
+        upstream django {
+            least_conn;   
+            server 192.168.0.103:8989;
+            server 192.168.0.104:8990;
+        }
+</code></pre>
+<p>至此，一个uWSGI集群搭建完成，nginx作为反向代理服务器和web服务器接收请求，然后处理静态的部分，动态部分按照负载均衡策略转发给某一个uWSGI服务器。</p>
+<h2>四、uWSGI服务器</h2>
+<h4>1、WSGI协议</h4>
+<ul>
+<li>
+<p>使用Django或Flask框架编写的Web应用程序，在<code>python manage.py runserver</code>  时都启动的是框架内置的服务器来运行Web应用程序，而内置的服务器遵循了WSGI协议（WSGI Server）。</p>
+</li>
+<li>
+<p>WSGI：全称是<code>Web Server Gateway Interface</code>，WSGI不是服务器，python模块，框架，API或者任何软件，只是一种规范，描述web server如何与web application通信的规范。</p>
+</li>
+<li>
+<p><code>WSGI server</code>负责从客户端接收请求，将<code>request</code>转发给<code>application</code>，将<code>application</code>返回的<code>response</code>返回给客户端；</p>
+</li>
+<li>
+<p><code>WSGI application</code>接收由<code>server</code>转发的<code>request</code>，处理请求，并将处理结果返回给<code>server</code>。</p>
+</li>
+<li>
+<p>要实现WSGI协议，必须同时实现web server和web application，当前运行在<code>WSGI</code>协议之上的<code>web</code>框架有<code>Bottle</code>, <code>Flask</code>, <code>Django</code>。 </p>
+</li>
+</ul>
+<p><strong>总结：</strong>WSGI是Web 服务器(uWSGI)与 Web 应用程序或应用框架(Django)之间的一种低级别的接口。 </p>
+<h4>2、uWSGI服务器安装</h4>
+<p>WSGI协议下web服务器很多：django内置，uWSGI，gunicorn。</p>
+<h5>2.1 服务器安装</h5>
+<ul>
+<li>
+<p>将uWSGI的tar包发送linux</p>
+</li>
+<li>
+<p>解压tar：<code>tar -zxvf  uwsgi-2.0.17.tar.gz</code></p>
+</li>
+<li>
+<p>cd到解压目录下，编译：<code>make</code></p>
+</li>
+<li>
+<p>为了可以更方便的执行  uwsgi   启动uWSGI服务器，定制链接：</p>
+</li>
+</ul>
+<p><code>ln -s /usr/local/uwsgi-2.0.17/uwsgi /usr/bin/uwsgi</code></p>
+<p>则可以在任意目录下执行 <code>uwsgi</code> 去启动uWSGI服务器</p>
+<ul>
+<li>
+<p>测试使用python的wsgi服务器-uWSGI</p>
+</li>
+<li>
+<p>在任意的一个目录中定义一个python脚本：hello.py</p>
+<p><code>python
+def application(env, start_response):
+    start_response('200 OK', [('Content-Type','text/html;charset=utf-8')])
+    return [bytes('你好啊！！','utf-8'),b'Mr_lee']    # 基于wsgi协议规范实现的代码</code></p>
+</li>
+<li>
+<p>启动uWSGI服务器，并部署hello.py程序</p>
+<p><code>uwsgi --http 192.168.248.128:8001 --wsgi-file hello.py</code>   <strong>#注意hilo.py可以写成绝对路径</strong></p>
+</li>
+<li>
+<p>浏览器访问：<code>192.168.248.128:8001</code></p>
+</li>
+</ul>
+<h4>3、 uWSGI部署django项目</h4>
+<ul>
+<li>
+<p><strong>在数据库中建好项目需要的database：“ems”</strong></p>
+</li>
+<li>
+<p>使用Navicat创建即可,注意字符集为 utf8</p>
+</li>
+<li>
+<p><strong>在Django项目的settings.py中修改配置</strong></p>
+</li>
+</ul>
+<p>```python
+  DEBUG = False  #去掉开发模式        <br />
+  ALLOWED_HOSTS = ["*"] #开放访问host
+  DATABASES = { #合适数据库参数
+      'default': {
+          'ENGINE': 'django.db.backends.mysql',
+          'NAME': 'ems',
+          'USER': 'root',
+          'HOST': 'localhost',
+          'PORT': '3306',
+          'PASSWORD': '123456'
+      }
+  }</p>
+<p>```</p>
+<ul>
+<li><strong>发送项目到linux并做移植</strong></li>
+</ul>
+<p><code>python manage.py makemigrations</code></p>
+<p><code>python manage.py migrate</code></p>
+<ul>
+<li><strong>编写uWSGI的配置文件</strong></li>
+</ul>
+<p><code>python
+  #随意找一个目录，创建一个文件：config.ini -- 建议放在项目的根目录下
+  [uwsgi]
+  http = 192.168.134.128:9000 # uWSGI服务器访问地址
+  #uWSGI和nginx通信的port
+  socket = 192.168.134.128:9001
+  # the base directory (full path)
+  chdir = /usr/local/django_projects/ems #项目所在目录
+  # Django's wsgi file
+  wsgi-file = ems/wsgi.py #基于项目目录的相对路径
+  # maximum number of worker processes
+  processes = 4
+  #thread numbers startched in each worker process
+  threads = 2
+  #monitor uwsgi status 通过该端口可以监控 uwsgi 的负载情况
+  stats = 192.168.134.128:9002
+  # clear environment on exit
+  vacuum = true
+  pidfile = /usr/local/django_projects/ems/uwsgi.pid #进程ID存放于此文件，位置可以自定义
+  #daemonize-run ,file-to-record-log
+  daemonize = /usr/local/django_projects/ems/uwsgi.log #后台启动模式，日志文件记录位置自定义
+  #http://ip:port/static/...请求会进入该目录找资源，此处可以指向某个app下的static目录
+  #或是将所有静态文件汇总到项目的某一个目录下，然后配置在此是更好的选择
+  #汇集所有已安装app的静态资源到一个目录下，请参见后续内容
+  #http://ip:port/static/a/b/c/d.png   ==&gt;  /usr/local/xxxx/static/a/b/c/d.png
+  static-map =/static=/usr/local/xxx/static  # 只在你写的static-map中找静态资源</code></p>
+<ul>
+<li><strong>根据如上配置启动uWSGI服务器</strong></li>
+</ul>
+<p><code>uwsgi --ini config.ini</code>  <strong>#注意：config.ini是一个相对路径</strong></p>
+<ul>
+<li><strong>关闭服务器</strong></li>
+</ul>
+<p><code>uwsgi --stop uwsgi.pid</code> <strong>#通过进程id文件</strong></p>
+<ul>
+<li>使用uwsgi服务器运行项目后，出现静态资源无法加载的问题</li>
+</ul>
+<pre><code class="language-markdown"># 分析原因： 
+     1.在django内置的服务器中，调试模式，django查找静态资源默认在每个app的static目录
+    2. 或者可以在setting.py文件中 
+    STATICFILES_DIRS = [os.path.join(BASE_DIR,'static')] 将项目根目录下的static目录作为静态资源的查找路径
+
+# 但是uwsgi服务器有自己的静态资源的处理方式，也就是它不会在上述的两个地方查找静态资源
+</code></pre>
+<ul>
+<li><strong>uwsgi如何处理静态资源</strong></li>
+</ul>
+<pre><code class="language-markdown"># 在config.ini配置文件的最后面来告诉uwsgi服务器要在哪里去找静态资源
+[uwsig]
+http = xxx:9000
+socket = xxx:9001
+...
+...
+...
+# 写你的静态资源的绝对路径，如果在项目根目录下，直接写项目根目录/static即可
+# 如果是每个app自己管理，把所有的app的static目录添加进来，有几个app加几个static-map
+static-map=/static=/usr/local/xxx/static  
+
+url可以分为两大类：
+1. 普通url-动态资源url  会在urls.py文件中匹配访问路径 最终找到视图函数
+2. 静态资源url-- /static/ 告诉django当url中有/static/时django会在静态资源的目录下去查找资源
+</code></pre>
+<ul>
+<li><strong>如果你的app过多，每个app自己管理静态资源，此时需要添加的static-map太多</strong></li>
+</ul>
+<pre><code class="language-markdown"># 只需要做两步操作就可以把所有app下的静态资源static目录的文件收集到某一个目录下
+
+1. 在项目的setting.py文件中添加 STATIC_ROOT=os.path.join(BASE_DIR,'static')
+    用于告诉django，将来收集到的静态资源往哪里放
+
+2. 执行收集的指令   python manage.py collectstatic 
+</code></pre>
+<blockquote>
+<p>STATIC_URL = '/static/'              # 每个静态资源URL的访问前缀</p>
+<p>STATICFIELS_DIRS = [os.path.join(BASE_DIR,'static')]  # 添加django内置服务器查找静态资源的路径</p>
+<p>STATIC_ROOT = os.path.join(BASE_DIR,'static') # 收集静态资源时的路径</p>
+<p>static-map=/static=xxxx   # 告诉uwsgi服务器到哪里去找静态资源 </p>
+</blockquote><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

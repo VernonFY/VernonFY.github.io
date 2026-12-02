@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>元组 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>元组</h1><div class="meta">2024-10-07</div><h1>元组</h1>
+<h3>一、什么是元组</h3>
+<ul>
+<li>元组是一系列不可变的Python对象，元组也是一个序列（容器/可迭代），类似于列表可以存储多个数据。</li>
+<li><strong>元组和列表的区别：</strong> 元组不能像列表一样修改元素，不能做增删改操作，可以把元组当作一个”只读列表“。</li>
+</ul>
+<pre><code class="language-python"># 列表是用 [] 表示
+n = [2,4,6,8,22]
+
+# 而元组是使用()表示
+t = (2,4,6,8,22)
+</code></pre>
+<h3>二、元组的创建</h3>
+<ul>
+<li>直接创建</li>
+</ul>
+<pre><code class="language-python">t = (2,4,6,8,22)  
+print(t)
+
+t = ()  # l = [] 它是一个空列表   t=()它是一个空元组 
+
+t = (1) 
+print(t)  # 这不是一个元组
+
+t = (1,) # 如果只有一个元素时，需要在元素后面添加一个逗号
+
+t = 1,2,3 # 省略圆括号
+print(t)
+</code></pre>
+<ul>
+<li>工厂函数</li>
+</ul>
+<p>类型名() eg:  int()  str() list() </p>
+<pre><code class="language-python"># 列表
+l = list() # 空列表
+l = list('helloworld') # 10个元素
+l = list([2,3,4]) # 可迭代对象
+
+# 元组
+t = tuple() # 空元组
+
+# tuple(iterable)  参数为可迭代对象即可
+t = tuple((1,2,3))    
+t = tuple([1,2,3])
+t = tuple('helloworld')
+t = tuple(range(10))
+</code></pre>
+<h3>三、元组的一些操作</h3>
+<pre><code class="language-python">t = tuple('helloworld')
+print(t[0])            # -&gt; h
+print(t[1:5])          # -&gt; ('e', 'l', 'l', 'o')
+print(t[-3])           # -&gt; r
+t1 = ('Tom',)
+t2 = ('Jack',)
+t3 = t1 + t2
+print(t3)              # -&gt; ('Tom', 'Jack')
+
+print(t.index('l'))
+</code></pre>
+<h3>四、列表与元组的转换</h3>
+<pre><code class="language-python">lst = [2,4,6,8,22]
+# 将列表转为元组
+t = tuple(lst)
+print(t)
+
+# 将元组转为列表
+t = (2,4,6,8,22)
+lst = list(t)
+print(lst)
+</code></pre>
+<p>~~~python</p>
+<h1>二维元组</h1>
+<p>tt = ((1,),(2,))
+print(tt)
+print(tt[0])
+print(type(tt[0]))
+  ~~~</p>
+<p><code>不希望容器内的元素被更改时，可以用元组，好处：增加程序的鲁棒性（健壮性）</code></p><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

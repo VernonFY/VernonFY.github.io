@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clawer-爬虫采集免费的代理 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>Clawer-爬虫采集免费的代理</h1><div class="meta">2020-09-28<span class="tag">爬虫</span></div><p>Clawer-爬虫采集免费的代理,并测试代理是否可用</p>
+<!-- more -->
+
+<h1>Clawer-爬虫采集免费的代理</h1>
+<pre><code class="language-python"># # _*_coding:UTF-8 _*_
+# 采集代理
+import re
+from urllib import request
+from lxml import etree
+
+#测试地址
+test_url = &quot;http://www.httpbin.org/ip&quot;
+local_ip = request.urlopen(test_url).read().decode()
+
+url = &quot;https://ip.jiangxianli.com/blog.html&quot;
+res = request.urlopen(url).read().decode('utf-8')
+# with open('ip.html','w',encoding='utf-8') as w:
+#     w.write(res)
+ele = etree.HTML(res)
+char_url_list = ele.xpath('//h3/a/@href')
+for char_url in char_url_list:
+    res1 = request.urlopen(char_url).read().decode('utf-8')
+    rule = '&lt;p&gt;(.*?)&lt;/p&gt;'
+    ip_port_list = re.findall(rule, res)
+    for i in ip_port_list[1:]:
+        ip_port = i.split('@HTTP')[0]
+        ip_port1 = ip_port.lstrip()
+        # print(ip_port1)
+        # 拼接对应的代理格式
+        dict1 = {}
+        dict1['http'] = ip_port1
+        print(&quot;开始测试代理{}&quot;.format(dict1))
+        # 构建代理handler
+        proxy_handler = request.ProxyHandler(dict1)
+        opener = request.build_opener(proxy_handler)
+        try:
+            now_ip = opener.open(test_url, timeout=4).read().decode()
+            if now_ip != local_ip:
+                print(&quot;代理可以用:{}&quot;.format(dict1))
+                with open(&quot;ip.txt&quot;, &quot;a&quot;) as w:
+                    w.write(str(dict1) + &quot;\n&quot;)
+                    print(&quot;写入ip{}&quot;.format(dict1))
+        except:
+            pass
+</code></pre>
+<h2>测试代理</h2>
+<pre><code class="language-python"># 测试代理
+from urllib import request
+
+test_url = &quot;http://www.httpbin.org/ip&quot;
+local_ip = request.urlopen(test_url).read().decode()
+
+with open('ip.txt', 'r') as r:
+    ips = r.readlines()
+for ip in ips:
+    proxy_handler = request.ProxyHandler(eval(ip))
+    opener = request.build_opener(proxy_handler)
+    try:
+        now_ip = opener.open(test_url, timeout=4).read().decode()
+        if now_ip != local_ip:
+            print(&quot;代理可以用{}&quot;.format(ip))
+            with open('ip1.txt', 'a') as w:
+                w.write(str(ip) + &quot;\n&quot;)
+    except:
+        pass
+
+</code></pre><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

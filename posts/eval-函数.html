@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>eval()函数 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>eval()函数</h1><div class="meta">2020-10-29<span class="tag">eval</span></div><p>1.eval()函数</p>
+<p>python中eval()函数用来执行一个字符串的表达式,并返回表达式的值</p>
+<pre><code class="language-markdown">eval(expression[,globals[,locals]])
+
+expression --- 表达式
+
+globals -- 变量作用域,全局的命名空间,若提供必须时字典对象
+
+locals--变量作用域,可以是任何映射对象
+
+返回 表达式计算的结果
+</code></pre>
+<p>javaScript eval()函数</p>
+<pre><code class="language-javascript">eval(string)函数可以计算某个字符串,并执行其中的JavaScirpt代码
+string必须,要计算的字符串,其中含有要计算的JavaScript表达式
+
+
+如果参数中没有合法的表达式和语句，则抛出 SyntaxError 异常。
+如果非法调用 eval()，则抛出 EvalError 异常。
+如果传递给 eval() 的 Javascript 代码生成了一个异常，eval() 将把该异常传递给调用者。
+</code></pre><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>linux_防火墙 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>linux_防火墙</h1><div class="meta">2024-06-28<span class="tag">firewalld</span></div><h3>firewalld</h3>
+<h3>1.允许所有ip访问</h3>
+<pre><code>firewall-cmd --zone=public --add-source =0.0.0.0/0 
+firewall-cmd --zone=public --add-port=1-65535/tcp --permanent
+firewall-cmd --zone=public --add-port=1-65535/udp --permanent
+</code></pre>
+<h3>2.重载</h3>
+<pre><code>firewall-cmd --reload
+</code></pre>
+<h3>允许指定 IP 访问 8000 端口</h3>
+<pre><code># 允许指定 IP 访问 8000 端口
+
+firewall-cmd --zone=public --add-rich-rule 'rule family=&quot;ipv4&quot; source address=&quot;&lt;指定IP&gt;&quot; port protocol=&quot;tcp&quot; port=&quot;8000&quot; accept' --permanent
+
+#拒绝
+firewall-cmd --zone=public --add-rich-rule 'rule family=&quot;ipv4&quot; source address=&quot;&lt;指定IP&gt;&quot; port protocol=&quot;tcp&quot; port=&quot;8000&quot; drop' --permanent
+
+</code></pre><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

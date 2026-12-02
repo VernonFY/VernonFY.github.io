@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>drf-day1 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>drf-day1</h1><div class="meta">2024-10-07</div><h1>drf-day1</h1>
+<h2>1. 前置知识</h2>
+<h3>前后端分离</h3>
+<blockquote>
+<ol>
+<li>后端为前端返回对应的数据,不再处理数据的渲染,不再控制前端样式的改变</li>
+<li>无论前端是app还是web网站,对于后端来说没有区别</li>
+<li>前后端分离模式下,不再有render|redirect, 对外一律提供API数据(json|xml)</li>
+<li>前后端两个独立的项目全部通过ajax请求进行交互</li>
+</ol>
+</blockquote>
+<p><img alt="1603763435043" src="drf-day1.assets/1603763435043.png" /></p>
+<h3>接口API</h3>
+<blockquote>
+<p>API是一些预先定义的<a href="https://baike.baidu.com/item/%E5%87%BD%E6%95%B0">函数</a>，或指软件系统不同组成部分衔接的约定  用来提供<a href="https://baike.baidu.com/item/%E5%BA%94%E7%94%A8%E7%A8%8B%E5%BA%8F">应用程序</a>与开发人员基于某<a href="https://baike.baidu.com/item/%E8%BD%AF%E4%BB%B6">软件</a>或硬件得以访问一组数据的能力，而又无需访问源码，或理解内部工作<a href="https://baike.baidu.com/item/%E6%9C%BA%E5%88%B6">机制</a>的细节。</p>
+<ol>
+<li>接口在web开发中指的是由url地址、请求参数、响应数据所构成</li>
+<li>接口是web开发中前后端工程师进行数据交互的媒介  </li>
+</ol>
+</blockquote>
+<h3>RESTFul架构</h3>
+<blockquote>
+<p>在长期的前后端分离的开发模式下,为了提高开发效率,大家都默认遵从了一种REST规范,它提供了一套良好的定义接口的格式</p>
+</blockquote>
+<pre><code class="language-markdown">1. RESTFul架构是一种软件架构风格、设计风格，而不是标准，只是提供了一组设计原则与约束条件。不是必须遵从的，但有了它以后可以更好的开发出简洁、逻辑清晰的接口
+2. 只要遵从了REST规范设计的软件就是RESTFul架构
+</code></pre>
+<h3>REST规范</h3>
+<blockquote>
+<p>核心目的: 设计出更优雅的url</p>
+</blockquote>
+<ul>
+<li>API与用户通信的协议尽量使用HTTPS</li>
+<li>每一个url用来标识一个唯一的资源</li>
+</ul>
+<pre><code class="language-markdown">传统url: https://127.0.0.1:8000/user/get_user/?id=3   获取用户id为3的用户信息
+rest url: https://127.0.0.:8000/user/get_user/1/  代表用户id为1的用户
+</code></pre>
+<ul>
+<li>请求方法</li>
+</ul>
+<pre><code class="language-markdown">1. GET:  从服务器获取资源   查询
+2. POST: 在服务器新增资源   添加
+3. DELETE: 从服务器删除资源 删除
+4. PUT: 更新服务器资源     修改
+5. PATCH: 更新部分资源    局部修改
+</code></pre>
+<ul>
+<li>状态码</li>
+</ul>
+<pre><code class="language-markdown"># 每一个http请求都会返回对应的信息, 而RESTFul要求在返回数据时提供本次请求的状态码
+# 返回的数据格式有一定的要求
+# 包含请求信息
+</code></pre>
+<ul>
+<li>接口API的本质</li>
+</ul>
+<pre><code class="language-markdown"># RESTFul是为了设计一个良好的接口,而大家都遵从默认的规范会节省大量的事件
+1. 后端接收一个包含参数的url
+2. 解析参数,并对请求做相应的处理
+3. 将处理后的结果序列化成json
+4. 按照一定的格式返回前端
+</code></pre>
+<h2>2. 工具使用</h2>
+<h3>postman使用</h3>
+<p><img alt="1603768356861" src="drf-day1.assets/1603768356861.png" /></p>
+<h3>csrf装饰器</h3>
+<pre><code class="language-python">from django.utils.decorators import method_decorator
+from django.views.decorators.csrf import csrf_exempt, csrf_protect
+
+@csrf_protect # 为某个函数视图单独添加csrf认证
+@csrf_exempt  # 为某个函数视图免除csrf认证
+
+@method_decorator(csrf_exempt, name=&quot;dispatch&quot;)  # 为类视图免除csrf认证
+@method_decorator(csrf_protect, name=&quot;dispatch&quot;) # 为类视图添加csrf认证
+</code></pre>
+<h3>Django的admin站点</h3>
+<pre><code class="language-bash"># python manage.py createsuperuser
+# 输入用户名
+# 输入邮箱  邮箱格式必须正确
+# 输入两次密码 必须一致
+浏览器输入url访问后台站点
+</code></pre>
+<h2>3. Django开发API接口</h2>
+<h3>接口开发</h3>
+<ul>
+<li>url</li>
+</ul>
+<pre><code class="language-python">urlpatterns = [
+    path(&quot;users/&quot;, views.user),
+
+    # 类视图的url定义
+    path(&quot;user_view/&quot;, views.UserView.as_view()),
+    path(&quot;user_view/&lt;str:id&gt;/&quot;, views.UserView.as_view()),
+]
+</code></pre>
+<ul>
+<li>views</li>
+</ul>
+<blockquote>
+<ol>
+<li>可以根据前端发送的不同的http请求来匹配到Django类视图中定义的不同的函数</li>
+<li>url路由中的参数可以使用kwargs.get("参数名")的形式接受</li>
+<li>接口在返回数据的时候需要指定数据的格式以及状态码</li>
+</ol>
+</blockquote>
+<pre><code class="language-python">@method_decorator(csrf_exempt, name=&quot;dispatch&quot;)  # 为类视图免除csrf认证
+class UserView(View):
+
+    def get(self, request, *args, **kwargs):
+        &quot;&quot;&quot;
+        提供查询单个用户以及  多个用户的接口
+        :param request:  请求对象
+        :param args:
+        :param kwargs:
+        :return: 返回查询结果
+        &quot;&quot;&quot;
+        user_id = kwargs.get(&quot;id&quot;)
+
+        if user_id:
+
+            user_val = User.objects.filter(pk=user_id).values(&quot;username&quot;, &quot;password&quot;, &quot;gender&quot;).first()
+            print(user)
+            if user:
+                # 如果查询出用户的信息, 则返回到前端
+                return JsonResponse({
+                    &quot;status&quot;: 200,
+                    &quot;message&quot;: &quot;查询单个用户成功&quot;,
+                    &quot;results&quot;: user_val
+                })
+        else:
+            # 用户id不存在 则代表查询所有用户信息
+            user_objects_all = User.objects.all().values(&quot;username&quot;, &quot;password&quot;, &quot;gender&quot;)
+            if user_objects_all:
+                return JsonResponse({
+                    &quot;status&quot;: 200,
+                    &quot;message:&quot;: &quot;查询所有用户成功&quot;,
+                    &quot;results&quot;: list(user_objects_all)
+                })
+
+        return JsonResponse({
+            &quot;status&quot;: 400,
+            &quot;message&quot;: &quot;查询用户失败&quot;,
+        })
+
+    def post(self, request, *args, **kwargs):
+        &quot;&quot;&quot;
+        新增单个用户
+        &quot;&quot;&quot;
+
+        username = request.POST.get(&quot;username&quot;)
+        pwd = request.POST.get(&quot;password&quot;)
+
+        try:
+            user_obj = User.objects.create(username=username, password=pwd)
+            return JsonResponse({
+                &quot;status&quot;: 200,
+                &quot;message&quot;: &quot;新增单个用户成功&quot;,
+                &quot;results&quot;: {&quot;username&quot;: user_obj.username, &quot;gender&quot;: user_obj.gender}
+            })
+
+        except:
+            return JsonResponse({
+                &quot;status&quot;: 400,
+                &quot;message&quot;: &quot;新增失败&quot;,
+            })
+</code></pre>
+<h3>Django类视图源码</h3>
+<p><img alt="1603780819949" src="drf-day1.assets/1603780819949.png" /></p>
+<h2>4. DRF初识</h2>
+<blockquote>
+<p>DRF全称<code>DjangoRestFrameWork</code>, 是一个灵活强大工具包,主要用来构建RESTFUl风格的web API, 它是django生态中默认的前后端分离的开发标准</p>
+<p>官网: <a href="https://www.django-rest-framework.org/">https://www.django-rest-framework.org/</a></p>
+<p>GitHhub地址: <a href="https://github.com/encode/django-rest-framework/tree/master">https://github.com/encode/django-rest-framework/tree/master</a></p>
+</blockquote>
+<h3>DRF 的搭建</h3>
+<pre><code class="language-markdown"># DRF 需要以下版本的支持
+    Python（3.5、3.6、3.7、3.8、3.9）
+    Django（2.0、2.2、3.0、3.1）
+# 安装DRF
+    pip install djangorestframework==3.10.0
+
+# 配置DRF
+INSTALLED_APPS = [
+    ...
+    'rest_framework',
+]
+</code></pre>
+<p><img alt="1603783294510" src="day7/assets/1603783294510.png" /></p>
+<h3>DRF的第一个案例</h3>
+<pre><code class="language-python">
+</code></pre>
+<h3>DRF请求的声明周期</h3>
+<blockquote>
+<ol>
+<li>DRF同样是在url中的<code>as_view</code>作为入口, 执行的是<code>APIView</code>中的as_view</li>
+<li>在<code>APIView</code>类中的<code>as_view</code>方法中调用了父类(django)的<code>as_view</code>方法, APIView返回了一个禁用了csrf的视图</li>
+<li>在父类的<code>as_view</code>方法中调用了<code>self.dispatch()</code>方法进行了请求的分发。由于子类自己实现了<code>dispatch</code>方法,所以此时调用的是子类自己的<code>dispatch()</code>方法</li>
+<li>DRF的<code>dispatch</code>方法进行了额外的功能的实现</li>
+<li>完成处理后再将情笔趣交给类视图进行逻辑,得到响应的结果后返回到前台.</li>
+</ol>
+</blockquote>
+<pre><code class="language-python">    # DRF的核心方法
+    def dispatch(self, request, *args, **kwargs):
+        &quot;&quot;&quot;
+        `.dispatch()` is pretty much the same as Django's regular dispatch,
+        but with extra hooks for startup, finalize, and exception handling.
+        &quot;&quot;&quot;
+        # 将参数赋值给实例化对象  StudentAPIView
+        self.args = args
+        self.kwargs = kwargs
+        # DRF的请求模块  处理drf请求相关
+        request = self.initialize_request(request, *args, **kwargs)
+        self.request = request
+        self.headers = self.default_response_headers  # deprecate?
+
+        try:
+            # 三大认证模块
+            self.initial(request, *args, **kwargs)
+
+            # Get the appropriate handler method
+            if request.method.lower() in self.http_method_names:
+                handler = getattr(self, request.method.lower(),
+                                  self.http_method_not_allowed)
+            else:
+                handler = self.http_method_not_allowed
+
+            response = handler(request, *args, **kwargs)
+
+        except Exception as exc:
+            #异常的捕获  一旦发生异常将在此处理
+            response = self.handle_exception(exc)
+
+        # 响应模块
+        self.response = self.finalize_response(request, response, *args, **kwargs)
+        return self.response
+</code></pre>
+<h1>作业</h1>
+<pre><code class="language-markdown">1. 掌握django类视图开发接口
+    查询单个  查询所有  新增单个
+    删除单个 (选做)
+2. 掌握django类视图的请求流程
+3. 掌握DRF视图的请求流程
+</code></pre><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

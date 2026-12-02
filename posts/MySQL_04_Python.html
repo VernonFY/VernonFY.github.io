@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python 连接 MySQL - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>Python 连接 MySQL</h1><div class="meta">2024-10-07</div><h1>Python 连接 MySQL</h1>
+<h3>一、安装MySQL驱动</h3>
+<h4>1、分类</h4>
+<ul>
+<li><code>mysql-connector-python</code> - mysql 官方提供，纯python构建</li>
+<li><code>PyMySQL</code> - 开源作者methane和adamchainz 提供，纯python构建</li>
+<li><code>cymysql</code> - fork of pymysql，C构建</li>
+<li><code>mysqlclient</code> - 开源作者methane提供，C构建</li>
+<li><code>mysqldb</code> 不适用于python3 </li>
+</ul>
+<pre><code class="language-markdown">1. 内置模块 Python自带   --- 不能直接连接MySQL 
+2. 自定义模块（自己写的） --- 可以但不会写 复杂
+3. 第三方模块           --- 借助别人写好的代码
+   开源作者都会把第三方模块上传到Pypi社区，因此我们需要去Pypi社区下载别人写的代码用在自己的项目中
+</code></pre>
+<h4>2、安装模块</h4>
+<pre><code class="language-markdown">三种安装方式：
+1. pip install mysqlclient 即可。此时它会自动下载相应的文件并安装（需要联网）
+
+2. 下载.whl文件 在cmd中执行 pip install mysqlclient-2.0.1-cp36-cp36m-win_amd64.whl 即可。建议直接将xxx.whl文件拖拽到cmd中
+
+3. 到Pypi社区，下载压缩包.tar.gz文件，解压，进入解压目录下，在地址栏中输入cmd，执行python setup.py install 安装即可（不推荐）
+
+# 注意：
+# 1. 如果使用pip时，提示 pip不是内部命令 需要配置环境变量（将python安装目录下的scripts目录，添加到系统的环境变量中，重启cmd）
+
+# 2. 在使用pip之前，需要更新pip到最新版本 python -m pip install --upgrade pip
+</code></pre>
+<pre><code class="language-markdown"># 使用Pip安装的第三方模块，会被放在python安装目录下的Lib/site-packages目录中，此时只要项目的解释器配置好了，就不需要在每个项目中拷贝mysqldb包，直接在代码中import MySQLdb即可 和 导入内置模块就一样了
+</code></pre>
+<pre><code class="language-markdown">1. pip指令是用于安装python第三方模块的 全称 Python install package
+2. pip list 查看已安装的第三方模块
+3. pip install xxx 安装第三方模块
+4. pip uninstall xxx 卸载第三方模块
+</code></pre>
+<h3>二、数据库操作API</h3>
+<h4>1、获取连接</h4>
+<pre><code class="language-python">import MySQLdb
+conn = MySQLdb.connect(
+    host='localhost',    # mysql所在主机的ip
+    port=3306,          # mysql的端口号
+    user=&quot;root&quot;,         # mysql 用户名
+    password=&quot;123456&quot;,   # mysql 的密码
+    db=&quot;testdb&quot;,          # 要使用的库名
+    charset=&quot;utf8&quot;      # 连接中使用的字符集 
+)
+</code></pre>
+<h4>2、获得Cursor对象</h4>
+<pre><code class="language-python">cursor = conn.cursor()  # 游标
+</code></pre>
+<h4>3、执行SQL</h4>
+<pre><code class="language-python">#执行查询语句，返回查询出有多少行
+row_count = cursor.execute(&quot;select id,name,salary from t_employee where id&gt;5&quot;)
+
+id=5
+row_count = cursor.execute(&quot;select id,name,salary from t_employee where id&gt;&quot;+str(id))
+
+#执行增删改，返回影响的行数
+sql = &quot;insert into t_employee (name,salary,age) values('Mr_lee',100.33,18)&quot;
+row_count = cursor.execute(sql)
+
+name='Mr_lee'
+age=18
+salary=50000
+sql = &quot;insert into t_employee (name,salary,age) values('%s',%f,%d)&quot;%(name,salary,age)
+row_count = cursor.execute(sql)
+</code></pre>
+<h4>4、执行查询</h4>
+<pre><code class="language-python">row_count = cursor.execute(&quot;查询的sql语句&quot;)     #返回查询到的数据行数，没有数据返回0
+cursor.fetchone()       #在查询出的数据中，获取一条数据
+cursor.fetchmany(3)     #在查询出的数据中，获取3条数据 
+cursor.fetchall()       #获取所有数据
+</code></pre>
+<ul>
+<li>
+<p>cursor中是所有查到的数据，从中获取数据，需要向下移动游标，游标起始位置是第一行数据上一行</p>
+</li>
+<li>
+<p>fetchone()  游标下移一行 ，获取一行数据(tuple)，如果没有数据返回None</p>
+</li>
+<li>
+<p>fetchmany(n)   游标下移n行，获取n行数据(tuple of tuple)，如果没有数据返回空tuple：()</p>
+</li>
+<li>
+<p>fetchall()   游标移动到底，获取所有数据行(tuple of tuple)，如果没有数据返回空tuple：()</p>
+</li>
+</ul>
+<p>技巧：有值/None    非空tuple/空tuple 可以作为 True/False使用 ，判断是否查询到了数据</p>
+<p>从cursor中获取的每一行数据的格式为一个tuple，其中是各列的值</p>
+<p>数据表中的列类型和python类型的对应为：</p>
+<ul>
+<li>
+<p>int == int</p>
+</li>
+<li>
+<p>double/float = float</p>
+</li>
+<li>
+<p>varchar/char == str</p>
+</li>
+<li>
+<p>decimal == decimal.Decimal</p>
+</li>
+<li>
+<p>datetime == datetime.datetime</p>
+</li>
+</ul>
+<h4>5、执行增删改</h4>
+<pre><code>count = cursor.execute(&quot;增删改的sql语句&quot;)  返回影响的行数
+</code></pre>
+<p><strong>执行增删改需要控制事务，提交或回滚事务</strong></p>
+<pre><code class="language-python"> conn.commit() 提交
+ conn.rollback() 回滚
+</code></pre>
+<h4>6、资源回收</h4>
+<pre><code class="language-python">cursor.close() #先关闭cursor
+conn.close() #后关闭conn
+
+conn.commit()
+cursor.close()
+conn.close()
+</code></pre>
+<h4>7、cursor类型选择</h4>
+<pre><code class="language-python">cursor = conn.cursor(MySQLdb.cursors.DictCursor) #选择了cursor类型
+cursor.execute(sql)
+#{'id': 1, 'name': 'Mr_lee', 'birth': datetime.datetime(2018, 4, 24, 21, 26, 3)}
+cursor.fetchone() #此时返回的不再是tuple，而是一个dict，key是列名，value是列值
+
+cursor.fetchall()/fetchmany() #返回 tuple of dict，每个dict是一行数据
+
+</code></pre>
+<pre><code class="language-markdown"># 总结Python操作Mysql的步骤：
+    1. 连接mysql      conn = MySQLdb.connect(xxx)
+    2. 获取游标对象    conn.cursor(游标的类型)
+    3. 执行SQL语句 -- 指令可以是 增删改查  cursor.execute(&quot;SQL语句&quot;)
+    4. 根据SQL指令的不同，需要做不同的操作
+        如果是查询指令：cursor.fetchone/fetchmany/fetchall
+        如果是增删改指令：conn.commit()
+    5. 释放资源   关闭curse和conn
+</code></pre>
+<h3>三、SQL中传递参数</h3>
+<h4>1、SQL注入</h4>
+<p>所谓SQL注入，就是通过把SQL命令插入到Web表单提交或输入域名或页面请求的查询字符串，最终达到欺骗服务器执行恶意的SQL命令，攻击站点，达到入侵目的。 </p>
+<pre><code class="language-python">name=&quot;' or '1'='1&quot;
+sql = &quot;select id,name,age from user where name='%s'&quot; % name      # name = '' or '1'='1'
+total = cursor.execute(sql3) #此时执行sql，可以防止sql注入
+
+出现如上问题，根源：sql语句有字符串拼接
+</code></pre>
+<p>防止</p>
+<pre><code class="language-python">name=&quot;' or '1'='1&quot;
+sql = &quot;select id,name,age from user where name=%s&quot;
+total = cursor.execute(sql,[name]) #此时执行sql，其中的参数内容会转义为没有sql语义的片段，可以防止sql注入
+</code></pre>
+<h4>2、传递参数</h4>
+<p>用 <code>%s</code> 或 <code>%(key)s</code> 做占位符，接收参数</p>
+<pre><code class="language-mysql">sql = &quot;select id,name,age from test where name=%s and id&gt;%s&quot;   #%s 做占位符
+total = cursor.execute(sql ，[&quot;Mr_lee&quot; ，1] )  #列表
+
+sql = &quot;insert into test(name,age) values(%s,%s)&quot;   #%s 做占位符
+total = cursor.execute(sql ，（&quot;Mr_lee&quot; ，18） ) #元组
+</code></pre>
+<pre><code class="language-mysql"># %(key)s 做占位符
+
+sql = &quot;select id,name,age from test where name=%(name)s and id&gt;%(id)s&quot; 
+total = cursor.execute(sql , {&quot;id&quot;:1,&quot;name&quot;:&quot;Mr_lee&quot;} ) #dict
+</code></pre>
+<p><strong>总结：在执行带参数的sql语句时，使用cursor.execute(sql,[name]) ,防止sql注入的攻击</strong></p><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

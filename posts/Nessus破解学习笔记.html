@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nessus安装 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>Nessus安装</h1><div class="meta">2022-04-09<span class="tag">渗透测试</span><span class="tag">信息收集</span></div><h1>Nessus破解安装笔记</h1>
+<h2>Windows安装</h2>
+<p class="img-note">（图片：原外链图床 / 本地路径图片已移除）</p>
+
+<p><strong>Nessus配置SSL</strong></p>
+<p>浏览器自动访问</p>
+<p>http://localhost:8834/WelcomeToNessus-Install/welcome</p>
+<p>注：如果返回error</p>
+<p>则访问https://localhost:8834/或者浏览器访问</p>
+<p>https://127.0.0.1:8834:8834</p>
+<p>选择Managed Scanner再点击Continue</p>
+<p>随便填写用户名密码进行注册</p>
+<p>比如用户名root密码root</p>
+<p>安装完成后没有Scan扫描按钮，尚未激活，暂不能扫描.</p>
+<h2>破解</h2>
+<p>管理员身份打开CMD输入如下命令（停止Nessus服务）</p>
+<p>命令如下：</p>
+<p>net stop "Tenable Nessus"</p>
+<p class="img-note">（图片：原外链图床 / 本地路径图片已移除）</p>
+
+<p>将plugin_feed_info.inc替换Nessus目录下的文件</p>
+<p><strong>两个均需要替换</strong></p>
+<p class="img-note">（图片：原外链图床 / 本地路径图片已移除）</p>
+
+<p>开启Nessus服务(启动Nessus服务)</p>
+<p>net start "Tenable Nessus"</p>
+<h2>更新插件</h2>
+<p>根据自己的位置进行更新</p>
+<p class="img-note">（图片：原外链图床 / 本地路径图片已移除）</p>
+
+<pre><code>D:\Nessus10.1.2&gt;nessuscli.exe update &quot;D:\BaiduNetdiskDownload\Nessus10.1.2破解及插件\all-2.0_202203282143.tar.gz&quot;
+</code></pre>
+<p>更新成功后会在自己的扫面插件中查看</p><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

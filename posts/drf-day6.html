@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>drf-day6 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>drf-day6</h1><div class="meta">2024-10-07</div><h1>drf-day6</h1>
+<h2>1. 请求安全认证</h2>
+<h3>传统安全认证</h3>
+<p><img alt="1604367533343" src="assets/1604367533343.png" /></p>
+<h3>前后端分离</h3>
+<p><img alt="1604368544777" src="assets/1604368544777.png" /></p>
+<h3>Token认证方式</h3>
+<p><img alt="1604369711968" src="assets/1604369711968.png" /></p>
+<pre><code class="language-markdown"># 服务端验证的优点：
+    1. 服务端不需要储存token，token交给每一个客户端储存，服务器压力小
+    2. 服务器做的是 签发token与校验token的两段算法，签发认证的效率高
+    3. 算法在集群同步的成本低
+</code></pre>
+<h2>2. JWT（Json web token）</h2>
+<p><a href="https://github.com/jpadilla/django-rest-framework-jwt">github文档：https://github.com/jpadilla/django-rest-framework-jwt</a></p>
+<h3>JWT构成</h3>
+<blockquote>
+<p>JWT是由三段信息构成的，将这三段信息文本用<code>.</code>链接一起就构成了Jwt字符串 </p>
+<p>例如：<code>abc.admin.123</code>：头部.载荷.签名</p>
+</blockquote>
+<pre><code class="language-markdown"># jwt构成介绍
+    第一部分我们称它为头部（header),第二部分我们称其为载荷（payload, 类似于飞机上承载的物品)，第三部分是签证（signature).
+
+# jwt每一部分都是由一个json字典加密后形成的字符串
+
+# 头部和载荷采用的是base64可逆加密（前后台都可以解密）
+
+# 签名采用的是sha256不可逆加密
+
+eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.
+eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiYWRtaW4iOnRydWV9.TJVA95OrM7E2cBab30RMHrHDcEfxjoYZgeFONFh7HgQ
+</code></pre>
+<ul>
+<li>
+<h3>header</h3>
+</li>
+</ul>
+<blockquote>
+<ul>
+<li>声明类型，这里是jwt</li>
+<li>声明加密的算法 通常直接使用 HMAC SHA256</li>
+</ul>
+</blockquote>
+<pre><code class="language-python">{
+  'typ': 'JWT',
+  'alg': 'HS256'
+}
+# 然后将头部进行base64加密（该加密是可以对称解密的),构成了第一部分.
+eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9
+</code></pre>
+<ul>
+<li>payload</li>
+</ul>
+<blockquote>
+<p>载荷就是存放有效信息的地方。 可以保存用户信息，方便在服务端进行反解析</p>
+</blockquote>
+<ul>
+<li>signature</li>
+</ul>
+<blockquote>
+<ul>
+<li>header (base64后的)</li>
+<li>payload (base64后的)</li>
+<li>secret</li>
+</ul>
+<p>由以上三个字段串拼接后再使用不可逆的加密算法sha256进行加密</p>
+</blockquote>
+<pre><code class="language-markdown"># 注意：secret是保存在服务器端的，jwt的签发生成也是在服务器端的，secret就是用来进行jwt的签发和jwt的验证，所以，它就是你服务端的私钥，在任何场景都不应该流露出去。一旦客户端得知这个secret, 那就意味着客户端是可以自我签发jwt了。
+</code></pre>
+<h3>JWT的使用</h3>
+<blockquote>
+<p><code>pip install djangorestframework-jwt</code></p>
+</blockquote>
+<h3>源码剖析</h3>
+<ul>
+<li>token签发的入口</li>
+</ul>
+<blockquote>
+<p><code>JSONWebTokenAPIView</code>中的post方法</p>
+</blockquote>
+<pre><code class="language-python">    # 签发的token的视图请求
+    # 接受前端的登陆请求并解析参数来调用对应的序列化器
+    def post(self, request, *args, **kwargs):
+        # 将前端传递的数据交给序列化器来完成数据的反序列化
+        serializer = self.get_serializer(data=request.data)
+
+        if serializer.is_valid():
+            # 从序列列化器中解析出当前用户信息与token
+            user = serializer.object.get('user') or request.user
+            token = serializer.object.get('token')
+            response_data = jwt_response_payload_handler(token, user, request)
+            # Response初始化  将token响应回去
+            response = Response(response_data)
+            if api_settings.JWT_AUTH_COOKIE:
+                expiration = (datetime.utcnow() +
+                              api_settings.JWT_EXPIRATION_DELTA)
+                response.set_cookie(api_settings.JWT_AUTH_COOKIE,
+                                    token,
+                                    expires=expiration,
+                                    httponly=True)
+            return response
+
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+</code></pre>
+<ul>
+<li>serializer钩子函数</li>
+</ul>
+<blockquote>
+<p><code>JSONWebTokenAPIView</code>并没有实现token签发的逻辑，而是在子类<code>ObtainJSONWebToken</code>的序列化器中的全局钩子中来处理了token的签发</p>
+<p><code>JSONWebTokenSerializer</code>中的<code>validate</code>函数完成了token的签发</p>
+</blockquote>
+<pre><code class="language-python">   # token签发的核心逻辑
+    def validate(self, attrs):
+        credentials = {
+            self.username_field: attrs.get(self.username_field),
+            'password': attrs.get('password')
+        }
+
+        if all(credentials.values()):
+            # 对当前用户进行认证  返回一个user
+            user = authenticate(**credentials)
+
+            if user:
+                if not user.is_active:
+                    msg = _('User account is disabled.')
+                    raise serializers.ValidationError(msg)
+
+                # 满足所有条件的用户  根据用户的信息生成载荷
+                payload = jwt_payload_handler(user)
+
+                return {
+                    # 根据载荷生成对应的token
+                    'token': jwt_encode_handler(payload),
+                    'user': user
+                }
+            else:
+                msg = _('Unable to log in with provided credentials.')
+                raise serializers.ValidationError(msg)
+        else:
+            msg = _('Must include &quot;{username_field}&quot; and &quot;password&quot;.')
+            msg = msg.format(username_field=self.username_field)
+            raise serializers.ValidationError(msg)
+</code></pre>
+<ul>
+<li>生成token的方式</li>
+</ul>
+<pre><code class="language-markdown">1. 通过username password获取到用户对象，对user进行校验
+
+2. 通过user对象来生成载荷：`jwt_payload_handler(user)`
+        'rest_framework_jwt.utils.jwt_payload_handler',
+
+3. 通过载荷payload来签发token： `jwt_encode_handler(payload)`
+        'rest_framework_jwt.utils.jwt_payload_handler',
+
+# 总结：
+    1. 签发token走的是`ObtainJSONWebToken`父类中的post方法
+    2. user 与 token是在ObtainJSONWebToken自己的序列化器中的全局钩子中来完成获取的
+</code></pre>
+<h2>3. 多方式登陆 签发token</h2>
+<h3>签发token</h3>
+<pre><code class="language-python">import re
+
+from rest_framework.serializers import ModelSerializer
+from rest_framework import serializers
+from rest_framework_jwt.settings import api_settings
+
+from api.models import User
+
+jwt_payload_handler = api_settings.JWT_PAYLOAD_HANDLER
+jwt_encode_handler = api_settings.JWT_ENCODE_HANDLER
+
+
+class UserModelSerializer(ModelSerializer):
+    &quot;&quot;&quot;
+    前端发送请求  传递参数  但数据不需要保存至数据
+    反序列化的过程中，有些字段只参与反序列化的业务，并不会保存到数据中，模型也没有对应的字段
+    &quot;&quot;&quot;
+    # 自定义反序列化字段  代表这个字段只参与反序列化  且不会要求这个字段与model类进行映射
+    account = serializers.CharField(write_only=True)
+    password = serializers.CharField(write_only=True)
+
+    class Meta:
+        model = User
+        fields = [&quot;account&quot;, &quot;password&quot;, &quot;username&quot;, &quot;phone&quot;, &quot;email&quot;]
+
+        extra_kwargs = {
+            &quot;username&quot;: {
+                &quot;read_only&quot;: True
+            },
+            &quot;phone&quot;: {
+                &quot;read_only&quot;: True
+            },
+            &quot;email&quot;: {
+                &quot;read_only&quot;: True
+            },
+        }
+
+    def validate(self, attrs):
+        account = attrs.get(&quot;account&quot;)
+        password = attrs.get(&quot;password&quot;)
+
+        # 对各种登陆方式做处理  账号  邮箱  手机号
+        if re.match(r'1[3-9][0-9]{9}', account):
+            user_obj = User.objects.filter(phone=account).first()
+        elif re.match(r'.+@.+', account):
+            user_obj = User.objects.filter(email=account).first()
+        else:
+            user_obj = User.objects.filter(username=account).first()
+
+        # 判断用户是否存在
+        if user_obj and user_obj.check_password(password):
+            # 签发token
+            &quot;&quot;&quot;
+            根据用户信息生成载荷
+            根据载荷生成token
+            &quot;&quot;&quot;
+            payload = jwt_payload_handler(user_obj)
+            token = jwt_encode_handler(payload)
+            self.obj = user_obj
+            self.token = token
+
+        return attrs
+</code></pre>
+<h3>自定义校验token</h3>
+<blockquote>
+<p>继承<code>BaseJSONWebTokenAuthentication</code>，重写<code>authenticate</code>方法</p>
+</blockquote>
+<pre><code class="language-python">import jwt
+from rest_framework import exceptions
+from rest_framework_jwt.authentication import BaseJSONWebTokenAuthentication, jwt_decode_handler
+
+
+class JWTAuthentication(BaseJSONWebTokenAuthentication):
+
+    def authenticate(self, request):
+        # 获取前端传递的token
+        jwt_token = request.META.get(&quot;HTTP_AUTHORIZATION&quot;, None)
+        print(jwt_token)
+        # 自定义对于token的校验规则
+        token = self.parse_jwt_token(jwt_token)
+
+        if token is None:
+            return None
+
+        # 将通过token反解析出载荷
+        try:
+            payload = jwt_decode_handler(token)
+        except jwt.ExpiredSignature:
+            raise exceptions.AuthenticationFailed(&quot;签名已过期&quot;)
+        except:
+            raise exceptions.AuthenticationFailed('非法用户')
+
+        # 如果没有任何错误  则代表解析通过
+        user = self.authenticate_credentials(payload)
+
+        return user, token
+
+    def parse_jwt_token(self, jwt_token):
+        tokens = jwt_token.split()
+
+        if len(tokens) != 3 or tokens[0].lower() != &quot;auth&quot; or tokens[2].lower() != &quot;jwt&quot;:
+            return None
+
+        return tokens[1]
+</code></pre>
+<h2>4. 搜索与排序组件</h2>
+<pre><code class="language-python">class ComputerListAPIView(ListAPIView):
+    queryset = Computer.objects.all()
+    serializer_class = ComputerModelSerializer
+
+    # 通过filter_backends来配置你要使用的过滤器类
+    filter_backends = [SearchFilter, OrderingFilter]
+    # 指定你要搜索的字段|条件
+    search_fields = ['name', &quot;price&quot;]
+    # 指定排序的条件
+    ordering = ['price']
+</code></pre>
+<h2>5. 分页组件</h2>
+<h3>基础分页器</h3>
+<pre><code class="language-python">class MyPageNumberPagination(PageNumberPagination):
+    # 指定每页分页的数量
+    page_size = 2
+    # 指定每页分页的最大数量
+    max_page_size = 5
+    # 指定前端修改每页分页数量的key
+    page_size_query_param = &quot;page_size&quot;
+    # 手机指定获取第几页的对象
+    page_query_param = &quot;page&quot;
+</code></pre>
+<h3>偏移分页器</h3>
+<pre><code class="language-python">class MyLimitOffsetPagination(LimitOffsetPagination):
+    # 默认获取每页的数量
+    default_limit = 3
+    # 指定前端获取每页数量的key
+    limit_query_param = &quot;limit&quot;
+    # 指定偏移开始的位置
+    offset_query_param = &quot;offset&quot;
+    # 指定每页获取的最大数量
+    max_limit = 5
+</code></pre>
+<h3>游标分页器（了解）</h3>
+<pre><code class="language-python">class MyCursorPagination(CursorPagination):
+    cursor_query_param = &quot;course&quot;
+    page_size = 3
+    page_size_query_param = &quot;page_size&quot;
+    max_page_size = 5
+    ordering = &quot;-price&quot;
+</code></pre>
+<h3>django-filter</h3>
+<blockquote>
+<p>pip install django-filter==2.2.0</p>
+</blockquote>
+<ul>
+<li>filter.py</li>
+</ul>
+<pre><code class="language-python">from django_filters.rest_framework import FilterSet
+
+from api.models import Computer
+
+
+class ComputerFilterSet(FilterSet):
+    from django_filters import filters
+    min_price = filters.NumberFilter(field_name=&quot;price&quot;, lookup_expr=&quot;gte&quot;)
+    max_price = filters.NumberFilter(field_name=&quot;price&quot;, lookup_expr=&quot;lte&quot;)
+
+    class Meta:
+        model = Computer
+        fields = [&quot;brand&quot;, &quot;min_price&quot;, &quot;max_price&quot;]
+</code></pre>
+<ul>
+<li>views.py</li>
+</ul>
+<pre><code class="language-python">class ComputerListAPIView(ListAPIView):
+    queryset = Computer.objects.all()
+    serializer_class = ComputerModelSerializer
+
+    # 通过filter_backends来配置你要使用的过滤器类
+    filter_backends = [SearchFilter, OrderingFilter, DjangoFilterBackend]
+    # 指定你要搜索的字段|条件
+    search_fields = ['name', &quot;price&quot;]
+    # 指定排序的条件
+    ordering = ['price']
+
+    # 查询价格大于 3000  小于8000的电脑
+    # django-filter查询  通过filter_class 指定过滤器
+    filter_class = ComputerFilterSet
+</code></pre>
+<h1>作业</h1>
+<pre><code class="language-markdown">1. 掌握JWT签发与校验token的方式，多方式签发token
+2. 掌握过滤组件以及django-filter插件的使用
+3. 总结知识图谱
+</code></pre><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

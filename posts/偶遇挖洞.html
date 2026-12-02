@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>偶遇挖洞 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>偶遇挖洞</h1><div class="meta">2022-05-26<span class="tag">挖洞</span><span class="tag">xss</span><span class="tag">万能密码</span></div><h2>偶遇挖洞经历</h2>
+<p>一波谷歌hack，已知某后台地址 /manage/login.asp,后台万能密码：'or'='or'  可直接登陆</p>
+<h3>1.后台万能密码登录</h3>
+<p class="img-note">（图片：原外链图床 / 本地路径图片已移除）</p>
+
+<p>账号root，万能密码 'or'='or'这直接进入后台</p>
+<p class="img-note">（图片：原外链图床 / 本地路径图片已移除）</p>
+
+<h3>2.xss漏洞</h3>
+<p>在前端找到一处搜索框，f12，使用双引号闭合</p>
+<p class="img-note">（图片：原外链图床 / 本地路径图片已移除）</p>
+
+<h4>xss测试</h4>
+<pre><code>&quot;&gt;&lt;script&gt;alert(&quot;XSS&quot;)&lt;/script&gt;
+</code></pre>
+<p class="img-note">（图片：原外链图床 / 本地路径图片已移除）</p><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

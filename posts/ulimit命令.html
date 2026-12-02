@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ulimit命令 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>ulimit命令</h1><div class="meta">2024-10-24<span class="tag">linux</span></div><h3>ulimit命令的作用是什么？</h3>
+<p>提高系统的性能和稳定性。通过合理地设置资源限制，可以防止因过度使用系统资源而导致系统崩溃或性能下降。例如，通过设置最大文件大小的限制，可以避免同时打开过多的文件导致系统崩溃；通过设置最大虚拟内存的限制，可以避免进程占用过多的内存导致系统变慢。</p>
+<ul>
+<li>-a：显示所有资源限制。</li>
+<li>-c：设置core文件的大小限制。</li>
+<li>-d：设置数据段大小限制。</li>
+<li>-f：设置文件大小限制。</li>
+<li>-m：设置内存大小限制。</li>
+<li>-n：设置打开文件数限制。</li>
+<li>-p：设置缓冲区大小限制。</li>
+<li>-s：设置栈大小限制。</li>
+<li>-t：设置CPU时间限制。</li>
+</ul>
+<h2>查看当前系统的资源限制</h2>
+<p>ulimit -a命令用于显示当前系统的所有资源限制，包括最大文件大小、最大进程数、最大打开文件数等等。下面是各个参数的含义：</p>
+<ul>
+<li>core file size (blocks, -c)：核心文件的大小限制，即当程序崩溃时生成的核心转储文件的最大大小。</li>
+<li>data seg size (kbytes, -d)：数据段的大小限制，即每个进程可以使用的内存大小。</li>
+<li>scheduling priority (-e)：调度优先级，即进程在CPU时间片分配时的优先级。</li>
+<li>file size (blocks, -f)：文件的大小限制，即单个文件的最大大小。</li>
+<li>pending signals (-i)：挂起的信号数量，即当前等待处理的信号的数量。</li>
+<li>max locked memory (kbytes, -l)：最大锁定内存量，即一个进程最多可以占用的内存大小。</li>
+<li>max memory size (kbytes, -m)：最大内存大小，即系统允许一个进程使用的最大内存量。</li>
+<li>open files (-n)：打开的文件数限制，即一个进程最多可以同时打开多少个文件。</li>
+<li>pipe size (512 bytes, -p)：管道大小限制，即一个进程可以通过管道发送或接收的数据的最大大小。</li>
+<li>POSIX message queues (bytes, -q)：POSIX消息队列的大小限制，即一个进程可以拥有的最大消息队列的大小。</li>
+<li>real-time priority (-r)：实时优先级，即进程在紧急情况下可以获得CPU时间片的优先级。</li>
+<li>stack size (kbytes, -s)：栈大小限制，即一个进程可以使用的栈空间大小。</li>
+<li>cpu time (seconds, -t)：CPU时间限制，即一个进程最多可以使用CPU的时间长度。</li>
+<li>max user processes (-u)：最大用户进程数限制，即一个用户可以创建的最大进程数。</li>
+<li>virtual memory (kbytes, -v)：虚拟内存大小限制，即系统允许一个进程使用的虚拟内存总量。</li>
+<li>file locks (-x)：文件锁的数量限制，即一个进程最多可以拥有的文件锁的数量。</li>
+</ul>
+<h2>修改文件大小限制</h2>
+<p>文件大小限制默认是4GB，但是可以通过修改系统参数的方式来提高这个限制。以下是修改方法：</p>
+<p>1.使用ulimit命令查看当前的最大打开文件数限制：<code>ulimit -n</code></p>
+<p>2.使用vi编辑器打开/etc/security/limits.conf文件：<code>sudo vi /etc/security/limits.conf</code></p>
+<p>3.在文件中添加以下行：<code>* soft nofile 65535</code>和<code>* hard nofile 65535</code>，其中65535是你想要设置的最大文件打开数限制。</p>
+<p>4.保存并退出文件。</p>
+<p>也可用以下命令设置最大打开文件描述符的数量</p>
+<pre><code>ulimit -n &lt;number&gt;
+</code></pre>
+<h2>修改进程数限制</h2>
+<p>Linux系统中的进程数限制默认是1024，可以通过修改系统参数的方式来提高这个限制。以下是修改方法：</p>
+<p>1.使用ulimit命令查看当前的最大进程数限制：<code>ulimit -u</code></p>
+<p>2.使用vi编辑器打开/etc/security/limits.conf文件：<code>sudo vi /etc/security/limits.conf</code></p>
+<p>3.在文件中添加以下行：<code>* soft nproc 65535</code>和<code>* hard nproc 65535</code>，其中65535是你想要设置的最大进程数限制。</p>
+<p>4.保存并退出文件。</p>
+<p>5.重新登录以使更改生效。</p>
+<p>要通过ulimit命令启动多个进程，可以使用以下命令：</p>
+<pre><code>ulimit -u &lt;number_of_processes&gt;
+</code></pre>
+<p>其中，是你想要启动的进程数，例如100。请注意，这个设置只会影响当前会话，而不会影响整个系统。</p>
+<p>1.查看最大打开文件描述符的数量：<code>ulimit -n</code></p>
+<p>2.查看最大用户进程数：<code>ulimit -u</code></p>
+<p>3.查看最大虚拟内存的大小：<code>sysctl vm.overcommit_memory</code></p>
+<p>4.查看最大信号数量：<code>cat /proc/sys/kernel/pid_max</code></p>
+<h1>常见的误区和注意事项：</h1>
+<p>1.不要随意提高最大文件大小限制或最大虚拟内存的大小，否则可能会导致系统崩溃或磁盘空间不足的问题。</p>
+<p>2.不要同时设置多个资源限制，例如同时设置最大文件大小限制和最大用户进程数，可能会导致冲突和错误。</p>
+<p>3.ulimit命令只能在当前会话中生效，如果要永久修改某个资源的默认限制，需要修改系统配置文件。</p>
+<p>4.在使用ulimit命令时，应该仔细阅读相关文档和手册，了解每个参数的含义和使用方法，以避免出现错误或不必要的麻烦。</p><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>58同城一线城市买房信息数据可视化 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>58同城一线城市买房信息数据可视化</h1><div class="meta">2020-10-13<span class="tag">爬虫</span></div><p>使用pyecarts进行数据可视化</p>
+<p>官方网站    https://gallery.pyecharts.org/#/</p>
+<h3>58同城一线城市买房信息数据可视化</h3>
+<pre><code class="language-python"># _*_coding:UTF-8 _*_
+import MySQLdb
+from pyecharts import options
+from pyecharts.charts import Bar, Pie, Page
+from pyecharts.globals import ThemeType
+
+city_list = ['北京', '天津', '上海', '南京', '大连', '成都', '无锡', '昆明', '杭州', '武汉', '西安', '重庆', '长沙']
+
+
+def select_average_price():
+    average_list = []
+    conn = MySQLdb.connect(host='localhost', user='root', password='123456', port=3306, db='spider', charset='utf8')
+    cursor = conn.cursor()
+    for city in city_list:
+        sql = 'select every_price from 58tc_xinfang where city=&quot;{}&quot;'.format(city)
+        cursor.execute(sql)
+        price_list = cursor.fetchall()
+        sum_price = 0
+        number = len(price_list)
+        for price in price_list:
+            sum_price += int(price[0].replace('元/㎡', ''))
+        average = sum_price / number
+        average_list.append(format(average, '.2f'))
+    return average_list
+
+
+price_list = select_average_price()
+print(price_list)
+# 柱状图
+bar_obj = (
+    Bar(init_opts=options.InitOpts(theme=ThemeType.MACARONS)) \
+        .add_xaxis((city_list)) \
+        .add_yaxis(&quot;&quot;, price_list) \
+        .set_global_opts(title_opts=options.TitleOpts(&quot;买房平均价格元/㎡&quot;, subtitle='仅供参考'),
+                         toolbox_opts=options.ToolboxOpts(),  # 工具栏选项
+                         brush_opts=options.BrushOpts()  # 工具刷对象
+                         )
+)
+
+# 饼状图
+b_list = [list(i) for i in zip(city_list, price_list)]
+pie_ogj = (
+    Pie()
+        .add(&quot;&quot;, b_list)
+        .set_series_opts(label_opts=options.LabelOpts(formatter=&quot;{b}: {c}&quot;))
+)
+# page对象用于整合地图
+p = Page(layout=Page.SimplePageLayout)
+p.add(pie_ogj, bar_obj)
+p.render(&quot;一线城市买房信息整合.html&quot;)
+</code></pre><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

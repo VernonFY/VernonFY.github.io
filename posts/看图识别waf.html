@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>看图识别waf - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>看图识别waf</h1><div class="meta">2024-07-19<span class="tag">waf</span></div><p>本文转载自微信公众号：<strong>潇湘信安。</strong>已获得原作者授权，转载请注明出处</p>
+<p>原文链接：<a href="https://mp.weixin.qq.com/s/3uUZKryCufQ_HcuMc8ZgQQ">https://mp.weixin.qq.com/s/3uUZKryCufQ_HcuMc8ZgQQ</a></p>
+<hr />
+<h3>前言</h3>
+<p>去年年底看到@madcoding老哥博客的“waf的识别与绕过”一文中搜集了不少WAF拦截页面，正好我平时也有搜集WAF拦截页面的习惯，所以结合他的一起整理成了这么一篇文章，便于自己日后遇到WAF时好查询，并进行针对性的绕过测试！！！</p>
+<p>现如今WAF种类繁多，笔者搜集的可能也并不是那么齐全和准确，还望得到各位老哥的补充和修正！！！</p>
+<hr />
+<h3>(1) D盾</h3>
+<p><a href="https://img2020.cnblogs.com/blog/1846903/202010/1846903-20201011211319890-1873607395.png"><img alt="img" src="1846903-20201011211319890-1873607395.png" /></a></p>
+<h3>(2) 云锁</h3>
+<p><a href="https://img2020.cnblogs.com/blog/1846903/202010/1846903-20201011212155532-52875767.png"><img alt="img" src="1846903-20201011212155532-52875767.png" /></a></p>
+<h3>(3) UPUPW安全防护</h3>
+<p><a href="https://img2020.cnblogs.com/blog/1846903/202010/1846903-20201011212202506-749656496.png"><img alt="img" src="1846903-20201011212202506-749656496.png" /></a></p>
+<h3>(4) 宝塔网站防火墙</h3>
+<p><a href="https://img2020.cnblogs.com/blog/1846903/202010/1846903-20201011212206709-613428805.png"><img alt="img" src="1846903-20201011212206709-613428805.png" /></a></p>
+<h3>(5) 网防G01</h3>
+<p><a href="https://img2020.cnblogs.com/blog/1846903/202010/1846903-20201011212211126-1419998950.png"><img alt="img" src="1846903-20201011212211126-1419998950.png" /></a></p>
+<h3>(6) 护卫神</h3>
+<p><a href="https://img2020.cnblogs.com/blog/1846903/202010/1846903-20201011212216305-1349277311.png"><img alt="img" src="1846903-20201011212216305-1349277311.png" /></a></p>
+<h3>(7) 网站安全狗</h3>
+<p><a href="https://img2020.cnblogs.com/blog/1846903/202010/1846903-20201011212220707-1706252815.png"><img alt="img" src="1846903-20201011212220707-1706252815.png" /></a></p>
+<h3>(8) 智创防火墙</h3>
+<p><a href="https://img2020.cnblogs.com/blog/1846903/202010/1846903-20201011212225821-579244851.png"><img alt="img" src="1846903-20201011212225821-579244851.png" /></a></p>
+<h3>(9) 360主机卫士或360webscan</h3>
+<p><a href="https://img2020.cnblogs.com/blog/1846903/202010/1846903-20201011212236170-1774086257.png"><img alt="img" src="1846903-20201011212236170-1774086257.png" /></a></p>
+<h3>(10) 西数WTS-WAF</h3>
+<p><a href="https://img2020.cnblogs.com/blog/1846903/202010/1846903-20201011212245393-74287186.png"><img alt="img" src="1846903-20201011212245393-74287186.png" /></a></p>
+<h3>(11) Naxsi WAF</h3>
+<p><a href="https://img2020.cnblogs.com/blog/1846903/202010/1846903-20201011212251163-242780823.png"><img alt="img" src="1846903-20201011212251163-242780823.png" /></a></p>
+<h3>(12) 腾讯云</h3>
+<p><a href="https://img2020.cnblogs.com/blog/1846903/202010/1846903-20201011212256502-1609325101.png"><img alt="img" src="1846903-20201011212256502-1609325101.png" /></a></p>
+<h3>(13) 腾讯宙斯盾</h3>
+<p><a href="https://img2020.cnblogs.com/blog/1846903/202010/1846903-20201011212301470-538186692.png"><img alt="img" src="1846903-20201011212301470-538186692.png" /></a></p>
+<h3>(14) 百度云</h3>
+<p><a href="https://img2020.cnblogs.com/blog/1846903/202010/1846903-20201011212307395-930270664.png"><img alt="img" src="1846903-20201011212307395-930270664.png" /></a></p>
+<h3>(15) 华为云</h3>
+<p><a href="https://img2020.cnblogs.com/blog/1846903/202010/1846903-20201011212313328-1227669486.png"><img alt="img" src="1846903-20201011212313328-1227669486.png" /></a></p>
+<h3>(16) 网宿云</h3>
+<p><a href="https://img2020.cnblogs.com/blog/1846903/202010/1846903-20201011212317725-476934838.png"><img alt="img" src="1846903-20201011212317725-476934838.png" /></a></p>
+<h3>(17) 创宇盾</h3>
+<p><a href="https://img2020.cnblogs.com/blog/1846903/202010/1846903-20201011212325323-1027461568.png"><img alt="img" src="1846903-20201011212325323-1027461568.png" /></a></p>
+<h3>(18) 玄武盾</h3>
+<p><a href="https://img2020.cnblogs.com/blog/1846903/202010/1846903-20201011212328974-1970837996.png"><img alt="img" src="1846903-20201011212328974-1970837996.png" /></a></p>
+<h3>(19) 阿里云盾</h3>
+<p><a href="https://img2020.cnblogs.com/blog/1846903/202010/1846903-20201011212334959-1418501527.png"><img alt="img" src="1846903-20201011212334959-1418501527.png" /></a></p>
+<h3>(20) 360网站卫士</h3>
+<p><a href="https://img2020.cnblogs.com/blog/1846903/202010/1846903-20201011212438784-1753649194.png"><img alt="img" src="1846903-20201011212438784-1753649194.png" /></a></p>
+<h3>(21) 奇安信网站卫士</h3>
+<p><a href="https://img2020.cnblogs.com/blog/1846903/202010/1846903-20201011212446647-813968709.png"><img alt="img" src="1846903-20201011212446647-813968709.png" /></a></p>
+<h3>(22) 安域云WAF</h3>
+<p><a href="https://img2020.cnblogs.com/blog/1846903/202010/1846903-20201011212453097-1023707249.png"><img alt="img" src="1846903-20201011212453097-1023707249.png" /></a></p>
+<h3>(23) 铱讯WAF</h3>
+<p><a href="https://img2020.cnblogs.com/blog/1846903/202010/1846903-20201011212457784-288588202.png"><img alt="img" src="1846903-20201011212457784-288588202.png" /></a></p>
+<h3>(24) 长亭SafeLine</h3>
+<p><a href="https://img2020.cnblogs.com/blog/1846903/202010/1846903-20201011212502804-1505718359.png"><img alt="img" src="1846903-20201011212502804-1505718359.png" /></a></p>
+<h3>(25) 安恒明御WAF</h3>
+<p><a href="https://img2020.cnblogs.com/blog/1846903/202010/1846903-20201011212421550-637220779.png"><img alt="img" src="1846903-20201011212421550-637220779.png" /></a></p>
+<h3>(26) F5 BIG-IP</h3>
+<p><a href="https://img2020.cnblogs.com/blog/1846903/202010/1846903-20201011212516266-680922977.png"><img alt="img" src="1846903-20201011212516266-680922977.png" /></a></p>
+<p><a href="https://img2020.cnblogs.com/blog/1846903/202010/1846903-20201011212519183-45525695.png"><img alt="img" src="1846903-20201011212519183-45525695.png" /></a></p>
+<p><a href="https://img2020.cnblogs.com/blog/1846903/202010/1846903-20201011212522613-373824879.png"><img alt="img" src="1846903-20201011212522613-373824879.png" /></a></p>
+<h3>(27) Mod_Security</h3>
+<p><a href="https://img2020.cnblogs.com/blog/1846903/202010/1846903-20201011212044343-552008199.png"><img alt="img" src="1846903-20201011212044343-552008199.png" /></a></p>
+<h3>(28) OpenRASP</h3>
+<p><a href="https://img2020.cnblogs.com/blog/1846903/202010/1846903-20201011212033039-52353117.png"><img alt="img" src="1846903-20201011212033039-52353117.png" /></a></p>
+<h3>(29) dotDefender</h3>
+<p><a href="https://img2020.cnblogs.com/blog/1846903/202010/1846903-20201011212026219-703998229.png"><img alt="img" src="1846903-20201011212026219-703998229.png" /></a></p>
+<h3>(30) 未知云WAF</h3>
+<p><a href="https://img2020.cnblogs.com/blog/1846903/202010/1846903-20201011211954029-1651346155.png"><img alt="img" src="1846903-20201011211954029-1651346155.png" /></a></p>
+<hr />
+<h3>参考链接</h3>
+<p><a href="https://www.mad-coding.cn/2019/12/19/waf%E7%9A%84%E8%AF%86%E5%88%AB%E4%B8%8E%E7%BB%95%E8%BF%87%EF%BC%88%E4%B8%8D%E6%96%AD%E8%A1%A5%E5%85%85%EF%BC%89">https://www.mad-coding.cn/2019/12/19/waf的识别与绕过（不断补充）</a></p><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

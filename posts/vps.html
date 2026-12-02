@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vps - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>vps</h1><div class="meta">2024-12-02</div><p>收集整理的2024最新的常用VPS脚本工具，方便要使用的时候可以快速的找到，包含VPS测试脚本（一键测评，综合测试，IP质量/解锁，带宽测试，路由追踪，延迟/丢包测试），运维工具包等，DD重装系统脚本，科学工具，其他工具等等，会定期添加修改一些更新或者失效的脚本。</p>
+<h2>Linux一键测评脚本</h2>
+<p>Nlbench.sh 正式版本：</p>
+<p>NodeLoc提供给各位用户的主机聚合测评脚本，可一键自动对主机进行Yabs、融合怪、IP质量、流媒体解锁，三网测速，iperf3，回程路由等测评，测评结束后将会保存结果为MarkDown文件。 Github项目地址：<a href="https://github.com/everett7623/nodeloc_vps_test">https://github.com/everett7623/nodeloc_vps_test 133</a></p>
+<pre><code>wget -O Nlbench.sh https://raw.githubusercontent.com/everett7623/nodeloc_vps_test/main/Nlbench.sh &amp;&amp; chmod +x Nlbench.sh &amp;&amp; ./Nlbench.sh
+</code></pre>
+<h2>VPS 综合测试</h2>
+<p>融合怪：</p>
+<pre><code>curl -L https://gitlab.com/spiritysdx/za/-/raw/main/ecs.sh -o ecs.sh &amp;&amp; chmod +x ecs.sh &amp;&amp; bash ecs.sh
+</code></pre>
+<p>或</p>
+<pre><code>bash &lt;(wget -qO- bash.spiritlhl.net/ecs)
+</code></pre>
+<p>融合怪GO 版本（Linux/FreeBSD/MacOS使用）：
+项目地址：<a href="https://github.com/oneclickvirt/ecs">GitHub - oneclickvirt/ecs: VPS融合怪服务器测评脚本-GO重构版本 41</a></p>
+<pre><code>curl -L https://raw.githubusercontent.com/oneclickvirt/ecs/master/goecs.sh -o goecs.sh &amp;&amp; chmod +x goecs.sh &amp;&amp; bash goecs.sh env &amp;&amp; bash goecs.sh install &amp;&amp; goecs
+</code></pre>
+<p>或</p>
+<pre><code>curl -L https://cdn.spiritlhl.net/https://raw.githubusercontent.com/oneclickvirt/ecs/master/goecs.sh -o goecs.sh &amp;&amp; chmod +x goecs.sh &amp;&amp; bash goecs.sh env &amp;&amp; bash goecs.sh install &amp;&amp; goecs
+</code></pre>
+<p>LemonBench：
+检查vps基本信息，网络，流媒体解锁，路由等。</p>
+<pre><code>wget -qO- https://raw.githubusercontent.com/LemonBench/LemonBench/main/LemonBench.sh | bash -s -- --fast
+</code></pre>
+<p>UnixBench.sh： 秋水逸冰大佬的作品，Unixbench的主要测试项目有：系统调用、读写、进程、图形化测试、2D、3D、管道、运算、C库等系统基准性能提供测试数据。</p>
+<pre><code>wget --no-check-certificate https://github.com/teddysun/across/raw/master/unixbench.sh &amp;&amp; chmod +x unixbench.sh &amp;&amp; ./unixbench.sh
+</code></pre>
+<p>Bench 网络带宽及硬盘读写速率： 国外部分+国内部分节点）</p>
+<pre><code>wget -qO- bench.sh | bash
+</code></pre>
+<p>SuperBench.sh 网络带宽及硬盘读写速率： SuperBench脚本是老鬼（Oldking）大神在基于秋水逸冰（teddysun）脚本bench.sh的基础上，加入了独立服务器通电时间检测、服务器虚拟化架构、TCP拥塞控制等功能。</p>
+<pre><code>wget -qO- --no-check-certificate https://raw.githubusercontent.com/oooldking/script/master/superbench.sh | bash
+</code></pre>
+<p>YABS 性能测试脚本： 脚本比较全面，可用来测试vps多项性能，包括配置信息、磁盘IO测试、网络带宽测试和Geekbench测试。</p>
+<pre><code>curl -sL yabs.sh | bash
+</code></pre>
+<p>Geekbench 5 专测脚本：</p>
+<pre><code>bash &lt;(curl -sL gb5.top)
+</code></pre>
+<h2>IP 质量/解锁</h2>
+<p>IP 质量检测：</p>
+<pre><code>bash &lt;(curl -Ls IP.Check.Place)
+</code></pre>
+<p>或</p>
+<pre><code>bash &lt;(wget -qO- bash.spiritlhl.net/ecs-ipcheck)
+</code></pre>
+<p>流媒体解锁：</p>
+<pre><code>bash &lt;(curl -L -s media.ispvps.com) 
+</code></pre>
+<p>或</p>
+<pre><code>bash &lt;(curl -L -s check.unlock.media)
+</code></pre>
+<p>或</p>
+<pre><code>bash &lt;(curl -Ls unlock.icmp.ing/scripts/test.sh)
+</code></pre>
+<p>OpenAI 解锁检测：</p>
+<pre><code>bash &lt;(curl -Ls https://github.com/ludashi2020/OpenAI-Checker/raw/main/openai.sh)
+</code></pre>
+<h2>带宽测试</h2>
+<p>Hyperspeed 三网测速：</p>
+<pre><code>bash &lt;(curl -Lso- https://bench.im/hyperspeed)
+</code></pre>
+<p>综合测速脚本 nws.sh：</p>
+<pre><code>curl -sL nws.sh | bash
+</code></pre>
+<p>多功能 自更新 测速脚本： 三网，含多线程，单线程等测速</p>
+<pre><code>bash &lt;(curl -sL bash.icu/speedtest)
+</code></pre>
+<p>DD 磁盘测试 生成5G 文件，顺序</p>
+<pre><code>dd if=/dev/zero of=5gb bs=1M count=5120
+</code></pre>
+<p>生成 5G 文件，随机</p>
+<pre><code>dd if=/dev/urandom of=5gb bs=1M count=5120
+</code></pre>
+<p>HTTP 单线程下载测试</p>
+<h5>服务端</h5>
+<p>启动简易 http 服务</p>
+<pre><code>python3 -m http.server
+</code></pre>
+<h5>客户端</h5>
+<p>直接用浏览器下载或其他工具下载
+建议用edge等浏览器
+也可以试试IDM下载
+替换下方yourip为你的ip地址</p>
+<pre><code>wget http://yourip:8000/5gb
+</code></pre>
+<h5>删除测试文件</h5>
+<p>服务端删除文件：</p>
+<pre><code>rm 5gb
+</code></pre>
+<h2>路由追踪</h2>
+<p>AutoTrace 回程路由 ：</p>
+<pre><code>wget -N --no-check-certificate https://raw.githubusercontent.com/Chennhaoo/Shell_Bash/master/AutoTrace.sh &amp;&amp; chmod +x AutoTrace.sh &amp;&amp; bash AutoTrace.sh
+</code></pre>
+<p>BestTrace 回程路由：
+进入后一键测试，北上广三网</p>
+<pre><code>wget -qO- git.io/besttrace | bash 
+</code></pre>
+<p>BackTrace 回程路由：</p>
+<pre><code>curl https://raw.githubusercontent.com/zhanghanyun/backtrace/main/install.sh -sSf | sh
+</code></pre>
+<p>NextTrace 回程路由：</p>
+<pre><code>curl nxtrace.org/nt |bash
+</code></pre>
+<p>OpenTrace 回程路由：
+OpenTrace 是 NextTrace 的跨平台 GUI 界面，带来您熟悉但更强大的用户体验。
+<a href="https://github.com/Archeb/opentrace">https://github.com/Archeb/opentrace 12</a></p>
+<p>Pingsx MTR 回程路由：
+<a href="https://ping.sx/mtr">https://ping.sx/mtr 6</a></p>
+<p>去程路由：
+<a href="https://www.itdog.cn/traceroute/">https://www.itdog.cn/traceroute/ 7</a>
+<a href="https://tools.ipip.net/traceroute.php">https://tools.ipip.net/traceroute.php 1</a></p>
+<h2>延迟/丢包测试</h2>
+<p>Google/Facebook/X/Youtube/Netflix/Chatgpt/Github延迟</p>
+<pre><code>bash &lt;(curl -sL https://nodebench.mereith.com/scripts/curltime.sh)
+</code></pre>
+<p>Ping.pe
+全球延迟，丢包
+<a href="https://ping.pe/">https://ping.pe 20</a></p>
+<p>Pingsx Ping
+在线Ping，Port，DNS，MTR等测试
+<a href="https://ping.sx/">https://ping.sx 8</a></p>
+<p>Itdog Ping
+<a href="https://www.itdog.cn/ping/">https://www.itdog.cn/ping/ 10</a></p>
+<h2>运维工具</h2>
+<p>vps_scripts：</p>
+<pre><code>wget -O vps_scripts.sh https://raw.githubusercontent.com/everett7623/vps_scripts/main/vps_scripts.sh &amp;&amp; chmod +x vps_scripts.sh &amp;&amp; ./vps_scripts.sh
+</code></pre>
+<p>科技 lion 一键脚本工具：</p>
+<pre><code>curl -sS -O https://raw.githubusercontent.com/kejilion/sh/main/kejilion.sh &amp;&amp; chmod +x kejilion.sh &amp;&amp; ./kejilion.sh
+</code></pre>
+<p>VPS 一键脚本工具箱：</p>
+<pre><code>curl -fsSL https://raw.githubusercontent.com/eooce/ssh_tool/main/ssh_tool.sh -o ssh_tool.sh &amp;&amp; chmod +x ssh_tool.sh &amp;&amp; ./ssh_tool.sh
+</code></pre>
+<p>BlueSkyXN 综合工具箱：</p>
+<pre><code>wget -O box.sh https://raw.githubusercontent.com/BlueSkyXN/SKY-BOX/main/box.sh &amp;&amp; chmod +x box.sh &amp;&amp; clear &amp;&amp; ./box.sh
+</code></pre>
+<p>jcnf 常用脚本工具包：</p>
+<pre><code>wget -O jcnfbox.sh https://raw.githubusercontent.com/Netflixxp/jcnf-box/main/jcnfbox.sh &amp;&amp; chmod +x jcnfbox.sh &amp;&amp; clear &amp;&amp; ./jcnfbox.sh
+</code></pre>
+<p>Sm1rkBoy’s 一键脚本：</p>
+<pre><code>bash &lt;(curl -Ls https://raw.githubusercontent.com/Sm1rkBoy/monitor_config/main/install.sh)
+</code></pre>
+<p>轻量VPS测试集合：</p>
+<pre><code>bash &lt;(curl -Ls resource.yserver.ink/all.sh) --custom
+</code></pre>
+<p>one-click-installation-script 一键修复与安装脚本(各种脚本), 去GitHub寻找需要的 <a href="https://github.com/spiritLHLS/one-click-installation-script">https://github.com/spiritLHLS/one-click-installation-script 18</a></p>
+<p>VPS ToolBox：</p>
+<pre><code>bash &lt;(curl -Lso- https://sh.vps.dance/toolbox.sh)
+</code></pre>
+<p>[upl-image-preview url=<a href="https://s.rmimg.com/2024-08-01/1722479623-886381-image.png">https://s.rmimg.com/2024-08-01/1722479623-886381-image.png 1</a>]</p>
+<p>Nekoneko - Linux网络优化：</p>
+<pre><code>bash &lt;(curl -Lso- http://sh.nekoneko.cloud/tools.sh)
+</code></pre>
+<h2>DD重装脚本</h2>
+<p>系统默认为debian12</p>
+<p>leitbogioro大佬的脚本（推荐） ：</p>
+<pre><code>wget --no-check-certificate -qO InstallNET.sh 'https://raw.githubusercontent.com/leitbogioro/Tools/master/Linux_reinstall/InstallNET.sh' &amp;&amp; chmod a+x InstallNET.sh &amp;&amp; bash InstallNET.sh -debian 12 -pwd '密码'
+</code></pre>
+<p>beta.gs大佬的脚本 ：</p>
+<pre><code>bash &lt;(wget --no-check-certificate -qO- 'https://raw.githubusercontent.com/MoeClub/Note/master/InstallNET.sh') -d 12 -v 64 -p 密码 -port 端口 -a -firmware
+</code></pre>
+<p>beta.gs：</p>
+<pre><code>wget --no-check-certificate -O NewReinstall.sh https://raw.githubusercontent.com/fcurrk/reinstall/master/NewReinstall.sh &amp;&amp; chmod a+x NewReinstall.sh &amp;&amp; bash NewReinstall.sh
+</code></pre>
+<p>Nekoneko - DD一键脚本：</p>
+<pre><code>bash &lt;(curl -Lso- http://sh.nekoneko.cloud/DD/AutoReinstall.sh)
+</code></pre>
+<p>[upl-image-preview url=<a href="https://s.rmimg.com/2024-08-01/1722479698-389896-image.png">https://s.rmimg.com/2024-08-01/1722479698-389896-image.png 8</a>]</p>
+<h2>科学工具</h2>
+<h3>WARP</h3>
+<p>WARP 集合（5warp版本集合）： Cloudflare warp脚本 添加IPv4/IPv6网络，</p>
+<pre><code>bash &lt;(curl -sSL https://gitlab.com/fscarmen/warp_unlock/-/raw/main/unlock.sh)
+</code></pre>
+<p>日常维护 warp</p>
+<p>FSCARMEN Warp： Cloudflare warp脚本 添加IPv4/IPv6网络</p>
+<pre><code>wget -N https://gitlab.com/fscarmen/warp/-/raw/main/menu.sh &amp;&amp; bash menu.sh
+</code></pre>
+<p>日常维护 warp</p>
+<p>FSCARMEN WARP-GO： Cloudflare warp脚本 添加IPv4/IPv6网络</p>
+<pre><code>wget -N https://raw.githubusercontent.com/fscarmen/warp/main/warp-go.sh &amp;&amp; bash warp-go.sh
+</code></pre>
+<p>日常维护 warp-go</p>
+<p>P3TERX Warp： Cloudflare warp脚本 添加IPv4/IPv6网络</p>
+<pre><code>bash &lt;(curl -fsSL git.io/warp.sh) menu
+</code></pre>
+<p>日常维护 bash warp.sh</p>
+<p>勇哥 Warp： Cloudflare warp脚本 添加IPv4/IPv6网络</p>
+<pre><code>bash &lt;(curl -Ls https://gitlab.com/rwkgyg/CFwarp/raw/main/CFwarp.sh)
+</code></pre>
+<h3>BBR</h3>
+<p><img alt=":record_button:" src="https://linux.do/images/emoji/apple/record_button.png?v=12" />BBR 脚本：</p>
+<pre><code>echo &quot;net.core.default_qdisc=fq&quot; &gt;&gt; /etc/sysctl.conf
+echo &quot;net.ipv4.tcp_congestion_control=bbr&quot; &gt;&gt; /etc/sysctl.conf
+sysctl -p
+sysctl net.ipv4.tcp_available_congestion_control
+lsmod | grep bbr
+</code></pre>
+<p><img alt=":record_button:" src="https://linux.do/images/emoji/apple/record_button.png?v=12" />Linux-NetSpeed（锐速/bbrplus/bbr 魔改版）：</p>
+<pre><code>wget -N --no-check-certificate &quot;https://raw.githubusercontent.com/chiakge/Linux-NetSpeed/master/tcp.sh&quot; &amp;&amp; chmod +x tcp.sh &amp;&amp; ./tcp.sh
+</code></pre>
+<p><img alt=":record_button:" src="https://linux.do/images/emoji/apple/record_button.png?v=12" />ylx 大佬的锐速/BBRPLUS/BBR2：</p>
+<pre><code>wget -O tcpx.sh &quot;https://github.com/ylx2016/Linux-NetSpeed/raw/master/tcpx.sh&quot; &amp;&amp; chmod +x tcpx.sh &amp;&amp; ./tcpx.sh
+</code></pre>
+<p><img alt=":record_button:" src="https://linux.do/images/emoji/apple/record_button.png?v=12" />Nekoneko - BBR一键安装：</p>
+<pre><code>bash &lt;(curl -Lso- http://sh.nekoneko.cloud/bbr/bbr.sh)
+</code></pre>
+<h3>常用科学</h3>
+<p><img alt=":record_button:" src="https://linux.do/images/emoji/apple/record_button.png?v=12" />Sing-box 全家桶：</p>
+<pre><code>bash &lt;(wget -qO- https://raw.githubusercontent.com/fscarmen/sing-box/main/sing-box.sh)
+</code></pre>
+<p><img alt=":record_button:" src="https://linux.do/images/emoji/apple/record_button.png?v=12" />勇哥 Sing-box：</p>
+<pre><code>bash &lt;(curl -Ls https://gitlab.com/rwkgyg/sing-box-yg/raw/main/sb.sh)
+</code></pre>
+<p><img alt=":record_button:" src="https://linux.do/images/emoji/apple/record_button.png?v=12" />Mack-a 8合1：</p>
+<pre><code>wget -P /root -N --no-check-certificate &quot;https://raw.githubusercontent.com/mack-a/v2ray-agent/master/install.sh&quot; &amp;&amp; chmod 700 /root/install.sh &amp;&amp; /root/install.sh
+</code></pre>
+<p><img alt=":record_button:" src="https://linux.do/images/emoji/apple/record_button.png?v=12" />新版 X-UI：</p>
+<pre><code>bash &lt;(curl -Ls https://raw.githubusercontent.com/FranzKafkaYu/x-ui/master/install.sh)
+</code></pre>
+<p>或</p>
+<pre><code>bash &lt;(wget -qO- https://raw.githubusercontent.com/sing-web/x-ui/main/install_CN.sh)
+</code></pre>
+<p><img alt=":record_button:" src="https://linux.do/images/emoji/apple/record_button.png?v=12" />3X-UI：</p>
+<pre><code>bash &lt;(curl -Ls https://raw.githubusercontent.com/mhsanaei/3x-ui/master/install.sh)
+</code></pre>
+<p><img alt=":record_button:" src="https://linux.do/images/emoji/apple/record_button.png?v=12" />勇哥 x-ui：</p>
+<pre><code>bash &lt;(curl -Ls https://gitlab.com/rwkgyg/x-ui-yg/raw/main/install.sh)
+</code></pre>
+<h3>中转</h3>
+<p><img alt=":record_button:" src="https://linux.do/images/emoji/apple/record_button.png?v=12" />Realm 转发： 脚本添加在中转鸡上</p>
+<pre><code>wget https://raw.githubusercontent.com/Jaydooooooo/Port-forwarding/main/RealmOneKey.sh &amp;&amp; chmod +x RealmOneKey.sh &amp;&amp; ./RealmOneKey.sh
+</code></pre>
+<p><img alt=":record_button:" src="https://linux.do/images/emoji/apple/record_button.png?v=12" />Nekoneko - 一键Brook转发：</p>
+<pre><code>bash &lt;(curl -Lso- http://sh.nekoneko.cloud/brook-pf/brook-pf.sh)
+</code></pre>
+<h3>IPV6</h3>
+<p><img alt=":record_button:" src="https://linux.do/images/emoji/apple/record_button.png?v=12" />IPV6小鸡科学三步曲</p>
+<p>dns64</p>
+<pre><code>cp /etc/resolv.conf{,.bak}; echo -e &quot;nameserver 2a00:1098:2b::1\nnameserver 2a01:4f9:c010:3f02::1\nnameserver 2a01:4f8:c2c:123f::1\nnameserver 2a00:1098:2c::1&quot; &gt; /etc/resolv.conf
+</code></pre>
+<p>warp IPv4</p>
+<pre><code>wget -N https://gitlab.com/fscarmen/warp/-/raw/main/menu.sh &amp;&amp; bash menu.sh 4
+</code></pre>
+<p>argox (xray + argo) 或者 sba( sing-box + argo)</p>
+<p>argox (xray + argo)</p>
+<pre><code>bash &lt;(wget -qO- https://raw.githubusercontent.com/fscarmen/argox/main/argox.sh) -C
+</code></pre>
+<p>sba( sing-box + argo)</p>
+<pre><code>bash &lt;(wget -qO- https://raw.githubusercontent.com/fscarmen/sba/main/sba.sh) -C
+</code></pre>
+<h2>其他工具</h2>
+<p><img alt=":record_button:" src="https://linux.do/images/emoji/apple/record_button.png?v=12" />超售测试脚本：</p>
+<pre><code>wget --no-check-certificate -O memoryCheck.sh https://raw.githubusercontent.com/uselibrary/memoryCheck/main/memoryCheck.sh &amp;&amp; chmod +x memoryCheck.sh &amp;&amp; bash memoryCheck.sh
+</code></pre>
+<p><img alt=":record_button:" src="https://linux.do/images/emoji/apple/record_button.png?v=12" />移除virtio_balloon模块：</p>
+<pre><code>rmmod virtio_balloon
+</code></pre>
+<p><img alt=":record_button:" src="https://linux.do/images/emoji/apple/record_button.png?v=12" />内存填充测试： FunctionClub大佬作品，检测VPS真实可分配内存，适用于检测VPS超售情况</p>
+<pre><code>apt-get update
+apt-get install wget build-essential -y
+wget https://raw.githubusercontent.com/FunctionClub/Memtester/master/memtester.cpp
+gcc -l stdc++ memtester.cpp
+./a.out
+</code></pre>
+<p><img alt=":record_button:" src="https://linux.do/images/emoji/apple/record_button.png?v=12" />spiritlhl 大佬的 zram 内存压缩脚本：</p>
+<pre><code>curl -L https://raw.githubusercontent.com/spiritLHLS/addzram/main/addzram.sh -o addzram.sh &amp;&amp; chmod +x addzram.sh &amp;&amp; bash addzram.sh
+</code></pre>
+<p><img alt=":record_button:" src="https://linux.do/images/emoji/apple/record_button.png?v=12" />moerats 大佬的添加 swap 脚本：</p>
+<pre><code>wget https://www.moerats.com/usr/shell/swap.sh &amp;&amp; bash swap.sh
+</code></pre>
+<p><img alt=":record_button:" src="https://linux.do/images/emoji/apple/record_button.png?v=12" />fail2ban 服务器 ssh 防爆破：</p>
+<pre><code>wget https://raw.githubusercontent.com/FunctionClub/Fail2ban/master/fail2ban.sh &amp;&amp; bash fail2ban.sh 2&gt;&amp;1 | tee fail2ban.log
+</code></pre>
+<p><img alt=":record_button:" src="https://linux.do/images/emoji/apple/record_button.png?v=12" />独服硬盘测试： 独立服务器硬盘时间</p>
+<pre><code>wget -q https://github.com/Aniverse/A/raw/i/a &amp;&amp; bash a
+</code></pre>
+<p><img alt=":record_button:" src="https://linux.do/images/emoji/apple/record_button.png?v=12" />25端口：</p>
+<pre><code>telnet smtp.aol.com 25
+</code></pre>
+<p><img alt=":record_button:" src="https://linux.do/images/emoji/apple/record_button.png?v=12" />测试 IPv4 / IPv6 优先：</p>
+<pre><code>curl ip.p3terx.com
+</code></pre>
+<p><img alt=":record_button:" src="https://linux.do/images/emoji/apple/record_button.png?v=12" />PagerMaid-Pyro机器人 Docker安装 TG自走机器人(需要VPS)</p>
+<pre><code>wget https://raw.githubusercontent.com/TeamPGM/PagerMaid-Pyro/development/utils/docker.sh -O docker.sh &amp;&amp; chmod +x docker.sh &amp;&amp; bash docker.sh
+</code></pre>
+<p><img alt=":record_button:" src="https://linux.do/images/emoji/apple/record_button.png?v=12" />一键删除平台监控 一键移除大多数云服务器监控 涵盖阿里云、腾讯云、华为云、UCLOUD、甲骨文云、京东云</p>
+<pre><code>curl -L https://raw.githubusercontent.com/spiritLHLS/one-click-installation-script/main/install_scripts/dlm.sh -o dlm.sh &amp;&amp; chmod +x dlm.sh &amp;&amp; bash dlm.sh
+</code></pre>
+<p><img alt=":record_button:" src="https://linux.do/images/emoji/apple/record_button.png?v=12" />Nekoneko - Gost一键脚本：</p>
+<pre><code>bash &lt;(curl -Lso- http://sh.nekoneko.cloud/EasyGost/gost.sh)
+</code></pre>
+<p><img alt=":record_button:" src="https://linux.do/images/emoji/apple/record_button.png?v=12" />Nekoneko - Ehco一键脚本：</p>
+<pre><code>bash &lt;(curl -Lso- http://sh.nekoneko.cloud/ehco.sh/ehco.sh)
+</code></pre>
+<h2>常用推荐</h2>
+<p><img alt=":record_button:" src="https://linux.do/images/emoji/apple/record_button.png?v=12" />哪吒探针 安装：</p>
+<pre><code>curl -L https://raw.githubusercontent.com/naiba/nezha/master/script/install.sh  -o nezha.sh &amp;&amp; chmod +x nezha.sh &amp;&amp; sudo ./nezha.sh
+</code></pre>
+<p><img alt=":record_button:" src="https://linux.do/images/emoji/apple/record_button.png?v=12" />Alist 一键安装：</p>
+<pre><code>curl -fsSL &quot;https://alist.nn.ci/v3.sh&quot; | bash -s install
+</code></pre>
+<p><img alt=":record_button:" src="https://linux.do/images/emoji/apple/record_button.png?v=12" />Xiao Alist 一键安装：</p>
+<pre><code>bash -c &quot;$(curl --insecure -fsSL https://ddsrem.com/xiaoya_install.sh)&quot;
+</code></pre>
+<p><img alt=":record_button:" src="https://linux.do/images/emoji/apple/record_button.png?v=12" />一键安装filebrowser平台</p>
+<p>端口设置为3030了，其他登陆信息详见提示 filebrowser平台支持下载上传文件到服务器， 批量下载多个文件(自定义压缩格式)，构建文件分享链接，设置分享时长 如果本地有启用IPV6优先级可能绑定到V6去了，使用lsof -i:3030查看绑定情况，切换优先级后再安装就正常了</p>
+<pre><code>curl -L https://raw.githubusercontent.com/spiritLHLS/one-click-installation-script/main/install_scripts/filebrowser.sh -o filebrowser.sh &amp;&amp; chmod +x filebrowser.sh &amp;&amp; bash filebrowser.sh
+</code></pre><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

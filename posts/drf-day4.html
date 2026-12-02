@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>drf-day4 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>drf-day4</h1><div class="meta">2024-10-07</div><h1>drf-day4</h1>
+<h2>1. 群体修改</h2>
+<h3>局部修改</h3>
+<blockquote>
+<p>DRF默认没有提供修改多个对象的方法,需要自己通过<code>ListSerializer</code>来重写<code>update</code>方法来实现修改多个对象的逻辑</p>
+</blockquote>
+<ul>
+<li>ListSerializer使用方式</li>
+</ul>
+<pre><code class="language-python">class BookListSerializer(serializers.ListSerializer):
+    &quot;&quot;&quot;
+    使用此序列化器完成更新多个对象
+    &quot;&quot;&quot;
+
+    # 重写update方法完成更新
+    def update(self, instance, validated_data):
+        print(instance)  # 要修改的实例
+        print(validated_data)  # 要修改的实例的值
+
+        # TODO 将修改多个  改变成循环中每次修改一个
+        for index, obj in enumerate(instance):
+            # 每遍历一次  就修改一个对象的数据
+            self.child.update(obj, validated_data[index])
+
+        return instance
+
+
+class BookModelSerializerV2(serializers.ModelSerializer):
+    class Meta:
+        model = Book
+        # fields应该写哪些字段  应该填写序列化与反序列化所需字段的并集
+        fields = (&quot;book_name&quot;, &quot;price&quot;, &quot;publish&quot;, &quot;authors&quot;, &quot;pic&quot;)
+
+        # 指定修改多个的序列化器
+        list_serializer_class = BookListSerializer
+</code></pre>
+<pre><code class="language-markdown"># 总结
+1. 前端参数按照一定的格式来传递,在视图中处理前端传递的参数
+2. 校验前端传递的参数,将参数对应的实例查询出来并存放
+3. 将要修改的实例以及实例对应的要更新的值传递到序列化器
+4. DRF默认没有提供同时修改多个对象的方法,需要自己继承`ListSerializer`并重写`update()`来完成更新
+</code></pre>
+<h2>2. DRF视图Generics与mixins</h2>
+<blockquote>
+<p>DRF中有四大视图组件: <code>views</code>、<code>generics</code>、<code>mixins</code>、<code>viewset</code></p>
+<p><code>views</code>: DRF原生的视图模块，提供最基本的视图访问方式</p>
+<p><code>mixins</code>： 五大工具类，分别提供不同的操作方式</p>
+<p><code>generics</code>： 方法视图，提供内置操作对象以及序列化器的方法</p>
+<p><code>viewset</code>： 视图集</p>
+</blockquote>
+<h3>generics.GenericAPIView</h3>
+<blockquote>
+<p><code>generics.GenericAPIView</code>：主要作用是提供了三个方法，分别是：</p>
+<p><code>get_queryset</code>：可以通过在类视图指定的<code>queryset</code>属性来获取指定模型的所有数据</p>
+<p><code>get_serializer</code>： 通过当前类视图指定的<code>serializer_class</code>属性来获取当前视图要使用的序列化器</p>
+<p><code>get_object</code>： 获取要操作的单个对象，通过url指定的参数来查询要操作的单个对象</p>
+<p><code>lookup_field</code>：来指定url参数的名称</p>
+</blockquote>
+<h3>mixins五大工具视图</h3>
+<blockquote>
+<p>mixins提供了多种查询API，需要与<code>generics.GenericAPIView</code>共同继承使用</p>
+<p><code>CreateModelMixin</code>： 创建单个对象</p>
+<p><code>ListModelMixin</code>： 查询所有</p>
+<p><code>RetrieveModelMixin</code>：查询单个</p>
+<p><code>UpdateModelMixin</code>：更新单个</p>
+<p><code>DestroyModelMixin</code>：删除单个</p>
+</blockquote>
+<pre><code class="language-python"># GenericAPIView继承APIView  两者是完全兼容的
+# 重点分析GenericAPIView在APIView基础上完成了哪些事情
+class BookGenericAPIView(GenericAPIView,
+                         mixins.ListModelMixin,
+                         mixins.RetrieveModelMixin,
+                         mixins.DestroyModelMixin,
+                         mixins.CreateModelMixin,
+                         mixins.UpdateModelMixin):
+    # 获取当前视图要操作的模型数据
+    queryset = Book.objects.filter()
+    # 获取当前视图要使用的序列化器
+    serializer_class = BookModelSerializerV3
+
+    lookup_field = &quot;id&quot;
+
+    def get(self, request, *args, **kwargs):
+        if &quot;id&quot; in kwargs:
+            return self.retrieve(request, *args, **kwargs)
+
+        return self.list(request, *args, **kwargs)
+
+    def delete(self, request, *args, **kwargs):
+        return self.destroy(request, *args, **kwargs)
+
+    def post(self, request, *args, **kwargs):
+        return self.create(request, *args, **kwargs)
+
+    def put(self, request, *args, **kwargs):
+        return self.partial_update(request, *args, **kwargs)
+</code></pre>
+<h3>generics工具视图</h3>
+<blockquote>
+<p>1、generics工具视图同时继承<code>GenericAPIView</code>与<code>mixins</code>模块下的各个工具类，所以继承了不同类的视图就拥有对应的操作方法</p>
+<p>2、工具类视图为你混合好了各种常见的API操作，只需要继承各种工具类视图，提供<code>queryset</code>与<code>serializer_class</code>即可完成对应的操作</p>
+<p>3、如果都是查询操作，则无法同时实现查询单个与查询多个</p>
+</blockquote>
+<p><img alt="1604040418216" src="assets/1604040418216.png" /></p>
+<h2>3.  DRF视图 viewsets</h2>
+<blockquote>
+<p>主要目的：当执行的不是标准的http行为，让开发者可以将http请求映射到自定义的方法函数中</p>
+<p>视图集的核心：<code>ViewSetMixin</code> ，继承此类就拥有了自定义视图以及路由映射的能力</p>
+<ol>
+<li><code>ViewSet</code>继承的是<code>APIView</code>与<code>ViewSetMixin</code> ，没有提供任何默认的方法，所有的逻辑都需要自己实现</li>
+<li><code>GenericViewSet</code>继承了<code>GenericAPIView</code>与<code>ViewSetMixin</code>，提供了与<code>mixins</code>混合使用的三个方法，只需要继承对应的<code>mixins</code>工具类即可使用对应的方法</li>
+<li><code>ModelViewSet</code>： 继承了<code>GenericViewSet</code>与所有的mixins工具类</li>
+</ol>
+</blockquote>
+<h3>路由定义</h3>
+<pre><code class="language-python">path(&quot;set/&quot;, views.BookViewSetView.as_view({&quot;post&quot;: &quot;user_login&quot;, &quot;get&quot;: &quot;get_user_count&quot;})),
+    path(&quot;set/&lt;str:id&gt;/&quot;, views.BookViewSetView.as_view({&quot;post&quot;: &quot;user_login&quot;, &quot;get&quot;: &quot;get_user_count&quot;})),
+</code></pre>
+<h3>视图开发</h3>
+<pre><code class="language-python">class BookViewSetView(viewsets.GenericViewSet, mixins.ListModelMixin):
+    queryset = Book.objects.all()
+    serializer_class = BookModelSerializerV3
+
+    def user_login(self, request, *args, **kwargs):
+        # 可以在此完成登录的逻辑
+        request_data = request.data
+        print(&quot;登录成功&quot;)
+        return Response(&quot;登录成功&quot;)
+
+    def get_user_count(self, request, *args, **kwargs):
+        # 完成获取用户数量的逻辑
+        print(&quot;查询成功&quot;)
+        return self.list(request, *args, **kwargs)
+
+</code></pre>
+<h2>4. DRF视图的继承关系</h2>
+<p><img alt="1604045151455" src="day10/assets/1604045151455.png" /></p>
+<h1>作业</h1>
+<pre><code class="language-markdown">1. 掌握ListSerializer的使用方式
+2. 掌握generics与mixins视图的使用方式
+3. 掌握视图集viewset的开发方式
+        注册接口  登陆接口
+4. 梳理DRF视图的继承关系 
+</code></pre><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

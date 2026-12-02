@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vue-day1 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>vue-day1</h1><div class="meta">2024-10-07</div><h1>vue-day1</h1>
+<h2>1. vue简介</h2>
+<p><a href="https://cn.vuejs.org/">官网: https://cn.vuejs.org/</a></p>
+<blockquote>
+<p>渐进式JavaScript框架</p>
+</blockquote>
+<pre><code class="language-markdown">#  渐进式
+    1. 易用   html css javascript
+    2. 灵活   开发前端页面十分灵活
+    3. 高效   开发效率高
+
+# Vue对于后端开发人员来说:
+    vue是一个js框架, 让我们通过操作很少的dom元素,甚至不需要操作dom元素来很容易的就可以完成视图与数据的绑定  双向绑定  MVVM
+
+    注意: 日后在使用vue的时候一般不引入jQuery
+
+# Vue作者
+    尤雨溪
+</code></pre>
+<h2>2. vue的入门</h2>
+<h3>2.1 vue的下载</h3>
+<pre><code class="language-vue">&lt;!-- 开发环境版本，包含了有帮助的命令行警告 --&gt;
+&lt;script src=&quot;https://cdn.jsdelivr.net/npm/vue/dist/vue.js&quot;&gt;&lt;/script&gt;
+
+&lt;!-- 生产环境版本，优化了尺寸和速度 --&gt;
+&lt;script src=&quot;https://cdn.jsdelivr.net/npm/vue&quot;&gt;&lt;/script&gt;
+</code></pre>
+<h3>2.2 vue的第一个实例</h3>
+<pre><code class="language-vue">&lt;div id=&quot;app&quot;&gt;
+
+    {{ message }}
+
+    &lt;h2&gt;{{username}}&lt;/h2&gt;
+
+&lt;/div&gt;
+&lt;!--  vue js的引入  --&gt;
+&lt;!--&lt;script src=&quot;https://cdn.jsdelivr.net/npm/vue/dist/vue.js&quot;&gt;&lt;/script&gt;--&gt;
+&lt;script src=&quot;js/vue.min.js&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+
+    // 创建第一个vue的实例
+    new Vue({
+        el: &quot;#app&quot;,     // 用来定义vue的作用范围 element对象
+        // 用来给vue实例定义一些相关的数据  vue默认属性
+        data: {
+            // data中变量的名字可以随便定义
+            message: &quot;Hello Vue!!&quot;,
+            username: &quot;百知教育&quot;,
+        },
+    })
+&lt;/script&gt;
+</code></pre>
+<pre><code class="language-markdown"># 总结
+    1. vue实例(对象)中el: 代表vue的作用范围,定义后可以在范围内使用vue的语法
+    2. vue实例中data: 用来给vue绑定一些相关的数据, 绑定的数据可以通过{{变量名}}在vue的作用范围内进行访问
+    3. 在使用插值表达式{{}}取值时可以进行简单的运算, 可以书写表达式,运算符,调用相关方法
+    4. el属性可以使用任意类型的选择器,但是在使用时只推荐使用id选择器
+</code></pre>
+<h2>3. v-text与v-html</h2>
+<h3>3.1 v-text</h3>
+<blockquote>
+<p><code>v-text</code>: 用来获取data中定义的数据并且将数据以文本的形式渲染到指定标签内部</p>
+</blockquote>
+<pre><code class="language-vue">&lt;div id=&quot;app&quot;&gt;
+
+    &lt;span&gt;{{message}}, 大家是非常优秀的大学生&lt;/span&gt;
+    &lt;hr&gt;
+    &lt;!-- v-text=&quot;data中定义好的变量&quot;  会覆盖标签中原有的值   --&gt;
+    &lt;span v-text=&quot;message&quot;&gt;大家是非常优秀的大学生&lt;/span&gt;
+&lt;/div&gt;
+
+&lt;script src=&quot;js/vue.min.js&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+    new Vue({
+        el: &quot;#app&quot;,
+        data: {
+            message: &quot;百知教育欢迎大家&quot;,
+        },
+    })
+&lt;/script&gt;
+</code></pre>
+<pre><code class="language-markdown"># v-text与{{}}插值表达式都是用来获取data中的数据,二者区别在于
+    1. 使用v-text会覆盖标签内部原有的值,插值表达式不会覆盖,会与原有的值进行拼接
+    2. 在网络较慢的情况下,v-text会避免出现插值闪烁的情况
+</code></pre>
+<h3>3.3 v-html</h3>
+<blockquote>
+<p>用来获取data数据中的html标签,并且将a标签作为链接显示</p>
+</blockquote>
+<pre><code class="language-vue">&lt;div id=&quot;app&quot;&gt;
+
+    {{msg}}
+
+    &lt;hr&gt;
+    &lt;span v-html=&quot;msg&quot;&gt;&lt;/span&gt;
+
+&lt;/div&gt;
+
+&lt;script src=&quot;js/vue.min.js&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+    new Vue({
+        el: &quot;#app&quot;,
+        data: {
+            msg: &quot;&lt;a href=\&quot;\&quot;&gt;百知教育&lt;/a&gt;&quot;
+        },
+    })
+&lt;/script&gt;
+</code></pre>
+<h2>4. Vue的事件绑定</h2>
+<h3>4.1 事件绑定的基本语法</h3>
+<pre><code class="language-vue">&lt;div id=&quot;app&quot;&gt;
+
+    &lt;!-- 1. 页面提供点击按钮
+         2. 给按钮绑定一个事件 onclick
+         3. 在单击事件触发的方法中来修改年龄的值 并渲染到页面上
+       --&gt;
+
+    &lt;h3&gt;年龄: {{age}}&lt;/h3&gt;
+    &lt;!-- v-on:事件名=&quot;你在methods中定义好的方法的名称&quot;   --&gt;
+    &lt;input type=&quot;button&quot; value=&quot;点我长大&quot; v-on:click=&quot;add_age&quot;&gt;
+
+&lt;/div&gt;
+
+&lt;script src=&quot;js/vue.min.js&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+    new Vue({
+        el: &quot;#app&quot;,
+        data: {
+            age: 18,
+        },
+        // 用来定义vue的方法
+        methods: {
+            // 年龄增长的方法
+            add_age: function () {
+                // alert(&quot;方法触发了&quot;)
+                // 获取data中定义的age并增长
+                // 在事件方法中可以通过 this 来获取当前vue实例所包含的属性
+                console.log(this.age)
+                this.age++;
+                console.log(this.age, &quot;1111&quot;)
+            },
+        },
+    })
+&lt;/script&gt;
+</code></pre>
+<pre><code class="language-markdown"># 总结
+    1. 在vue中事件的绑定是通过v-on指令来完成的  v-on:事件名=&quot;定义好的方法&quot;
+    2. v-on:事件名=&quot;函数名&quot; 赋值语句就是当前事件要触发的方法
+    3. 在vue中事件对应的方发统一定义在vue实例中methods属性中
+    4. 在vue定义的事件中,this代表当前vue实例,你可以通过this获取到vue实例的相关的数据
+</code></pre>
+<h3>4.2 事件简化写法</h3>
+<pre><code class="language-vue">&lt;div id=&quot;app&quot;&gt;
+
+    &lt;h3&gt;年龄: {{age}}&lt;/h3&gt;
+
+    &lt;input type=&quot;button&quot; v-on:click=&quot;change_age&quot; value=&quot;点击v-on绑定的事件&quot;&gt;
+
+    &lt;!-- 事件的简化写法 @事件名  两者作用完全一致   --&gt;
+    &lt;input type=&quot;button&quot; value=&quot;简化写法&quot; @click=&quot;edit_age&quot;&gt;
+
+&lt;/div&gt;
+
+&lt;script src=&quot;js/vue.min.js&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+    new Vue({
+        el: &quot;#app&quot;,
+        data: {
+            age: 23,
+        },
+        methods: {
+            change_age: function () {
+                this.age--;
+            },
+            edit_age: function () {
+                this.age++;
+            }
+        },
+    })
+&lt;/script&gt;
+</code></pre>
+<h3>4.3 事件函数的简化</h3>
+<pre><code class="language-vue">&lt;div id=&quot;app&quot;&gt;
+
+    &lt;h3&gt;数字: {{ num }}&lt;/h3&gt;
+
+    &lt;input type=&quot;button&quot; @click=&quot;change_num&quot; value=&quot;点我&quot;&gt;
+
+    &lt;input type=&quot;button&quot; @click=&quot;low_num&quot; value=&quot;戳你&quot;&gt;
+
+&lt;/div&gt;
+
+&lt;script src=&quot;js/vue.min.js&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+    new Vue({
+        el: &quot;#app&quot;,
+        data: {
+            num: 20,
+        },
+        methods: {
+            // 标准写法
+            change_num: function () {
+                this.num += 2;
+            },
+            // 简化写法
+            low_num() {
+                this.num--;
+            },
+        },
+    })
+&lt;/script&gt;
+</code></pre>
+<h3>4.4 参数的传递</h3>
+<pre><code class="language-vue">&lt;div id=&quot;app&quot;&gt;
+
+    &lt;h3&gt;数字: {{number}}&lt;/h3&gt;
+
+    &lt;input type=&quot;button&quot; value=&quot;点我&quot; @click=&quot;change_number(78, '小黑', event)&quot;&gt;
+    &lt;input type=&quot;button&quot; value=&quot;点我2&quot; @click=&quot;change_number2()&quot;&gt;
+
+&lt;/div&gt;
+
+&lt;script src=&quot;js/vue.min.js&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+    new Vue({
+        el: &quot;#app&quot;,
+        data: {
+            number: 34,
+        },
+        methods: {
+            change_number(num, name, event) {
+                console.log(name);
+                this.number = num;
+                console.log(event)
+            },
+            change_number2() {
+                console.log(event)
+            },
+        },
+    })
+&lt;/script&gt;
+</code></pre>
+<h2>5. v-show v-if v-bind</h2>
+<h3>5.1 v-show</h3>
+<blockquote>
+<p><code>v-show</code>: 用来控制页面中的某个标签是否展示</p>
+</blockquote>
+<pre><code class="language-vue">&lt;div id=&quot;app&quot;&gt;
+
+    &lt;!-- 用来控制标签是否展示 true false  --&gt;
+    &lt;h3 v-show=&quot;true&quot;&gt;{{message}}&lt;/h3&gt;
+    &lt;hr&gt;
+    &lt;h3 v-show=&quot;isShow&quot;&gt;{{message}}&lt;/h3&gt;
+    &lt;hr&gt;
+    &lt;input v-show=&quot;isShow&quot; value=&quot;点击控制是否展示&quot; @click=&quot;showMsg&quot;&gt;
+
+    &lt;hr&gt;
+    &lt;span v-show=&quot;count&gt;=30&quot;&gt;百知教育&lt;/span&gt;
+    &lt;input type=&quot;button&quot; value=&quot;点我&quot; @click=&quot;change_count&quot;&gt;
+    &lt;input type=&quot;button&quot; value=&quot;点我&quot; @click=&quot;add_count&quot;&gt;
+
+&lt;/div&gt;
+
+&lt;script src=&quot;js/vue.min.js&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+    new Vue({
+        el: &quot;#app&quot;,
+        data: {
+            message: &quot;上课一定好好听~~&quot;,
+            isShow: true,
+            count: 30,
+        },
+        methods: {
+            showMsg() {
+                this.isShow = !this.isShow;
+            },
+            change_count() {
+                this.count--;
+            },
+            add_count(){
+                this.count++;
+            },
+        },
+    })
+&lt;/script&gt;
+</code></pre>
+<h3>5.2 v-if</h3>
+<blockquote>
+<p><code>v-if</code>:用来控制页面元素的条件 v-else必须跟在v-if元素的后面,否则无法识别</p>
+</blockquote>
+<pre><code class="language-vue">&lt;div id=&quot;app&quot;&gt;
+
+    &lt;h3 v-if=&quot;true&quot; id=&quot;a1&quot;&gt;百知教育&lt;/h3&gt;
+    &lt;h3 v-else id=&quot;a2&quot;&gt;欢迎你&lt;/h3&gt;
+    &lt;h3 v-else-if=&quot;false&quot;&gt;加入&lt;/h3&gt;
+
+&lt;/div&gt;
+
+&lt;script src=&quot;js/vue.min.js&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+    new Vue({
+        el: &quot;#app&quot;,
+        data: {},
+    })
+&lt;/script&gt;
+</code></pre>
+<h3>5.3 v-bind</h3>
+<blockquote>
+<p><code>v-bind</code>: 用来绑定标签的属性从而可以通过vue的实例来动态的修改标签的属性</p>
+</blockquote>
+<pre><code class="language-vue">&lt;div id=&quot;app&quot;&gt;
+
+    &lt;!--    &lt;img class=&quot;aa&quot; title=&quot;帅气的二哈&quot;--&gt;
+    &lt;!--         src=&quot;https://dss0.bdstatic.com/70cFuHSh_Q1YnxGkpoWK1HF6hhy/it/u=3469716026,2816395410&amp;fm=26&amp;gp=0.jpg&quot;&gt;--&gt;
+
+    &lt;!--  可以通过v-bind绑定data中定义的属性  v-bind绑定的属性的值一定要在data提前定义好  --&gt;
+    &lt;!--    &lt;img v-bind:src=&quot;src&quot; v-bind:title=&quot;title&quot; v-bind:class=&quot;{aa: showCss}&quot;&gt;--&gt;
+
+    &lt;!--  v-bind简化写法  --&gt;
+    &lt;img :src=&quot;src&quot; :title=&quot;title&quot; :class=&quot;{aa: showCss}&quot;&gt;
+
+    &lt;input type=&quot;button&quot; value=&quot;改变图片的样式&quot; @click=&quot;addCss&quot;&gt;
+    &lt;input type=&quot;button&quot; value=&quot;切换图片&quot; @click=&quot;changeImg&quot;&gt;
+
+&lt;/div&gt;
+
+&lt;script src=&quot;js/vue.min.js&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+    new Vue({
+        el: &quot;#app&quot;,
+        data: {
+            title: &quot;帅气的二哈&quot;,
+            showCss: false,
+            src: &quot;https://dss0.bdstatic.com/70cFuHSh_Q1YnxGkpoWK1HF6hhy/it/u=3469716026,2816395410&amp;fm=26&amp;gp=0.jpg&quot;
+        },
+        methods: {
+            // 改变图片的样式
+            addCss() {
+                this.showCss = !this.showCss;
+            },
+            changeImg() {
+                this.src = &quot;https://dss2.bdstatic.com/70cFvnSh_Q1YnxGkpoWK1HF6hhy/it/u=2481540226,557581684&amp;fm=115&amp;gp=0.jpg&quot;
+            },
+        },
+    })
+&lt;/script&gt;
+</code></pre>
+<pre><code class="language-markdown"># 总结
+    1. 可以通过v-bind来为标签动态的绑定属性,绑定后可以通过vue实例来控制标签的属性
+    2. v-bind:属性  可以简写为 :属性  两者只是写法不同  其余一致
+</code></pre>
+<h2>6. v-for</h2>
+<blockquote>
+<p><code>v-for</code>: 用来进行循环遍历</p>
+</blockquote>
+<pre><code class="language-vue">&lt;div id=&quot;app&quot;&gt;
+
+    &lt;h3&gt;{{user.name}}=={{user.age}}=={{user.pwd}}&lt;/h3&gt;
+
+    &lt;!--  遍历对象  --&gt;
+    &lt;span v-for=&quot;(value, key, index) in user&quot;&gt;
+        {{key}}: {{value}}==={{index}}
+    &lt;/span&gt;
+
+    &lt;!-- 遍历书序   --&gt;
+    &lt;ul v-for=&quot;(city, index) in arr&quot;&gt;
+        &lt;li&gt;{{index + 1}}: {{city}}&lt;/li&gt;
+    &lt;/ul&gt;
+    &lt;hr&gt;
+    &lt;!-- 遍历数组中的对象   --&gt;
+    &lt;ul v-for=&quot;(value, index) in users&quot; :key=&quot;index&quot;&gt;
+        &lt;li&gt;{{index+1}}: {{value.name}}=={{value.age}}&lt;/li&gt;
+    &lt;/ul&gt;
+
+&lt;/div&gt;
+
+&lt;script src=&quot;js/vue.min.js&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+    new Vue({
+        el: &quot;#app&quot;,
+        data: {
+            user: {name: &quot;小黑&quot;, age: 23, pwd: &quot;123456&quot;},
+            arr: [&quot;四川&quot;, &quot;北京&quot;, &quot;山西&quot;],
+            users: [{name: &quot;小黑&quot;, age: 13, pwd: &quot;123456&quot;},
+                {name: &quot;小张&quot;, age: 23, pwd: &quot;123456&quot;},
+                {name: &quot;小波&quot;, age: 63, pwd: &quot;123456&quot;},
+            ]
+        },
+    })
+&lt;/script&gt;
+</code></pre>
+<pre><code class="language-markdown"># 注意:
+    在使用v-for的时候一定注意加上:key 用来给vue内部提供重用和排序的唯一key
+</code></pre>
+<h2>7. v-model双向绑定</h2>
+<h3>7.1 基本实例</h3>
+<blockquote>
+<p><code>v-model</code>: 用来绑定标签元素值与vue实例中data的数据保持一致,从而可以实现数据的双向绑定</p>
+</blockquote>
+<pre><code class="language-vue">&lt;div id=&quot;app&quot;&gt;
+
+    &lt;!--  v-model只能应用于表单控件  --&gt;
+&lt;!--    &lt;input type=&quot;text&quot; @click=&quot;changeValue&quot; value=&quot;改变value&quot;&gt;--&gt;
+    &lt;input type=&quot;text&quot; v-model=&quot;message&quot;&gt;
+
+    &lt;p&gt;{{message}}&lt;/p&gt;
+
+&lt;/div&gt;
+
+&lt;script src=&quot;js/vue.min.js&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+    new Vue({
+        el: &quot;#app&quot;,
+        data: {
+            message: &quot;&quot;,
+        },
+        methods: {
+            changeValue() {
+                this.message = &quot;百知教育&quot;
+            },
+        }
+    })
+&lt;/script&gt;
+</code></pre>
+<pre><code class="language-markdown"># 总结:
+    1. 使用v-model可以实现数据与页面的双向绑定
+    2. 所谓双向绑定:
+        表单中的数据发生变化导致vue实例中的data数据发生了变化
+        vue实例中data数据的变化也会影响到页面中数据的显示
+
+# MVVM架构  双向绑定机制
+    model: 数据 vue绑定的数据
+    VM: viewmodel  监听器
+    View: 页面  页面所展示的数据
+</code></pre>
+<h3>7.2 留言板</h3>
+<pre><code class="language-vue">w
+</code></pre>
+<h1>作业</h1>
+<pre><code class="language-markdown">1. 完成课堂所有案例至少一遍,掌握vue的基本指令
+2. 完成留言板的开发
+    展示留言    添加留言    删除留言    留言总数量   删除所有留言  留言数量为空就,删除所有按钮不显示
+</code></pre><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

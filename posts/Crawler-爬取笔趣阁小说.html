@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crawler --爬取笔趣阁小说 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>Crawler --爬取笔趣阁小说</h1><div class="meta">2020-09-24<span class="tag">爬虫</span></div><p>crawler--爬取小说</p>
+<!-- more -->
+
+<h1>Crawler --爬取笔趣阁小说</h1>
+<pre><code class="language-python">from lxml import etree
+from urllib import request
+import gzip
+
+url = &quot;http://www.xbiquge.la/xiaoshuodaquan/&quot;
+result = request.urlopen(url).read()
+try:
+    res = gzip.decompress(result).decode('utf-8')
+except:
+    res = result.decode('utf-8')
+ele = etree.HTML(res)
+book_urls = ele.xpath('//div[@id=&quot;main&quot;]//li/a/@href')
+for book_url in book_urls:
+    book_res = request.urlopen(book_url).read()
+    try:
+        book_result = book_res.decode('utf-8')
+    except:
+        book_result = gzip.decompress(book_res).decode('utf-8')
+    ele = etree.HTML(book_result)
+    chapter_urls = ele.xpath('//div[@id=&quot;list&quot;]/dl/dd/a/@href')
+    book_name = ele.xpath('//h1/text()')[0]
+    print(book_name)
+    new_chapter_urls = [&quot;http://www.xbiquge.la&quot; + url for url in chapter_urls]
+    print(new_chapter_urls)
+    for chapter_url in new_chapter_urls:
+        req = request.Request(chapter_url, headers={'user-agent': &quot;baiduSpider&quot;})
+        cha_res = request.urlopen(req).read()
+        try:
+            cha_result = cha_res.decode('utf-8')
+        except:
+            cha_result = gzip.decompress(cha_res).decode('utf-8')
+        ele = etree.HTML(cha_result)
+        content = ele.xpath('//div[@id=&quot;content&quot;]/text()')
+        cha_name = ele.xpath('//h1/text()')[0]
+        with open(book_name + &quot;.txt&quot;, &quot;a&quot;, encoding=&quot;utf-8&quot;) as w:
+            w.write(cha_name + &quot;\n&quot;)
+            for cont in content:
+                w.write(cont)
+            w.write(&quot;\n&quot;)
+</code></pre><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

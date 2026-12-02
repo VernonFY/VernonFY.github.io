@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jquery-实现倒计时跳转 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>Jquery-实现倒计时跳转</h1><div class="meta">2020-09-14<span class="tag">Jquery</span></div><p>jquery以及js实现自动跳转界面</p>
+<!-- more -->
+
+<h2>Jquery-实现倒计时跳转</h2>
+<p>jquery实现</p>
+<pre><code class="language-html">&lt;script src=&quot;js/jquery-1.12.4.min.js&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+    //使用匿名函数方法
+    function counttime() {
+        var $time = $('#Time');
+        if($time.html() === '1'){
+            window.location.href=(&quot;http://www.baidu.com&quot;);
+        }else{
+            $time.html($time.html()-1);
+        }
+    }
+    setInterval(counttime,1000);
+&lt;/script&gt;
+&lt;body&gt;
+    &lt;p id=&quot;Time&quot;&gt;5&lt;/p&gt;
+&lt;/body&gt;
+
+</code></pre>
+<p>js实现</p>
+<pre><code class="language-html">&lt;script&gt;
+    //使用匿名函数方法
+        function countDown(){
+            var time = document.getElementById(&quot;Time&quot;);
+                //alert(time.innerHTML);
+                //获取到id为time标签中的内容，现进行判断
+                if(time.innerHTML == 0){
+                    //等于0时清除计时
+                    window.location.href=&quot;https://www.baidu.com&quot;;
+                }else{
+                    time.innerHTML = time.innerHTML-1;
+                }
+            }
+            //1000毫秒调用一次
+            setInterval(countDown,1000);
+&lt;/script&gt;
+&lt;body&gt;
+ &lt;p id=&quot;Time&quot;&gt;5&lt;/p&gt;
+&lt;/body&gt;
+</code></pre><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

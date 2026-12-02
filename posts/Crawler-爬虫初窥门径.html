@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crawler --爬虫初窥门径 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>Crawler --爬虫初窥门径</h1><div class="meta">2020-09-24<span class="tag">爬虫</span></div><p>crawler 简单的爬取百度图片,并保存图片</p>
+<!-- more -->
+
+<h1>Crawler 爬虫------爬取百度图片</h1>
+<pre><code class="language-python">import urllib
+from urllib import request, parse
+import re
+
+# keyword = &quot;阿狸&quot;
+# keyword = urllib.parse.quote(keyword)
+# print(keyword)    #%E9%98%BF%E7%8B%B8
+
+url = &quot;https://image.baidu.com/search/index?tn=baiduimage&amp;ipn=r&amp;ct=201326592&amp;cl=2&amp;lm=-1&amp;st=-1&amp;fm=result&amp;fr=&amp;sf=1&amp;fmq=1600852001400_R&amp;pv=&amp;ic=0&amp;nc=1&amp;z=&amp;hd=&amp;latest=&amp;copyright=&amp;se=1&amp;showtab=0&amp;fb=0&amp;width=&amp;height=&amp;face=0&amp;istype=2&amp;ie=utf-8&amp;sid=&amp;word=%E9%98%BF%E7%8B%B8&quot;
+result = request.urlopen(url=url).read().decode('utf-8')
+# print(result)
+# 写入html
+# with open(&quot;picture.html&quot;, 'w', encoding='utf-8') as w:
+#     w.write(result)
+
+#正则匹配规则,列表存储符合的图片链接
+rule = '&quot;thumbURL&quot;:&quot;(.*?)&quot;'
+pic_list = re.findall(rule, result)
+
+#遍历列表,然后保存图片
+a = 1
+for i in pic_list:
+    print(i)
+    res = request.urlopen(i).read()
+    string = str(a) + '.jpg'
+    a = int(a)+1
+    with open(string, 'wb') as w:
+        w.write(res)
+
+
+</code></pre><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,1344 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pycharm--当当网项目 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>Pycharm--当当网项目</h1><div class="meta">2020-09-22<span class="tag">项目</span></div><p>PyCharm--当当网项目的实现,实现注册登陆,图书分类,详情展示,购物车,订单等功能</p>
+<!-- more -->
+
+<h1>PyCharm--当当网项目的实现</h1>
+<h2>一.项目的开发流程</h2>
+<h3>(1) 需求分析</h3>
+<pre><code class="language-markdown">明确项目需要实现的功能,不用关心具体实现
+</code></pre>
+<h3>(2)库表设计</h3>
+<pre><code class="language-markdown">表先行
+涉及的数据有哪些
+表之间的联系
+表内需要的字段
+专用工具实现
+</code></pre>
+<h3>(3)详细设计</h3>
+<pre><code class="language-markdown">每一块的功能实现,具体怎么做
+</code></pre>
+<h3>(4)编码</h3>
+<h3>(5)测试</h3>
+<pre><code class="language-markdown">测试人员测试项目,提交测试文档-bug,bug日清
+黑白盒测试
+写测试代码
+</code></pre>
+<h3>(6)环境部署</h3>
+<pre><code class="language-markdown">购买云服务器,开发人员或运维做环境部署
+</code></pre>
+<h3>(7)项目上线运行</h3>
+<h3>(8)运维/运营</h3>
+<h2>二.库表设计</h2>
+<pre><code class="language-markdown">1. 安装PowerDesigner并破解
+2. 找当当网的实体表，表中的字段，表与表之间的联系
+3. 使用PowerDesigner设计出当当的库表的模型
+4. 使用PD导出数据库表.sql文件，再导入到Navicat中
+        - 如果导入失败/出错，检查.sql文件，找到错误，修改PD中的物理模型，再重新导出.sql文件
+5. 使用Pycharm建好当当网的项目，分好模块，建好app，再生成model类
+        python manage.py inspectdb  预览model类
+        python manage.py inspectdb &gt; app名/models.py
+</code></pre>
+<h2>三.添加数据,完成图书分类展示</h2>
+<h3>模块化设计</h3>
+<h4>index模块</h4>
+<pre><code class="language-python"># Create your views here.
+def index(request):
+    time = datetime.now().date() - timedelta(days=3650)  # 获取当前时间的上一个时间
+    cate1 = TCategory.objects.filter(level=1)  # 一级标签
+    cate2 = TCategory.objects.filter(level=2)  # 二级标签
+    booklist1 = TBook.objects.order_by(&quot;-publish_time&quot;)[:10]  # 根据上架时间排名
+    booklist2 = TBook.objects.filter(publish_time__gte=time).order_by(&quot;-sales&quot;)  # 根据最新上架时间,销售排名
+
+    # 通过cookice判断是否免登陆状态
+    user_name = request.COOKIES.get('txtUsername')
+    user_pwd = request.COOKIES.get('txtPassword')
+    res = TUser.objects.filter(user_name=user_name, user_pwd=user_pwd)
+    if res:
+        return render(request, 'index/index.html',
+                      {&quot;user_name&quot;: user_name, &quot;cates1&quot;: cate1, &quot;cates2&quot;: cate2, &quot;booklist1&quot;: booklist1,
+                       &quot;booklist2&quot;: booklist2, })
+    return render(request, 'index/index.html',
+                  {&quot;cates1&quot;: cate1, &quot;cates2&quot;: cate2, &quot;booklist1&quot;: booklist1, &quot;booklist2&quot;: booklist2})
+
+</code></pre>
+<h4>index.html</h4>
+<pre><code class="language-html">&lt;ul class=&quot;slides_container clearfix&quot;&gt;
+    &lt;li  &gt;
+        {% for book in booklist1 %}
+        {% if forloop.counter0 &lt; 8 %}
+                                  &lt;dl class=&quot;clearfix&quot;&gt;
+        &lt;dt&gt;&lt;a class=&quot;img&quot; href=&quot;{% url 'book:bookdetails' %}?id={{ book.id }}&quot; target=&quot;_blank&quot;&gt;&lt;img src=&quot;/static/book_pic/{{ book.picture }}&quot; alt=&quot;&quot;&gt;&lt;/a&gt;&lt;/dt&gt;
+        &lt;dd&gt;
+            &lt;p class=&quot;name&quot; &gt;&lt;a title=&quot;&quot; href=&quot;{% url 'book:bookdetails' %}?id={{ book.id }}&quot; target=&quot;_blank&quot; style=&quot; &quot;&gt;{{ book.book_name }}&lt;/a&gt;&lt;/p&gt;
+            &lt;p class=&quot;author&quot;&gt;&lt;span class=&quot;author_t&quot;&gt;&lt;/span&gt;{{ book.author }}  著&lt;/p&gt;
+            &lt;p class=&quot;price&quot;&gt;&lt;span class=&quot;rob&quot;&gt;&lt;span class=&quot;sign&quot;&gt;￥&lt;/span&gt;&lt;span class=&quot;num&quot;&gt;{{ book.new_price }}&lt;/span&gt;&lt;span class=&quot;tail&quot;&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class=&quot;price_r&quot;&gt;&lt;span class=&quot;sign&quot;&gt;￥&lt;/span&gt;&lt;span class=&quot;num&quot;&gt;{{ book.old_price }}&lt;/span&gt;&lt;span class=&quot;tail&quot;&gt;&lt;/span&gt;&lt;/span&gt;&lt;/p&gt;
+            &lt;span style=&quot;background: url(http://img4.ddimg.cn/00035/pic/xsq.png) no-repeat 0px 0px; _background-image: none; _filter: progid:DXImageTransform.Microsoft.AlphaImageLoader(src='http://img4.ddimg.cn/00035/pic/xsq.png',sizingMethod='noscale');&quot; class=&quot;product_tags&quot;&gt;&lt;/span&gt;&lt;/dd&gt;
+    &lt;/dl&gt;
+{% endif %}
+{% endfor %}
+&lt;/li&gt;
+&lt;/ul&gt;
+
+
+&lt;div  id=&quot;con_two_1&quot; style=&quot;display:block;&quot; &gt;
+    &lt;ul class=&quot;list01&quot;&gt;
+        {% for book in booklist2 %}
+        {% if forloop.counter &lt; 6 %}
+                                 {% if forloop.counter == 1 %}
+                                 &lt;li class=&quot;active&quot;&gt; &lt;span class=&quot;num num1&quot;&gt;{{ forloop.counter }}&lt;/span&gt;
+        {% elif forloop.counter &lt;= 3 %}
+                                   &lt;li &gt;&lt;span class=&quot;num num1&quot;&gt;{{ forloop.counter }}&lt;/span&gt;
+        {% else %}
+        &lt;li &gt;&lt;span class=&quot;num&quot;&gt;{{ forloop.counter }}&lt;/span&gt;
+            {% endif %}
+            &lt;div&gt; &lt;a class=&quot;list_name&quot; href=&quot;&quot;&gt;{{ book.book_name }}&lt;/a&gt;
+                &lt;dl class=&quot;list_con clearfix&quot;&gt;
+                    &lt;dt&gt;&lt;a href=&quot;{% url 'book:bookdetails' %}?id={{ book.id }}&quot;&gt;&lt;img src=&quot;/static/book_pic/{{ book.picture }}&quot;&gt;&lt;/a&gt;&lt;/dt&gt;
+                    &lt;dd&gt;
+                        &lt;p class=&quot;name&quot;&gt;&lt;a href=&quot;{% url 'book:bookdetails' %}?id={{ book.id }}&quot;&gt;{{ book.author }}&lt;/a&gt;&lt;/p&gt;
+                        &lt;b&gt;￥{{ book.new_price }}&lt;/b&gt;&lt;em&gt;￥{{ book.old_price }}&lt;/em&gt;&lt;a class=&quot;pl&quot; href=&quot;#&quot;&gt;销售量{{ book.sales }}&lt;/a&gt;&lt;/dd&gt;
+                &lt;/dl&gt;
+            &lt;/div&gt;
+            {% endif %}
+            {% endfor %}
+    &lt;/ul&gt;
+&lt;/div&gt;
+
+
+&lt;div id=&quot;con_four_1&quot;&gt;
+    &lt;ul class=&quot;list01&quot;&gt;
+        {% for book in booklist2 %}
+        {% if forloop.counter &lt; 11 %}
+                                  {% if forloop.counter == 1 %}
+                                  &lt;li class=&quot;active&quot;&gt; &lt;span class=&quot;num num1&quot;&gt;{{ forloop.counter }}&lt;/span&gt;
+        {% elif forloop.counter &lt;= 3 %}
+                                   &lt;li &gt;&lt;span class=&quot;num num1&quot;&gt;{{ forloop.counter }}&lt;/span&gt;
+        {% else %}
+        &lt;li &gt;&lt;span class=&quot;num&quot;&gt;{{ forloop.counter }}&lt;/span&gt;
+
+            {% endif %}
+            &lt;div&gt; &lt;a class=&quot;list_name&quot; href=&quot;&quot;&gt;{{ book.book_name }}&lt;/a&gt;
+                &lt;dl class=&quot;list_con clearfix&quot;&gt;
+                    &lt;dt&gt;&lt;a href=&quot;{% url 'book:bookdetails' %}?id={{ book.id }}&quot;&gt;&lt;img src=&quot;/static/book_pic/{{ book.picture }}&quot;&gt;&lt;/a&gt;&lt;/dt&gt;
+                    &lt;dd&gt;
+                        &lt;p class=&quot;name&quot;&gt;&lt;a href=&quot;{% url 'book:bookdetails' %}?id={{ book.id }}&quot;&gt;{{ book.author }}&lt;/a&gt;&lt;/p&gt;
+                        &lt;b&gt;￥{{ book.new_price }}&lt;/b&gt;&lt;em&gt;￥{{ book.old_price }}&lt;/em&gt;&lt;a class=&quot;pl&quot; href=&quot;#&quot;&gt;销售量{{ book.sales }}&lt;/a&gt;&lt;/dd&gt;
+                &lt;/dl&gt;
+            &lt;/div&gt;
+        &lt;/li&gt;
+        {% endif %}
+        {% endfor %}
+    &lt;/ul&gt;
+&lt;/div&gt;
+</code></pre>
+<h2>四.图书的详情和图书列表</h2>
+<h3>book模块</h3>
+<pre><code class="language-python">def booklist(request):
+    cate1 = request.GET.get(&quot;cate1&quot;)  # 获取一级标签的id
+    cate2 = request.GET.get(&quot;cate2&quot;)  # 获取二级标签的id
+    cates1 = TCategory.objects.filter(level=1)  # 一级标签
+    cates2 = TCategory.objects.filter(level=2)  # 二级标签
+    # #根据标签id获取其model对象
+    # title1 = TCategory.objects.filter(pk=cate1)
+    # title2 = TCategory.objects.filter(pk=cate2)[0]
+    # print(title2.category_id,6545645645646)
+    if cate1 and cate1 != 'None':
+        # 获取到属于一级标题下二级标题的所有书籍
+        paginator = Paginator(TBook.objects.filter(category__parent_id=cate1), per_page=3)
+    else:
+        paginator = Paginator(TBook.objects.filter(category_id=cate2), per_page=3)
+    # 实现分页
+    num = request.GET.get(&quot;num&quot;, 1)
+    page = paginator.page(num)
+    # 通过cookice判断是否免登陆状态
+    user_name = request.COOKIES.get('txtUsername')
+    user_pwd = request.COOKIES.get('txtPassword')
+    res = TUser.objects.filter(user_name=user_name, user_pwd=user_pwd)
+    if res:
+        return render(request, 'book/booklist.html', {&quot;user_name&quot;:user_name,&quot;cates1&quot;: cates1, &quot;cates2&quot;: cates2,&quot;page&quot;: page,&quot;cate1&quot;:cate1,&quot;cate2&quot;:cate2})
+    return render(request, 'book/booklist.html', {&quot;cates1&quot;: cates1, &quot;cates2&quot;: cates2,&quot;page&quot;: page,&quot;cate1&quot;:cate1,&quot;cate2&quot;:cate2})
+
+
+def bookdetails(request):
+    id = request.GET.get(&quot;id&quot;)  # 获取前端返回的图书id
+    book = TBook.objects.filter(pk=id)[0]  # 根据id查询到书的信息
+    # discount 折扣计算返回给前端
+    discount = round((book.new_price / book.old_price * 10), 2)
+    # 通过cookice判断是否免登陆状态
+    user_name = request.COOKIES.get('txtUsername')
+    user_pwd = request.COOKIES.get('txtPassword')
+    res = TUser.objects.filter(user_name=user_name, user_pwd=user_pwd)
+    if res:
+        return render(request, 'book/bookdetails.html', {&quot;user_name&quot;:user_name,&quot;book&quot;: book, &quot;discount&quot;: discount})
+    return render(request, 'book/bookdetails.html', {&quot;book&quot;: book, &quot;discount&quot;: discount})
+
+</code></pre>
+<h3>booklist.html</h3>
+<pre><code class="language-html">&lt;div class=&quot;con flq_body&quot; &gt;
+    {% for cate1 in cates1 %}
+    &lt;div class=&quot;level_one&quot; &gt;
+        &lt;dl class=&quot;con primary_dl&quot; &gt;
+            &lt;dt class=&quot;con &quot; name=&quot;m403752_pid5367_t10276&quot;&gt;&lt;a href=&quot;{% url 'book:booklist' %}?cate1={{ cate1.id }}&quot;&gt;&lt;span&gt;{{ cate1.category_id }}&lt;/span&gt;&lt;/a&gt;&lt;/dt&gt;
+            &lt;dd class=&quot;con sec_cate dd_level1&quot; &gt;
+                {% for cate2 in cates2 %}
+                {% if cate2.parent_id == cate1.id %}
+                &lt;a  href=&quot;{% url 'book:booklist' %}?cate2={{ cate2.id }}&quot; target=&quot;_blank&quot; title=&quot;{{ cate2.category_id }}&quot; class=&quot;title1&quot; &gt; {{ cate2.category_id }} &lt;/a&gt;
+                {% endif %}
+                {% endfor %}
+            &lt;/dd&gt;
+        &lt;/dl&gt;
+    &lt;/div&gt;
+    {% endfor %}
+&lt;/div&gt;
+
+
+&lt;div class=&quot;data&quot; name=&quot;Fy&quot;&gt;共&lt;span&gt;{{ page.paginator.count }}&lt;/span&gt;个商品
+    {% if page.has_previous %}
+    &lt;a href=&quot;{% url 'book:booklist' %}?num={{ page.previous_page_number }}&amp;cate1={{ cate1 }}&amp;cate2={{ cate2 }}&quot; class=&quot;arrow_l arrow_l_on&quot;&gt;&lt;/a&gt;
+    {% else %}
+    &lt;a class=&quot;arrow_l &quot;&gt;&lt;/a&gt;
+    {% endif %}
+    &lt;span class=&quot;or&quot;&gt;{{ page.number }}&lt;/span&gt;
+    &lt;span&gt;/{{ page.paginator.num_pages }}&lt;/span&gt;
+    {% if page.has_next %}
+    &lt;a href=&quot;{% url 'book:booklist' %}?num={{ page.next_page_number }}&amp;cate1={{ cate1 }}&amp;cate2={{ cate2 }}&quot; class=&quot;arrow_r arrow_r_on&quot;&gt;&lt;/a&gt;
+    {% else %}
+    &lt;a class=&quot;arrow_r &quot; &gt;&lt;/a&gt;
+    {% endif %}
+&lt;/div&gt;
+
+
+{% for book in page.object_list %}
+&lt;li class=&quot;line1&quot; id=&quot;23668351&quot;&gt;
+    &lt;div class=&quot;inner&quot;&gt; &lt;a title=&quot; {{ book.book_name }} &quot; class=&quot;pic&quot; href=&quot;{% url 'book:bookdetails' %}?id={{ book.id }}&quot; target=&quot;_blank&quot;&gt;&lt;img src=&quot;/static/book_pic/{{ book.picture }}&quot; alt=&quot; {{ book.book_name }} &quot;&gt;&lt;/a&gt;
+        &lt;p class=&quot;name&quot;&gt;&lt;a title=&quot; {{ book.book_name }} &quot; href=&quot;{% url 'book:bookdetails' %}?id={{ book.id }}&quot; target=&quot;_blank&quot;&gt; {{ book.book_name }} &lt;/a&gt;&lt;/p&gt;
+        &lt;p class=&quot;star&quot;&gt;&lt;span class=&quot;level&quot;&gt;&lt;span style=&quot;width: 100%;&quot;&gt;&lt;/span&gt;&lt;/span&gt;&lt;a href=&quot;#&quot; target=&quot;_blank&quot; name=&quot;P_pl&quot;&gt;{{ book.sales }}销售量&lt;/a&gt;&lt;/p&gt;
+        &lt;div class=&quot;publisher_info&quot;&gt;
+            &lt;p class=&quot;author&quot;&gt;&lt;span&gt;&lt;/span&gt;&lt;a href=&quot;#&quot; name=&quot;P_zz&quot; title=&quot;{{ book.author }}&quot;&gt;{{ book.author }}&lt;/a&gt;&lt;/p&gt;
+            &lt;p class=&quot;publishing_time&quot;&gt;&lt;span&gt;&lt;/span&gt;/ {{ book.publish_time  }} &lt;/p&gt;
+            &lt;p class=&quot;publishing&quot;&gt;&lt;span&gt;&lt;/span&gt;/ &lt;a href=&quot;#&quot; name=&quot;P_cbs&quot; title=&quot;{{ book.publish }}&quot;&gt;{{ book.publish }}&lt;/a&gt;&lt;/p&gt;
+        &lt;/div&gt;
+        &lt;p class=&quot;detail&quot;&gt;
+            {{ book.content_introduction }}
+        &lt;p class=&quot;dang&quot; style=&quot;display: block;&quot;&gt;当当自营&lt;/p&gt;
+        &lt;p class=&quot;buy_button&quot;&gt;&lt;a class=&quot;listbtn_info&quot; name=&quot;area_buy&quot; dd_name=&quot;查看详情&quot; href=&quot;{% url 'book:bookdetails' %}?id={{ book.id }}&quot; &gt;查看详情&lt;/a&gt;&lt;/p&gt;
+        &lt;p class=&quot;price&quot;&gt; &lt;span class=&quot;price_n&quot;&gt;￥{{ book.new_price }}&lt;/span&gt;&lt;a style=&quot;color: #878787;text-decoration:none;&quot;&gt;定价：&lt;/a&gt;&lt;span class=&quot;price_r&quot;&gt;￥{{ book.old_price }}&lt;/span&gt;(&lt;span class=&quot;price_s&quot;&gt;{{ book.discount }}折&lt;/span&gt;)&lt;/p&gt;
+        &lt;div class=&quot;ebook_buy&quot;&gt;
+            &lt;p class=&quot;buy_button&quot;&gt;
+                &lt;a class=&quot;listbtn_buy&quot; id=&quot;A13&quot; id1=&quot;{{ book.id }}&quot; dd_name=&quot;加入购物车&quot; href=&quot;javascript:void (0);&quot; class=&quot;buy_book&quot; name=&quot;Buy&quot;&gt;&lt;/a&gt;&lt;/p&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+&lt;/li&gt;
+{% endfor %}
+
+
+&lt;ul class=&quot;paging&quot; name=&quot;Fy&quot;&gt;
+    &lt;li class=&quot;next&quot;&gt;
+        {% if page.has_previous %}
+        &lt;a href=&quot;{% url 'book:booklist' %}?num={{ page.previous_page_number }}&amp;cate1={{ cate1 }}&amp;cate2={{ cate2 }}&quot;&gt;
+            上一页&lt;/a&gt;
+        {% endif %}&lt;/li&gt;
+    {% for foo in page.paginator.page_range %}
+    {% if foo == page.number %}
+    &lt;li&gt;&lt;a href=&quot;{% url 'book:booklist' %}?num={{ foo }}&amp;cate1={{ cate1 }}&amp;cate2={{ cate2 }}&quot;
+           class=&quot;current&quot;&gt;{{ foo }}&lt;/a&gt;&lt;/li&gt;
+    {% else %}
+    &lt;li&gt;&lt;a href=&quot;{% url 'book:booklist' %}?num={{ foo }}&amp;cate1={{ cate1 }}&amp;cate2={{ cate2 }}&quot;
+           class=&quot;null&quot;&gt;{{ foo }}&lt;/a&gt;&lt;/li&gt;
+    {% endif %}
+    {% endfor %}
+    &lt;li&gt;&lt;span&gt;...&lt;span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/li&gt;
+    &lt;li class=&quot;next&quot;&gt;
+        {% if page.has_next %}
+        &lt;a href=&quot;{% url 'book:booklist' %}?num={{ page.next_page_number }}&amp;cate1={{ cate1 }}&amp;cate2={{ cate2 }}&quot;&gt;
+            下一页&lt;/a&gt;
+        {% endif %}&lt;/li&gt;
+    &lt;/li&gt;
+&lt;li class=&quot;page_input&quot;&gt;&lt;span&gt;共{{ page.paginator.num_pages }}页 到第&lt;/span&gt;
+    &lt;input id=&quot;t__cp&quot; type=&quot;text&quot; class=&quot;number&quot; name=&quot;num&quot; value=&quot;{{ page.number }}&quot;&gt;
+    &lt;span&gt;页&lt;/span&gt;
+    &lt;input class=&quot;button&quot; id=&quot;click_get_page&quot; value=&quot;确定&quot; type=&quot;button&quot; onclick=&quot;f()&quot;&gt;
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;script type=&quot;text/javascript&quot;&gt;
+    function f() {
+        num = $('#t__cp').val();
+        console.log(num);
+        if (num &lt; 1) {
+            alert('超出下限')
+        } else if (num &gt; {{ page.paginator.num_pages }}) {
+            alert('超出上限')
+        } else {
+            location.href = '{% url 'book:booklist' %}?cate1={{ cate1 }}&amp;cate2={{ cate2 }}&amp;num=' + num
+        }
+    }
+&lt;/script&gt;
+</code></pre>
+<h2>五.登录和注册</h2>
+<pre><code class="language-python">def regist(request):
+    url = request.GET.get('url')
+    print(url)
+    return render(request, 'user/register.html', {&quot;url&quot;: url})
+def login(request):
+    # 判断是否有登录状态
+    user_name = request.COOKIES.get('txtUsername')
+    user_pwd = request.COOKIES.get('txtPassword')
+    url = request.GET.get('url')
+    print(url, 22222)
+    if url == None:
+        url = &quot;http://127.0.0.1:8000/index/&quot;
+    req = TUser.objects.filter(user_name=user_name, user_pwd=user_pwd)
+    if req:
+        request.session['login'] = 'ok'
+        return render(request, 'user/login.html', {&quot;txtUsername&quot;: user_name, &quot;txtPassword&quot;: user_pwd, 'url': url})
+    return render(request, 'user/login.html')
+def regist_ok(request):
+    url = request.GET.get('url')
+    print(url)
+    txt_username = request.GET.get(&quot;txt_username&quot;)
+    return render(request, 'user/register ok.html', {&quot;txt_username&quot;: txt_username, &quot;url&quot;: url})
+# 生成验证码
+def getCaptcha(request):
+    # 生成img对象
+    img = ImageCaptcha()
+    code = random.sample(string.ascii_uppercase + string.ascii_lowercase + string.digits, 4)
+    # 拼接字符,通过session传递验证码
+    random_code = ''.join(code)
+    request.session['code'] = random_code
+    # 生成验证码图片
+    data = img.generate(random_code)
+    return HttpResponse(data, 'image/png')
+
+# 验证码校验
+def check_code(request):
+    txt_vcode = request.POST.get(&quot;txt_vcode&quot;)  # 验证码
+    code = request.session['code']
+    print(code)
+    if code.lower() == txt_vcode.lower():
+        return JsonResponse({&quot;msg&quot;: &quot;验证码正确&quot;, &quot;error&quot;: 0})
+    return JsonResponse({&quot;msg&quot;: &quot;验证码错误&quot;, &quot;error&quot;: 1})
+
+def regist_logic(request):
+    url = request.GET.get('url')
+    print(url)
+    txt_username = request.POST.get(&quot;txt_username&quot;)
+    txt_password = request.POST.get(&quot;txt_password&quot;)
+    txt_repassword = request.POST.get(&quot;txt_repassword&quot;)
+    txt_vcode = request.POST.get(&quot;txt_vcode&quot;)  # 验证码
+    chb_agreement = request.POST.get(&quot;chb_agreement&quot;)  # 霸王条款
+    code = request.session['code']
+    try:
+        with transaction.atomic():
+            if txt_username == '' or txt_password == '' or txt_repassword == '' or txt_vcode == '':
+                10 / 0
+            if code.lower() == txt_vcode.lower():
+                res = TUser.objects.filter(user_name=txt_username)
+                if res:
+                    return JsonResponse({&quot;msg&quot;: &quot;用户已存在&quot;, &quot;error&quot;: 0})
+                elif txt_password == txt_repassword:
+                    resp = JsonResponse({&quot;msg&quot;: &quot;创建成功&quot;, &quot;error&quot;: 1, &quot;url&quot;: url})
+                    TUser.objects.create(user_name=txt_username, user_pwd=txt_password)
+                    resp.set_cookie('txtUsername', txt_username, max_age=7 * 24 * 3600)
+                    resp.set_cookie('txtPassword', txt_password, max_age=7 * 24 * 3600)
+                    return resp
+                else:
+                    return JsonResponse({&quot;msg&quot;: &quot;两次密码不一致&quot;, &quot;error&quot;: 2})
+            return JsonResponse({&quot;msg&quot;: &quot;验证码错误&quot;, &quot;error&quot;: 3})
+    except Exception as e:
+        traceback.print_exc()
+        print(e)
+        return JsonResponse({&quot;msg&quot;: &quot;输入数据非法&quot;, &quot;error&quot;: 4})
+# 检查用户名
+def check_username(request):
+    txtUsername = request.GET.get(&quot;txtUsername&quot;)
+    print(txtUsername, &quot;检查用户名是否存在&quot;)
+    res = TUser.objects.filter(user_name=txtUsername)
+    if res:
+        return JsonResponse({&quot;msg&quot;: &quot;用户名存在&quot;, &quot;error&quot;: 0})
+    return JsonResponse({&quot;msg&quot;: &quot;该用户名不存在请检查!&quot;, &quot;error&quot;: 1})
+
+def login_logic(request):
+    txtUsername = request.POST.get(&quot;txtUsername&quot;)
+    txtPassword = request.POST.get(&quot;txtPassword&quot;)
+    txtVerifyCode = request.POST.get(&quot;txtVerifyCode&quot;)
+    code = request.session['code']
+    url = request.GET.get('url')
+    autologin = request.POST.get(&quot;autologin&quot;)  # 是否勾选免登录
+    try:
+        if txtUsername == '' or txtPassword == '' or txtVerifyCode == '':
+            10 / 0
+        if code.lower() == txtVerifyCode.lower():
+            res = TUser.objects.filter(user_name=txtUsername, user_pwd=txtPassword)
+            if res:
+                request.session['login'] = 'ok'
+                resp = JsonResponse({&quot;msg&quot;: &quot;登陆成功!&quot;, &quot;error&quot;: 0, &quot;url&quot;: url})
+                if autologin:
+                    resp.set_cookie('txtUsername', txtUsername, max_age=7 * 24 * 3600)
+                    resp.set_cookie('txtPassword', txtPassword, max_age=7 * 24 * 3600)
+                return resp
+            else:
+                return JsonResponse({&quot;msg&quot;: &quot;用户名或密码错误!&quot;, &quot;error&quot;: 1})
+        else:
+            return JsonResponse({&quot;msg&quot;: &quot;验证码错误&quot;, &quot;erro&quot;: 2})
+    except Exception as e:
+        print(e)
+        traceback.print_exc()
+        return JsonResponse({&quot;msg&quot;: &quot;请输入有效数据&quot;, &quot;error&quot;: 3})
+# 退出登陆状态,删除session
+def exit(request):
+    username = request.GET.get(&quot;username&quot;)  # 获取到需要退出的用户名
+    request.session.flush()
+    resp = JsonResponse({&quot;msg&quot;: &quot;退出成功!&quot;, &quot;error&quot;: 0})
+    resp.delete_cookie('txtUsername')
+    resp.delete_cookie('txtPassword')
+    if username:
+        return resp
+    else:
+        return JsonResponse({&quot;msg&quot;: &quot;发生错误!&quot;, &quot;error&quot;: 1})
+</code></pre>
+<h3>regist.javascript</h3>
+<pre><code class="language-javascript">&lt;script src=&quot;/static/js/jquery.1.4.2-min.js&quot;&gt;&lt;/script&gt;
+&lt;script type=&quot;text/javascript&quot;&gt;
+    {# 验证码刷新 #}
+     $(function () {
+         $(&quot;#vcodeImgBtn&quot;).click(function () {
+             $(&quot;#imgVcode&quot;)[0].src = &quot;{% url 'user:getCaptcha' %}?&quot;+new Date().getTime();
+         });
+         $(&quot;#imgVcode&quot;).click(function () {
+             $(&quot;#imgVcode&quot;)[0].src = &quot;{% url 'user:getCaptcha' %}?&quot;+new Date().getTime();
+         });
+
+         {#table下的所有的收入框失焦验证信息#}
+         $('#txt_username').blur(function () {
+             var re_phone = /^1[34578]\d{9}$/;
+             var re_email = /^[a-zA-Z0-9_-]+@([a-zA-Z0-9_-])+\.[A-Za-z]{2,3}/;
+             if (re_phone.test($(&quot;#txt_username&quot;).val()) || re_email.test($(&quot;#txt_username&quot;).val())) {
+                 $(&quot;#spn_username_ok&quot;).css('display','inline-block');
+                 $(&quot;#spn_username_ok&quot;).attr('class','icon_yes');
+                 $(&quot;#spn_username_ok&quot;).html('');
+                 return true
+             }else {
+                 $(&quot;#spn_username_ok&quot;).css('display','inline-block');
+                 $(&quot;#spn_username_ok&quot;).attr('class','');
+                 $(&quot;#spn_username_ok&quot;).html('请检查手机号或邮箱的格式！');
+                 return false
+             }
+         });
+
+          {# 密码强弱 #}
+          $('#txt_password').blur(function () {
+              var re_medium = /^.*(?=.{6,})(?=.*\d)(?=.*[A-Za-z]).*$/;
+              var re_week = /^.*(?=.{6,})(?=.*\d).*$|^.*(?=.{6,})(?=.*[A-Za-z]).*$/;
+              var re_strong = /^.*(?=.{6,})(?=.*\d)(?=.*[A-Za-z])(?=.*[!@#$%^&amp;*?]).*$/;
+              var pwd = $(&quot;#txt_password&quot;).val();
+              if (pwd.length &lt; 6){
+                  $(&quot;#spn_epassword_ok&quot;).css('display','none');
+                  $(&quot;#spn_epassword_ok&quot;).attr('class','icon_wrong');
+                  $(&quot;#spnPwdStrong2&quot;).css('display','none');
+                  $(&quot;#spnPwdStrong1&quot;).css('display','none');
+                  $(&quot;#spnPwdStrong3&quot;).css('display','none');
+                  $(&quot;#J_tipPassword&quot;).html(&quot;密码长度小于6位&quot;)
+                  return false
+              } else if (re_strong.test(pwd)) {
+                  $(&quot;#spnPwdStrong3&quot;).css('display', 'inline-block');
+                  $(&quot;#spnPwdStrong2&quot;).css('display','none');
+                  $(&quot;#spnPwdStrong1&quot;).css('display','none');
+                  $(&quot;#J_tipPassword&quot;).html('');
+                  $(&quot;#spn_epassword_ok&quot;).css('display', 'inline-block');
+                  $(&quot;#spn_epassword_ok&quot;).attr('class', 'icon_yes');
+                  return true
+              }else if (re_medium.test(pwd)) {
+                  $(&quot;#spnPwdStrong2&quot;).css('display','inline-block');
+                  $(&quot;#spnPwdStrong1&quot;).css('display','none');
+                  $(&quot;#spnPwdStrong3&quot;).css('display','none');
+                  $(&quot;#J_tipPassword&quot;).html('');
+                  $(&quot;#spn_epassword_ok&quot;).css('display','inline-block');
+                  $(&quot;#spn_epassword_ok&quot;).attr('class','icon_yes');
+                  return true
+              }else if (re_week.test(pwd)){
+                  $(&quot;#spnPwdStrong1&quot;).css('display','inline-block');
+                  $(&quot;#spnPwdStrong2&quot;).css('display','none');
+                  $(&quot;#spnPwdStrong3&quot;).css('display','none');
+                  $(&quot;#J_tipPassword&quot;).html('');
+                  $(&quot;#spn_epassword_ok&quot;).css('display','inline-block');
+                  $(&quot;#spn_epassword_ok&quot;).attr('class','icon_yes');
+                  return true
+              }
+          });
+
+           {# 检验密码 #}
+           $(&quot;#txt_repassword&quot;).blur(function () {
+               var pwd = $(&quot;#txt_password&quot;).val();
+               var repwd = $(&quot;#txt_repassword&quot;).val();
+               if (repwd==pwd &amp;&amp; repwd !==''){
+                   $(&quot;#spn_repassword_ok&quot;).css('display','inline-block');
+                   $(&quot;#spn_repassword_ok&quot;).attr('class','icon_yes');
+                   return true
+               }else {
+                   $(&quot;#spn_repassword_ok&quot;).css('display','inline-block');
+                   $(&quot;#spn_repassword_ok&quot;).attr('class','icon_wrong');
+                   return false
+               }
+           });
+
+            {# 验证码校验 #}
+            $(&quot;#txt_vcode&quot;).blur(function () {
+                $.ajax({
+                    type: &quot;post&quot;,
+                    url: &quot;{% url 'user:check_code' %}&quot;,
+                    data: &quot;txt_vcode=&quot;+$(&quot;#txt_vcode&quot;).val()+&quot;&amp;csrfmiddlewaretoken={{ csrf_token }}&quot;,
+                    success: function (msg) {
+                        console.log(msg);
+                        if (msg.error == 1) {
+                            console.log('验证码错误');
+                            $(&quot;#spn_vcode_ok&quot;).css('display','inline-block');
+                            $(&quot;#spn_vcode_ok&quot;).attr('class','icon_wrong pin_i');
+                            $(&quot;#J_tipVcode&quot;).html('验证码输入不正确!');
+                            return false
+                        }else {
+                            console.log('验证码正确');
+                            $(&quot;#spn_vcode_ok&quot;).css('display','inline-block');
+                            $(&quot;#spn_vcode_ok&quot;).attr('class','icon_yes pin_i');
+                            $(&quot;#J_tipVcode&quot;).html('');
+                            return true
+                        }
+                    }
+                });
+            });
+
+         {# 霸王条款 #}
+         $(&quot;#J_submitRegister&quot;).click(function () {
+             var chb_agreement = $(&quot;#chb_agreement&quot;);
+             if (chb_agreement.attr('checked')){
+                 $.ajax({
+                     type: &quot;POST&quot;,
+                     url: &quot;{% url 'user:regist_logic' %}&quot;,
+                     data: &quot;txt_username=&quot;+$(&quot;#txt_username&quot;).val() +&quot;&amp;txt_password=&quot;+$(&quot;#txt_password&quot;).val()+&quot;&amp;txt_repassword=&quot;+$(&quot;#txt_repassword&quot;).val()+&quot;&amp;txt_vcode=&quot;+$(&quot;#txt_vcode&quot;).val()+&quot;&amp;chb_agreement=&quot;+$(&quot;#chb_agreement&quot;).val()+&quot;&amp;csrfmiddlewaretoken={{ csrf_token }}&quot;,
+                     success:function (msg) {
+                         console.log(msg);
+                         if (msg.error == 0){
+                             $(&quot;#J_tipUsername&quot;)[0].innerHTML='此手机号已注册，请更换其它手机号，或使用该&lt;a href=&quot;{% url 'user:login' %}&quot; name=&quot;mobile_login _link&quot; class=&quot;more&quot;&gt;手机号登录&lt;/a&gt;'
+                         }else if (msg.error == 1){
+                             location.href = &quot;{% url 'user:regist_ok' %}?txt_username=&quot;+$(&quot;#txt_username&quot;).val();
+                         }else if (msg.error == 2){
+                             $(&quot;#J_tipSurePassword&quot;)[0].innerHTML='两次密码验证不一致,请重新输入!'
+                         }else if (msg.error == 3){
+                             $(&quot;#J_tipVcode&quot;)[0].innerHTML = '验证码验证不正确'
+                         }else if (msg.error == 4){
+                             alert(msg.msg)
+                         }
+                     }
+                 })
+             }else {
+                 alert('请阅读并同意本网站协议!')
+             }
+         })
+         });
+         &lt;/script&gt;
+</code></pre>
+<h4>login.javascript</h4>
+<pre><code class="language-javascript">&lt;script type=&quot;text/javascript&quot;&gt;
+    $(function () {
+    $(&quot;#imgVcode&quot;).click(function () {
+        $(&quot;#imgVcode&quot;)[0].src = &quot;{% url 'user:getCaptcha' %}?&quot;+new Date().getTime();
+    });
+    $(&quot;#vcodeImgBtn&quot;).click(function () {
+        $(&quot;#imgVcode&quot;)[0].src = &quot;{% url 'user:getCaptcha' %}?&quot;+new Date().getTime();
+    });
+    {# 校验登录名是否为邮箱或者手机号 #}
+    $('#txtUsername').blur(function () {
+        var re_phone = /^1[34578]\d{9}$/;
+        var re_email = /^[a-zA-Z0-9_-]+@([a-zA-Z0-9_-])+\.[A-Za-z]{2,3}/;
+        var txtUsername = $(&quot;#txtUsername&quot;).val();
+        if (re_phone.test(txtUsername) || re_email.test(txtUsername)) {
+            $(&quot;#liDivErrorMessage&quot;).css('display','none');
+            $.ajax({
+                type: &quot;get&quot;,
+                url: &quot;{% url 'user:check_username' %}&quot;,
+                data: &quot;txtUsername=&quot;+$(&quot;#txtUsername&quot;).val(),
+                success: function (msg) {
+                    console.log(msg,'判断用户是否存在');
+                    if (msg.error == 0){
+                        $(&quot;#liDivErrorMessage&quot;).css('display','none');
+                    }else {
+                        $(&quot;#liDivErrorMessage&quot;).css('display','inline-block');
+                        $(&quot;#liDivErrorMessage&quot;).html(msg.msg)
+                    }
+                }
+            });
+        }else {
+            $(&quot;#liDivErrorMessage&quot;).css('display','inline-block');
+            $(&quot;#liDivErrorMessage&quot;).html(&quot;请输入邮箱/昵称/手机号码&quot;)
+        }
+    });
+     {# 密码校验 #}
+     $(&quot;#txtPassword&quot;).blur(function () {
+         var re_week = /^.*(?=.{6,})(?=.*\d).*$|^.*(?=.{6,})(?=.*[A-Za-z]).*$/;
+         var txtPassword = $(&quot;#txtPassword&quot;).val();
+         if (re_week.test(txtPassword)){
+             $(&quot;#login_password_error&quot;).css('display','none');
+         }else {
+             $(&quot;#login_password_error&quot;).css('display','inline-block');
+         }
+     });
+      {# 验证码校验 #}
+      $(&quot;#txtVerifyCode&quot;).blur(function () {
+          $.ajax({
+              type: &quot;post&quot;,
+              url: &quot;{% url 'user:check_code' %}&quot;,
+              data: &quot;txt_vcode=&quot;+$(&quot;#txtVerifyCode&quot;).val()+&quot;&amp;csrfmiddlewaretoken={{ csrf_token }}&quot;,
+              success: function (msg) {
+                  if (msg.error == 1) {
+                      console.log('验证码错误');
+                      $(&quot;#vcode_mindstyle&quot;).html('验证码错误')
+                  }else {
+                      console.log('验证码正确');
+                      $(&quot;#vcode_mindstyle&quot;).html('')
+                  }
+              }
+          });
+      });
+       {# 七天免登录 #}
+       $(&quot;#autologin&quot;).click(function () {
+           var autologin = $(&quot;#autologin&quot;).attr('checked');
+           if (autologin){
+               console.log('免登录');
+               $(&quot;#s1&quot;).css(&quot;display&quot;,&quot;inline-block&quot;);
+               $(&quot;#s2&quot;).css(&quot;display&quot;,&quot;none&quot;);
+           }else {
+               console.log('需要登陆');
+               $(&quot;#s2&quot;).css(&quot;display&quot;,&quot;inline-block&quot;);
+               $(&quot;#s1&quot;).css(&quot;display&quot;,&quot;none&quot;);
+           }
+       });
+        {# 点击登录按钮 #}
+        $(&quot;#submitLoginBtn&quot;).click(function () {
+            $.ajax({
+                type: &quot;POST&quot;,
+                url: &quot;{% url 'user:login_logic' %}&quot;,
+                data: &quot;txtUsername=&quot;+$(&quot;#txtUsername&quot;).val()+&quot;&amp;txtPassword=&quot;+$(&quot;#txtPassword&quot;).val()+&quot;&amp;txtVerifyCode=&quot;+$(&quot;#txtVerifyCode&quot;).val()+&quot;&amp;autologin=&quot;+$(&quot;#autologin&quot;).val()+&quot;&amp;csrfmiddlewaretoken={{ csrf_token }}&quot;,
+                success:function (msg) {
+                    if (msg.error == 0){
+                        location.href = &quot;{{ url }}&quot;;
+                    }else if (msg.error == 1){
+                        alert(msg.msg)
+                    }else if (msg.error ==2){
+                        alert(msg.msg)
+                    }else if (msg.error == 3){
+                        alert(msg.msg)
+                    }
+                }
+            })
+        });
+         {# 注册跳转 #}
+         $(&quot;#J_loginToRegister&quot;).click(function () {
+             var url = location.href;
+             console.log(url);
+             location.href = &quot;{% url 'user:regist' %}?url=&quot;+url;
+         });
+         });
+         &lt;/script&gt;
+</code></pre>
+<h2>六.购物车实现以及订单实现</h2>
+<h4>通过构建购物车对象,实现添加,删除,修改,查询</h4>
+<pre><code class="language-python">import time,uuid,datetime
+from django.db import transaction
+from django.http import JsonResponse, HttpResponse
+from django.shortcuts import render, redirect
+from user.models import TCar, TBook, TUser, TOrder, TAddress, TOrderItem
+# Create your views here.
+# 面向对象实现购物车,方法:添加,删除,修改,查询
+class Book:
+    def __init__(self, id, count):
+        book = TBook.objects.get(pk=id)
+        self.id = id
+        self.count = count
+        self.new_price = book.new_price
+        self.picture = book.picture
+        self.book_name = book.book_name
+    def totalprice(self):
+        return round(float(self.new_price) * float(self.count), 2)
+class Car:
+    def __init__(self):
+        self.book_list = []  # 空列表
+        self.index = 0
+    def add_book(self, id, count=1):
+        book = self.get_book(id)  # 查询bookid是否存在
+        if book:
+            book.count = int(book.count) + int(count)  # 存在直接修改数量
+        else:  # 不存在创建book对象存放
+            book = Book(id=id, count=count)
+            self.book_list.append(book)
+    # 根据id查询某本书是否存在购物车
+    def get_book(self, id):
+        for book in self.book_list:
+            if book.id == id:
+                return book
+    # 根据id删除
+    def remove_book(self, id):
+        book = self.get_book(id)
+        self.book_list.remove(book)
+    def __iter__(self):
+        self.index = 0
+        return self
+    def __next__(self):
+        if self.index &lt; len(self.book_list):
+            item = self.book_list[self.index]
+            self.index += 1
+            return item
+        else:
+            raise StopIteration
+    def __len__(self):
+        return len(self.book_list)
+def rem_book(request):
+    book_id = request.GET.get(&quot;id&quot;)  # 书的id
+    car = request.session.get('car')
+    # 判断是否有登录状态
+    user_name = request.COOKIES.get('txtUsername')
+    user_pwd = request.COOKIES.get('txtPassword')
+    req = TUser.objects.filter(user_name=user_name, user_pwd=user_pwd)
+    if req:
+        id = TUser.objects.get(user_name=user_name)  # 用户id
+        try:
+            with transaction.atomic():
+                car = TCar.objects.filter(user_id=id)  # 用户的购物车
+                book_item = TCar.objects.get(book_id=book_id)  # 需要删除的book对象
+                print(book_item)
+                book_item.delete()
+                sum_price = 0
+                for i in car:
+                    sum_price += round(float(i.book.new_price) * float(i.count), 2)
+                    return JsonResponse({&quot;error&quot;: 0, &quot;msg&quot;: &quot;删除成功&quot;, &quot;sum_price&quot;: sum_price})
+                return JsonResponse({&quot;error&quot;: 1, &quot;msg&quot;: &quot;删除失败&quot;})
+        except Exception as e:
+            print(e)
+            return JsonResponse({&quot;error&quot;: 1, &quot;msg&quot;: &quot;删除失败&quot;})
+    else:
+        if car:
+            totalprice = 0
+            sum_price = 0
+            for i in car:
+                totalprice = round(float(i.new_price) * float(i.count), 2)
+                sum_price += round(float(i.new_price) * float(i.count), 2)
+            with transaction.atomic():
+                car.remove_book(book_id)
+            request.session['car'] = car
+            return JsonResponse({&quot;error&quot;: 0, &quot;msg&quot;: &quot;删除成功&quot;, &quot;sum_price&quot;: sum_price, &quot;totalprice&quot;: totalprice})
+        return JsonResponse({&quot;error&quot;: 1, &quot;msg&quot;: &quot;删除失败&quot;})
+
+def add_car(request):
+    book_id = request.GET.get(&quot;bookid&quot;)
+    book_num = request.GET.get(&quot;booknum&quot;)
+    book_num1 = request.GET.get(&quot;booknum1&quot;)  # 数量失焦的返回值
+    user_name = request.COOKIES.get('txtUsername')
+    user_pwd = request.COOKIES.get('txtPassword')
+    car = request.session.get('car')  # 存放的未登陆的car
+    # 判断是否有登录状态
+    req = TUser.objects.filter(user_name=user_name, user_pwd=user_pwd)
+    sum_price = 0
+    totalprice = 0
+    if req:
+        id = TUser.objects.get(user_name=user_name)  # 用户id
+        car = TCar.objects.filter(user_id=id)  # 用户的购物车
+        if car:
+            # 判断book是否存在
+            book_item = TCar.objects.filter(book_id=book_id)
+            if book_item:  # 存在book
+                if book_num1:  # 失焦直接赋值给count
+                    book_item[0].count = int(book_num1)
+                    book_item[0].save()
+                    totalprice = book_item[0].totalprice()
+                else:
+                    book_item[0].count += int(book_num)
+                    book_item[0].save()
+            else:
+                with transaction.atomic():
+                    TCar.objects.create(book_id=book_id, count=book_num, user_id=id.id)
+        else:
+            with transaction.atomic():
+                TCar.objects.create(book_id=book_id, count=book_num, user_id=id.id)
+        for i in car:
+            sum_price += round(float(i.book.new_price) * float(i.count), 2)
+        return JsonResponse({&quot;msg&quot;: &quot;添加购物车成功!快去看看吧!&quot;, &quot;error&quot;: 0, &quot;totalprice&quot;: totalprice, &quot;sum_price&quot;: sum_price})
+    else:
+        if car:
+            pass
+        else:
+            car = Car()
+        car.add_book(book_id, int(book_num))
+        request.session['car'] = car
+        sum_price = 0  # 总计
+        totalprice = 0  # 小计
+        for book in car.book_list:
+            if int(book.id) == int(book_id):
+                totalprice = round(float(book.new_price) * float(book.count), 2)
+            sum_price += round(float(book.new_price) * float(book.count), 2)
+        return JsonResponse({&quot;msg&quot;: &quot;添加购物车成功!快去看看吧!&quot;, &quot;error&quot;: 0, &quot;sum_price&quot;: sum_price, &quot;totalprice&quot;: totalprice})
+
+def car(request):
+    # 判断是否有登录状态
+    user_name = request.COOKIES.get('txtUsername')
+    user_pwd = request.COOKIES.get('txtPassword')
+    req = TUser.objects.filter(user_name=user_name, user_pwd=user_pwd)
+    car = request.session.get('car')  # 存放的未登陆的car
+    if req:
+        request.session['login'] = 'ok'
+        # 将session中的数据迁移到购物车表中，相同数据应该合并数量，同时还需要清空session
+        try:
+            with transaction.atomic():
+                id = TUser.objects.get(user_name=user_name)  # 用户id
+                if car:
+                    # 判断book是否存在
+                    for i in car:
+                        book_item = TCar.objects.filter(book_id=i.id)
+                        if book_item:
+                            book_item[0].count += int(i.count)
+                            book_item[0].save()
+                            print(i.id, i.count)
+                        else:
+                            with transaction.atomic():
+                                TCar.objects.create(book_id=i.id, count=i.count, user_id=id.id)
+                    request.session.flush()
+                else:
+                    with transaction.atomic():
+                        car = TCar.objects.filter(user_id=id)
+                    sum_price = 0  # 总计
+                    for i in car:
+                        sum_price += round(float(i.book.new_price) * float(i.count), 2)
+            return render(request, 'car/car.html',
+                          {&quot;car&quot;: car, &quot;sum_price&quot;: sum_price, &quot;user_name&quot;: user_name})
+        except Exception as e:
+            print(e)
+    else:
+        if car:
+            totalprice = 0
+            sum_price = 0  # 总计
+            for i in car:
+                totalprice = round(float(i.new_price) * float(i.count), 2)
+                sum_price += round(float(i.new_price) * float(i.count), 2)
+            return render(request, 'car/car.html',
+                          {&quot;car&quot;: car, &quot;totalprice&quot;: totalprice, &quot;sum_price&quot;: sum_price, })
+    return render(request, 'car/car.html')
+
+def order(request):
+    # 判断是否有登录状态
+    user_name = request.COOKIES.get('txtUsername')
+    user_pwd = request.COOKIES.get('txtPassword')
+    req = TUser.objects.filter(user_name=user_name, user_pwd=user_pwd)
+    sum_price = 0
+    if req:
+        id = TUser.objects.get(user_name=user_name)  # 用户id
+        car = TCar.objects.filter(user_id=id)
+        with transaction.atomic():
+            address = TAddress.objects.filter(user_id=id)
+        for i in car:
+            sum_price += round(float(i.book.new_price) * float(i.count), 2)
+        return render(request, &quot;car/indent.html&quot;,
+                      {&quot;address&quot;: address, &quot;car&quot;: car, &quot;sum_price&quot;: sum_price, &quot;user_name&quot;: user_name})
+    return redirect(&quot;user:login&quot;)
+
+
+def order_ok(request):
+    user_name = request.COOKIES.get('txtUsername')
+    id = TUser.objects.get(user_name=user_name)  # 用户id
+    car = TCar.objects.filter(user_id=id)  # 用户的car
+    sum_price = 0  # 总计
+    # 获取到提交订单的地址
+    address = request.GET.get(&quot;address&quot;)
+    address_id = TAddress.objects.filter(address=address)[0]
+    # 生成订单号
+    order_id = str(time.strftime('%Y%m%d%H%M%S', time.localtime(time.time()))) + str(time.time()).replace('.', '')[-7:]
+    create_time = datetime.datetime.now().strftime('%Y-%m-%d')
+    # 订单项
+    for i in car:
+        sum_price += round(float(i.book.new_price) * float(i.count), 2)
+    with transaction.atomic():
+        order = TOrder.objects.create(order_id=order_id, create_time=create_time, price=sum_price,
+                                      address_id=address_id.id,
+                                      user_id=id.id)
+
+    count = 0
+    for i in car:
+        with transaction.atomic():
+            order_item = TOrderItem.objects.create(count=i.count, book_id=i.id, order_id=order.id)
+        count += i.count
+        i.delete()
+    return render(request, 'car/indent ok.html',
+                  {&quot;user_name&quot;: user_name, &quot;order&quot;: order, &quot;count&quot;: count, &quot;order_item&quot;: order_item,
+                   &quot;address&quot;: address_id})
+
+
+def order_submit(request):
+    user_name = request.COOKIES.get('txtUsername')
+    id = TUser.objects.get(user_name=user_name)  # 用户
+    t_address = TAddress.objects.filter(user_id=id)  # 用户的地址
+
+    ship_man = request.POST.get(&quot;ship_man&quot;)
+    address = request.POST.get(&quot;address&quot;)
+    addr_mobile = request.POST.get(&quot;addr_mobile&quot;)
+    cellphone = request.POST.get(&quot;cellphone&quot;)
+    post = request.POST.get(&quot;post&quot;)
+
+    print(ship_man, address, addr_mobile, cellphone, post)
+    # 判断地址是否存在,不存在添加
+    if t_address[0].address == address:
+        return JsonResponse({&quot;msg&quot;: &quot;地址已经存在&quot;, &quot;error&quot;: 1})
+    else:
+        TAddress.objects.create(address=address, name=ship_man, post_code=post, cellphone=cellphone,
+                                addr_mobile=addr_mobile,
+                                user_id=id.id)
+    return JsonResponse({&quot;msg&quot;: &quot;订单生成&quot;, &quot;error&quot;: 0})
+
+</code></pre>
+<h4>car.Javascript</h4>
+<pre><code class="language-javascript">&lt;script type=&quot;text/javascript&quot;&gt;
+    $(function () {
+    {#修改数量以及价格#}
+    $(&quot;.num_del&quot;).click(function () {
+        var num1 = $(this).next().val();
+        var num2 = Number(num1) - 1;
+        if (num2 == 0){
+            alert(&quot;商品个数不能再减了!&quot;)
+        }else {
+            $(this).next().val(num2);
+            var price2  = $(this).parent().parent().prev().text();
+            var count = Number(price2) * num2;
+            $(this).parent().parent().next().text(count.toFixed(2))   //修改小计
+            $.ajax({
+                type:&quot;get&quot;,
+                url:&quot;{% url 'car:add_car' %}&quot;,
+                data: &quot;bookid=&quot;+$(this).next().attr('id1')+&quot;&amp;booknum=&quot;+(-1),
+                success: function (msg) {
+                    $(&quot;#payAmount&quot;).html(msg.sum_price.toFixed(2));
+                    $(&quot;#count&quot;).html(msg.sum_price.toFixed(2));
+                }
+            })
+        }
+    });
+     $(&quot;.num_add&quot;).click(function () {
+         var num1 = $(this).prev().val();
+         var num2 = Number(num1) + 1;
+         $(this).prev().val(num2);
+         var price2  = $(this).parent().parent().prev().text();
+         var count = Number(price2) * num2;
+         $(this).parent().parent().next().text(count.toFixed(2));
+         $.ajax({
+             type:&quot;get&quot;,
+             url:&quot;{% url 'car:add_car' %}&quot;,
+             data: &quot;bookid=&quot;+$(this).prev().attr('id1')+&quot;&amp;booknum=&quot;+1,
+             success: function (msg) {
+                 $(&quot;#payAmount&quot;).html(msg.sum_price.toFixed(2));
+                 $(&quot;#count&quot;).html(msg.sum_price.toFixed(2));
+             }
+         })
+     });
+     {#删除产品#}
+     $(&quot;.delete&quot;).click(function () {
+         var td = $(this).parent().parent().parent();
+         $.ajax({
+             type: &quot;get&quot;,
+             url: &quot;{% url 'car:rem_book' %}&quot;,
+             data: &quot;id=&quot;+$(this).attr('value'),
+             success: function (msg) {
+                 console.log(msg);
+                 if (msg.error == 0){
+                     alert(msg.msg);
+                     td.remove();
+                     $(&quot;#payAmount&quot;).html(msg.sum_price.toFixed(2));
+                     $(&quot;#count&quot;).html(msg.sum_price.toFixed(2));
+                 }else{
+                     td.remove();
+                     $(&quot;#payAmount&quot;).html(msg.sum_price.toFixed(2));
+                     $(&quot;#count&quot;).html(msg.sum_price.toFixed(2));
+                     alert(&quot;删除失败!&quot;)
+                 }
+             }
+         })
+     });
+      {# 输入框失焦 #}
+      $(&quot;.book_num&quot;).blur(function () {
+          var booknum= $(this).val();
+          var price = $(this).parent().parent().prev().text();
+          var totalprice = $(this).parent().parent().next().text();
+          console.log(totalprice);
+          totalprice = Number(booknum)* Number(price);
+          $(this).parent().parent().next().text(totalprice.toFixed(2));
+          if (booknum == parseInt(booknum) &amp;&amp; booknum &gt; 0){
+              $.ajax({
+                  type: &quot;get&quot;,
+                  url: &quot;{% url 'car:add_car' %}&quot;,
+                  data: &quot;booknum1=&quot;+$(this).val() + &quot;&amp;bookid=&quot;+$(this).attr('id1'),
+                  success: function (msg){
+                      console.log(msg);
+                      $(&quot;#payAmount&quot;).html(msg.sum_price.toFixed(2));
+                      $(&quot;#count&quot;).html(msg.sum_price.toFixed(2));
+                  }
+              })
+          }else {
+              alert(&quot;输入数据不合法&quot;)
+          }
+      });
+       {# 登陆跳转 #}
+       $(&quot;.login_link&quot;).click(function () {
+           var url = location.href;
+           console.log(url);
+           location.href= &quot;{% url 'user:login' %}?url=&quot;+url;
+       });
+        {# 注册跳转 #}
+        $(&quot;#regist&quot;).click(function () {
+            var url = location.href;
+            console.log(url);
+            location.href = &quot;{% url 'user:regist' %}?url=&quot;+url;
+        });
+         {# 退出 #}
+         $(&quot;#exit&quot;).click(function () {
+             var url = location.href;
+             $.ajax({
+                 type: 'get',
+                 url: &quot;{% url 'user:exit' %}&quot;,
+                 data: &quot;username=&quot;+$(this).attr('name'),
+                 success: function (msg) {
+                     console.log(msg);
+                     if (msg.error==0){
+                         alert(msg.msg);
+                         location.href = &quot;{% url 'car:car' %}&quot;
+                         $(&quot;.login_link&quot;)[0].innerHTML =' &lt;a class=&quot;login_link&quot; href=&quot;#&quot; &gt;登录&lt;/a&gt;'
+                     }else {
+                         alert(&quot;发生错误&quot;)
+                     }
+                 }
+             })
+         });
+         });
+         &lt;/script&gt;
+</code></pre>
+<h4>car.html</h4>
+<pre><code class="language-html">&lt;table width=&quot;100%&quot; border=&quot;0&quot; cellspacing=&quot;0&quot; cellpadding=&quot;0&quot;&gt;
+    {% if user_name %}
+    {% for foo in car %}
+    &lt;tbody data-stock=&quot;22388&quot; data-offline=&quot;false&quot; data-productid=&quot;24147882&quot; data-timestamp=&quot;1484488454000&quot; data-orderforspupormo=&quot;0&quot;&gt;
+        &lt;tr id=&quot;tr_424893864&quot; class=&quot;  &quot;&gt;
+            &lt;td class=&quot;row1&quot;&gt;
+                &lt;a href=&quot;javascript:void(0)&quot; data-item=&quot;424893864&quot; class=&quot;fn-product-check checknow check_on&quot;&gt;选中&lt;/a&gt; &lt;/td&gt;
+            &lt;td class=&quot;row_img&quot;&gt;
+                &lt;a href=&quot;{% url 'book:bookdetails' %}?id={{ foo.book.id }}&quot; target=&quot;_blank&quot; dd_name=&quot;查看详情&quot;&gt;
+                    &lt;img onmouseout=&quot;$(this).parent().next().hide()&quot; onmouseover=&quot;$(this).parent().next().show()&quot; src=&quot;/static/book_pic/{{ foo.book.picture }}&quot; width=&quot;80&quot; height=&quot;80&quot;&gt; &lt;/a&gt;
+                &lt;div style=&quot;display: none;&quot; class=&quot;img_big&quot;&gt;&lt;a href=&quot;/static/book_pic/{{ foo.book.picture }}&quot; dd_name=&quot;查看详情&quot; target=&quot;_blank&quot;&gt;
+                    &lt;img src=&quot;/static/book_pic/{{ foo.book.picture }}&quot;&gt;&lt;/a&gt;&lt;span class=&quot;arrow&quot;&gt;&lt;/span&gt;&lt;/div&gt; &lt;/td&gt;
+            &lt;td class=&quot;row_name&quot;&gt;
+                &lt;div class=&quot;name&quot;&gt;
+                    &lt;a href=&quot;{% url 'book:bookdetails' %}?id={{ foo.book.id }}&quot; title=&quot;{{ foo.book.name }}&quot; target=&quot;_blank&quot; dd_name=&quot;查看详情&quot; style=&quot;word-break:break-all;  word-wrap:break-word;&quot;&gt;{{ foo.book.book_name }}&lt;/a&gt;&lt;/div&gt; &lt;/td&gt;
+            &lt;td class=&quot;row3&quot;&gt;&lt;span id=&quot;price1&quot;&gt;{{ foo.book.new_price }}&lt;/span&gt;&lt;/td&gt;
+            &lt;td data-minbuy=&quot;0&quot; class=&quot;fn-count-tip row3 &quot;&gt;
+                &lt;span class=&quot;amount fn-updatecount &quot; data-value=&quot;1&quot;&gt;
+                    &lt;a class=&quot;num_del&quot; dd_name=&quot;减少数量&quot; href=&quot;javascript:void(0)&quot; &gt;-&lt;/a&gt;
+                    &lt;input id1=&quot;{{ foo.book.id }}&quot; class=&quot;book_num&quot; data-value=&quot;{{ foo.count }}&quot; value=&quot;{{ foo.count }}&quot; type=&quot;text&quot;&gt;
+                    &lt;a class=&quot;num_add&quot; dd_name=&quot;增加数量&quot; href=&quot;javascript:void(0)&quot; &gt;+&lt;/a&gt;&lt;/span&gt;&lt;/td&gt;
+            &lt;td class=&quot;row4&quot;&gt;&lt;span class=&quot;red&quot; class=&quot;price2&quot;&gt;{{ foo.totalprice  }}&lt;/span&gt;&lt;/td&gt;
+            &lt;td class=&quot;row5 &quot;&gt;
+                &lt;span&gt;
+                    &lt;a href=&quot;javascript:void(0)&quot; data-item=&quot;424893864&quot; class=&quot;fn-add-wish&quot; dd_name=&quot;加入收藏按钮&quot;&gt;移入收藏&lt;/a&gt;
+                &lt;/span&gt;
+                &lt;span&gt;
+                    &lt;a value =&quot;{{ foo.book.id }}&quot; class=&quot;delete&quot; href=&quot;javascript:void(0)&quot; data-item=&quot;424893864&quot; class=&quot;fn-remove-product&quot; dd_name=&quot;删除普通品&quot;&gt;删除&lt;/a&gt;&lt;/span&gt;&lt;/td&gt; &lt;/tr&gt;&lt;/tbody&gt;
+    {% endfor %}
+    {% else %}
+    {% for foo in car %}
+    &lt;tbody data-stock=&quot;22388&quot; data-offline=&quot;false&quot; data-productid=&quot;24147882&quot; data-timestamp=&quot;1484488454000&quot; data-orderforspupormo=&quot;0&quot;&gt;
+        &lt;tr id=&quot;tr_424893864&quot; class=&quot;  &quot;&gt;
+            &lt;td class=&quot;row1&quot;&gt;
+                &lt;a href=&quot;javascript:void(0)&quot; data-item=&quot;424893864&quot; class=&quot;fn-product-check checknow check_on&quot;&gt;选中&lt;/a&gt; &lt;/td&gt;
+            &lt;td class=&quot;row_img&quot;&gt;
+                &lt;a href=&quot;{% url 'book:bookdetails' %}?id={{ foo.id }}&quot; target=&quot;_blank&quot; dd_name=&quot;查看详情&quot;&gt;
+                    &lt;img onmouseout=&quot;$(this).parent().next().hide()&quot; onmouseover=&quot;$(this).parent().next().show()&quot; src=&quot;/static/book_pic/{{ foo.picture }}&quot; width=&quot;80&quot; height=&quot;80&quot;&gt; &lt;/a&gt;
+                &lt;div style=&quot;display: none;&quot; class=&quot;img_big&quot;&gt;&lt;a href=&quot;/static/book_pic/{{ foo.picture }}&quot; dd_name=&quot;查看详情&quot; target=&quot;_blank&quot;&gt;
+                    &lt;img src=&quot;/static/book_pic/{{ foo.picture }}&quot;&gt;&lt;/a&gt;&lt;span class=&quot;arrow&quot;&gt;&lt;/span&gt;&lt;/div&gt; &lt;/td&gt;
+            &lt;td class=&quot;row_name&quot;&gt;
+                &lt;div class=&quot;name&quot;&gt;
+                    &lt;a href=&quot;{% url 'book:bookdetails' %}?id={{ foo.id }}&quot; title=&quot;{{ foo.name }}&quot; target=&quot;_blank&quot; dd_name=&quot;查看详情&quot; style=&quot;word-break:break-all;  word-wrap:break-word;&quot;&gt;{{ foo.book_name }}&lt;/a&gt;&lt;/div&gt; &lt;/td&gt;
+            &lt;td class=&quot;row3&quot;&gt;&lt;span id=&quot;price1&quot;&gt;{{ foo.new_price }}&lt;/span&gt;&lt;/td&gt;
+            &lt;td data-minbuy=&quot;0&quot; class=&quot;fn-count-tip row3 &quot;&gt;
+                &lt;span class=&quot;amount fn-updatecount &quot; data-value=&quot;1&quot;&gt;
+                    &lt;a class=&quot;num_del&quot; dd_name=&quot;减少数量&quot; href=&quot;javascript:void(0)&quot; &gt;-&lt;/a&gt;
+                    &lt;input id1=&quot;{{ foo.id }}&quot; class=&quot;book_num&quot; data-value=&quot;{{ foo.count }}&quot; value=&quot;{{ foo.count }}&quot; type=&quot;text&quot;&gt;
+                    &lt;a class=&quot;num_add&quot; dd_name=&quot;增加数量&quot; href=&quot;javascript:void(0)&quot; &gt;+&lt;/a&gt;&lt;/span&gt;&lt;/td&gt;
+            &lt;td class=&quot;row4&quot;&gt;&lt;span class=&quot;red&quot; class=&quot;price2&quot;&gt;{{ foo.totalprice }}&lt;/span&gt;&lt;/td&gt;
+            &lt;td class=&quot;row5 &quot;&gt;
+                &lt;span&gt;
+                    &lt;a href=&quot;javascript:void(0)&quot; data-item=&quot;424893864&quot; class=&quot;fn-add-wish&quot; dd_name=&quot;加入收藏按钮&quot;&gt;移入收藏&lt;/a&gt;
+                &lt;/span&gt;
+                &lt;span&gt;
+                    &lt;a value =&quot;{{ foo.id }}&quot; class=&quot;delete&quot; href=&quot;javascript:void(0)&quot; data-item=&quot;424893864&quot; class=&quot;fn-remove-product&quot; dd_name=&quot;删除普通品&quot;&gt;删除&lt;/a&gt;&lt;/span&gt;&lt;/td&gt; &lt;/tr&gt;&lt;/tbody&gt;
+    {% endfor %}
+    {% endif %}
+    &lt;tfoot&gt;
+        &lt;tr class=&quot;total&quot;&gt;
+            &lt;td class=&quot;row1&quot;&gt;&amp;nbsp;&lt;/td&gt;
+            &lt;td class=&quot;row_img&quot;&gt;店铺合计&lt;/td&gt;
+            &lt;td colspan=&quot;2&quot;&gt;&amp;nbsp;&lt;/td&gt;
+            &lt;td colspan=&quot;3&quot; class=&quot;row4&quot;&gt;
+                &lt;span id=&quot;count&quot;class=&quot;red big ooline alignright&quot;&gt;¥{{ sum_price }}&lt;/span&gt;&lt;/td&gt; &lt;/tr&gt;&lt;/tfoot&gt;&lt;/table&gt;
+</code></pre>
+<h4>indent.Javascript</h4>
+<pre><code class="language-javascript">&lt;script type=&quot;text/javascript&quot;&gt;
+    $(function () {
+    var ship_man = $(&quot;#ship_man&quot;).val();
+    var addr_mobile = $(&quot;#phone&quot;).val();
+    var cellphone = $(&quot;#cellphone&quot;).val();
+    var post = $(&quot;#post&quot;).val();
+    var address = $(&quot;#address&quot;).val();
+    {# 退出 #}
+    $(&quot;#exit&quot;).click(function () {
+        $.ajax({
+            type: 'get',
+            url: &quot;{% url 'user:exit' %}&quot;,
+            data: &quot;username=&quot;+$(this).attr('name'),
+            success: function (msg) {
+                console.log(msg);
+                if (msg.error==0){
+                    alert(msg.msg);
+                    location.href = &quot;{% url 'index:index' %}&quot;
+                }else {
+                    alert(msg.msg)
+                }
+            }
+        })
+    });
+     {# 收货人校验 #}
+     $(&quot;#ship_man&quot;).blur(function () {
+         f4()
+     });
+      function f4() {
+          var ship_man = $(&quot;#ship_man&quot;).val();
+          console.log(ship_man);
+          if (ship_man == ''){
+              $(&quot;#spn_ship_man&quot;).css('display','inline-block')
+              return false
+          }else {
+              $(&quot;#spn_ship_man&quot;).css('display','none')
+              return true
+          }
+      }
+      {# 详细地址校验 #}
+      $(&quot;#address&quot;).blur(function () {
+          f3()
+      });
+       function f3() {
+           var address = $(&quot;#address&quot;).val();
+           var patrn = /.*省(.+)市.*/;
+           if (patrn.test(address)){
+               console.log(&quot;地址格式正确!&quot;);
+               $(&quot;#spn_ship_address&quot;).css('display','none');
+               return true
+           } else {
+               $(&quot;#spn_ship_address&quot;).css('display','inline-block');
+               return false
+           }
+       }
+       {# 邮箱校验 #}
+       $(&quot;#post&quot;).blur(function () {
+           f2()
+       });
+        function f2() {
+            var patrn = /^[a-zA-Z0-9 ]{3,12}$/;
+            var post = $(&quot;#post&quot;).val();
+            if (patrn.test(post)) {
+                console.log(&quot;邮政编码正确&quot;);
+                $(&quot;#spn_ship_post&quot;).css('display','none')
+                return true
+            }else {
+                $(&quot;#spn_ship_address&quot;).css('display','inline-block');
+                return false
+            }
+        }
+        {# 手机校验 #}
+        $(&quot;#cellphone&quot;).blur(function () {
+            f1()
+        });
+         function f1() {
+             var patrn = /^1[34578]\d{9}$/;
+             var cellphone = $(&quot;#cellphone&quot;).val();
+             var phone = $(&quot;#phone&quot;).val();
+             if (patrn.test(cellphone)){
+                 console.log(&quot;手机号输入正确!&quot;);
+                 $(&quot;#spn_ship_phone&quot;).css('display','none');
+                 return true
+             } else {
+                 console.log(&quot;手机号输入错误!&quot;);
+                 $(&quot;#spn_ship_phone&quot;).css('display','inline-block');
+                 return false
+             }
+         }
+         {# 固定电话校验 #}
+         $(&quot;#addr_mobile&quot;).blur(function () {
+             f();
+         });
+          function f() {
+              var patrn = /^(\+\d{1,3})(\s{1}[1-9]\d{1,2}\s{1})(\d{7,8})$/;
+              var addr_mobile = $(&quot;#addr_mobile&quot;).val();
+              if (patrn.test(addr_mobile)){
+                  console.log(&quot;固定电话格式正确&quot;);
+                  $(&quot;#spn_ship_phone&quot;).css('display','none');
+                  return true
+              } else {
+                  $(&quot;#spn_ship_phone&quot;).css('display','inline-block');
+                  return false
+              }
+          }
+          {# 提交订单 #}
+          $(&quot;#order_sumbit&quot;).click(function () {
+              var ship_man = $(&quot;#ship_man&quot;).val();
+              var addr_mobile = $(&quot;#phone&quot;).val();
+              var cellphone = $(&quot;#cellphone&quot;).val();
+              var post = $(&quot;#post&quot;).val();
+              var address = $(&quot;#address&quot;).val();
+              console.log(ship_man,addr_mobile)
+              if ((f1() &amp;&amp; f2() &amp;&amp; f3() &amp;&amp; f4()) || (f() &amp;&amp; f2() &amp;&amp; f3() &amp;&amp; f4())){
+                  console.log(1);
+                  $.ajax({
+                      type: &quot;post&quot;,
+                      url: &quot;{% url 'car:order_submit' %}&quot;,
+                      data: &quot;ship_man=&quot;+ship_man+&quot;&amp;address=&quot;+address+&quot;&amp;addr_mobile=&quot;+addr_mobile+&quot;&amp;cellphone=&quot;+cellphone+&quot;&amp;post=&quot;+post+&quot;&amp;csrfmiddlewaretoken={{ csrf_token }}&quot;,
+                      success: function (msg) {
+                          console.log(msg);
+                          if (msg.error == 0){
+                              location.href = &quot;{% url 'car:order_ok' %}?address=&quot;+address
+                          }else if (msg.error ==1) {
+                              console.log(&quot;地址已经存在&quot;)
+                              location.href = &quot;{% url 'car:order_ok' %}?address=&quot;+address
+                          }else {
+                              alert(&quot;产生错误!&quot;)
+                          }
+                      }
+                  })
+              }
+              else {
+                  alert(&quot;存在非法数据&quot;)
+              }
+
+          });
+           {# 选择配送地址 #}
+           $('#select').change(function () {
+               var a = $('#select option:selected');
+               if (a.val() !== &quot;&quot;) {
+                   $('input[type=&quot;text&quot;]').attr('readonly','readonly');
+                   $($('input[type=&quot;text&quot;]')[0]).val(a.attr('name'));
+                   $($('input[type=&quot;text&quot;]')[1]).val(a.attr('address'));
+                   $($('input[type=&quot;text&quot;]')[2]).val(a.attr('post_code'));
+                   $($('input[type=&quot;text&quot;]')[3]).val(a.attr('addr_mobile'));
+                   $($('input[type=&quot;text&quot;]')[4]).val(a.attr('cell_phone'));
+               }else {
+                   $('input[type=&quot;text&quot;]').attr('readonly','');
+                   for (var i=0; i &lt; $('input[type=&quot;text&quot;]').size();i++) {
+                       $($('input[type=&quot;text&quot;]')[i]).val(&quot;&quot;)
+                   }
+               }
+           })
+           })
+               &lt;/script&gt;
+</code></pre>
+<h4>indent.html</h4>
+<pre><code class="language-html">&lt;div class=&quot;address&quot; id=&quot;dp_adress&quot;&gt;
+    &lt;span class=&quot;icon_adr&quot;&gt;&amp;nbsp;&lt;/span&gt;配送地址：
+    {% if address %}
+    &lt;div class=&quot;select_add&quot;&gt;
+        &lt;select name=&quot;&quot; id=&quot;select&quot; class=&quot;text fn-select-address&quot;&gt;
+            &lt;option value=&quot;&quot; class=&quot;select_add1&quot;&gt;请选择收货地址&lt;/option&gt;
+            {% for address1 in address %}
+            &lt;option class=&quot;select_add1&quot; value=&quot;{{ address1.id }}&quot; name=&quot;{{ address1.name }}&quot; address=&quot;{{ address1.address }}&quot; post_code=&quot;{{ address1.post_code }}&quot; cellphone=&quot;{{ address1.cellphone }}&quot; addr_mobile=&quot;{{ address1.addr_mobile }}&quot; class=&quot;address_select&quot;&gt;{{ address1.address }}&lt;/option&gt;
+            {% endfor %}
+        &lt;/select&gt;
+        {% else %}
+        &lt;div class=&quot;select_add&quot;&gt;
+            &lt;select name=&quot;&quot; id=&quot;select_add&quot; class=&quot;text fn-select-address&quot;&gt;
+                &lt;option value=&quot;请选择收货地址&quot;&gt;您还没有添加收货地址&lt;/option&gt;
+            &lt;/select&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+    {% endif %}
+
+    &lt;!--&lt;a href=&quot;#&quot; class=&quot;tip&quot;&gt;&lt;/a&gt;--&gt;
+    &lt;span class=&quot;tip_c&quot; style=&quot;display:none;&quot;&gt;针对不同配送地址，您的货物可能出现缺货或无货状态，敬请谅解。&lt;/span&gt;
+&lt;/div&gt;
+
+&lt;ul class=&quot;shdz_con&quot;&gt;
+    &lt;p&gt;▪ 收货地址&lt;/p&gt;
+    &lt;li&gt;&lt;label&gt;&lt;strong&gt;*&lt;/strong&gt;收&amp;nbsp;&amp;nbsp;货&amp;nbsp;&amp;nbsp;人：&lt;/label&gt;
+        &lt;input type=&quot;text&quot; name=&quot;ship_man&quot; id=&quot;ship_man&quot; style=&quot;pointer-events: inherit;&quot;&gt;
+        &lt;span id=&quot;spn_ship_man&quot; class=&quot;hint new_tip&quot; style=&quot;display: none;&quot; &gt;请填写收货人姓名&lt;/span&gt;&lt;/li&gt;
+    &lt;li&gt;
+        &lt;label&gt;&lt;strong&gt;*&lt;/strong&gt;收货地区：&lt;/label&gt; 
+        &lt;select id=&quot;country_id&quot; name=&quot;country_id&quot; onfocus=&quot;check_focus('spn_country_province_city');&quot; onblur=&quot;check_country_province_city();&quot; onchange=&quot;set_province(this.options[this.selectedIndex].value);&quot; style=&quot;display: block;&quot;&gt;&lt;option value=&quot;9000&quot;&gt;中国&lt;/option&gt;&lt;option value=&quot;16767&quot;&gt;阿尔及利亚&lt;/option&gt;&lt;option value=&quot;11717&quot;&gt;阿根廷&lt;/option&gt;&lt;option value=&quot;16161&quot;&gt;阿联酋&lt;/option&gt;&lt;option value=&quot;12020&quot;&gt;埃及&lt;/option&gt;&lt;option value=&quot;12525&quot;&gt;爱尔兰&lt;/option&gt;&lt;option value=&quot;11919&quot;&gt;奥地利&lt;/option&gt;&lt;option value=&quot;10909&quot;&gt;澳大利亚&lt;/option&gt;&lt;option value=&quot;14747&quot;&gt;巴基斯坦&lt;/option&gt;&lt;option value=&quot;12828&quot;&gt;巴拿马&lt;/option&gt;&lt;option value=&quot;10707&quot;&gt;巴西&lt;/option&gt;&lt;option value=&quot;16868&quot;&gt;白俄罗斯&lt;/option&gt;&lt;option value=&quot;16969&quot;&gt;保加利亚&lt;/option&gt;&lt;option value=&quot;13535&quot;&gt;比利时&lt;/option&gt;&lt;option value=&quot;15656&quot;&gt;波多黎各&lt;/option&gt;&lt;option value=&quot;14949&quot;&gt;波兰&lt;/option&gt;&lt;option value=&quot;17272&quot;&gt;玻利维亚&lt;/option&gt;&lt;option value=&quot;14444&quot;&gt;丹麦&lt;/option&gt;&lt;option value=&quot;10505&quot;&gt;德国&lt;/option&gt;&lt;option value=&quot;15353&quot;&gt;俄罗斯&lt;/option&gt;&lt;option value=&quot;10404&quot;&gt;法国&lt;/option&gt;&lt;option value=&quot;12222&quot;&gt;菲律宾&lt;/option&gt;&lt;option value=&quot;12323&quot;&gt;芬兰&lt;/option&gt;&lt;option value=&quot;17474&quot;&gt;古巴&lt;/option&gt;&lt;option value=&quot;12424&quot;&gt;关岛&lt;/option&gt;&lt;option value=&quot;10808&quot;&gt;韩国&lt;/option&gt;&lt;option value=&quot;12121&quot;&gt;荷兰&lt;/option&gt;&lt;option value=&quot;11010&quot;&gt;加拿大&lt;/option&gt;&lt;option value=&quot;15151&quot;&gt;柬埔寨&lt;/option&gt;&lt;option value=&quot;11111&quot;&gt;捷克&lt;/option&gt;&lt;option value=&quot;17373&quot;&gt;喀麦隆&lt;/option&gt;&lt;option value=&quot;14848&quot;&gt;科威特&lt;/option&gt;&lt;option value=&quot;15858&quot;&gt;老挝&lt;/option&gt;&lt;option value=&quot;16262&quot;&gt;黎嫩&lt;/option&gt;&lt;option value=&quot;15959&quot;&gt;列支敦士登&lt;/option&gt;&lt;option value=&quot;16060&quot;&gt;卢森堡&lt;/option&gt;&lt;option value=&quot;17070&quot;&gt;卢旺达&lt;/option&gt;&lt;option value=&quot;13030&quot;&gt;罗马尼亚&lt;/option&gt;&lt;option value=&quot;15555&quot;&gt;马尔代夫&lt;/option&gt;&lt;option value=&quot;13636&quot;&gt;马来西亚&lt;/option&gt;&lt;option value=&quot;10101&quot;&gt;美国&lt;/option&gt;&lt;option value=&quot;14545&quot;&gt;蒙古&lt;/option&gt;&lt;option value=&quot;17171&quot;&gt;孟加拉&lt;/option&gt;&lt;option value=&quot;11818&quot;&gt;秘鲁&lt;/option&gt;&lt;option value=&quot;11212&quot;&gt;墨西哥&lt;/option&gt;&lt;option value=&quot;13232&quot;&gt;南非&lt;/option&gt;&lt;option value=&quot;16666&quot;&gt;南斯拉夫&lt;/option&gt;&lt;option value=&quot;16363&quot;&gt;尼日利亚&lt;/option&gt;&lt;option value=&quot;11313&quot;&gt;挪威&lt;/option&gt;&lt;option value=&quot;12929&quot;&gt;葡萄牙&lt;/option&gt;&lt;option value=&quot;10303&quot;&gt;日本&lt;/option&gt;&lt;option value=&quot;11414&quot;&gt;瑞典&lt;/option&gt;&lt;option value=&quot;13737&quot;&gt;瑞士&lt;/option&gt;&lt;option value=&quot;13838&quot;&gt;塞浦路斯&lt;/option&gt;&lt;option value=&quot;16464&quot;&gt;沙特阿拉伯&lt;/option&gt;&lt;option value=&quot;13333&quot;&gt;斯里兰卡&lt;/option&gt;&lt;option value=&quot;13434&quot;&gt;泰国&lt;/option&gt;&lt;option value=&quot;13939&quot;&gt;坦桑尼亚&lt;/option&gt;&lt;option value=&quot;15757&quot;&gt;土耳其&lt;/option&gt;&lt;option value=&quot;15252&quot;&gt;委内瑞拉&lt;/option&gt;&lt;option value=&quot;15050&quot;&gt;文莱&lt;/option&gt;&lt;option value=&quot;14040&quot;&gt;乌克兰&lt;/option&gt;&lt;option value=&quot;16565&quot;&gt;乌拉圭&lt;/option&gt;&lt;option value=&quot;11515&quot;&gt;西班牙&lt;/option&gt;&lt;option value=&quot;14343&quot;&gt;希腊&lt;/option&gt;&lt;option value=&quot;13131&quot;&gt;新加坡&lt;/option&gt;&lt;option value=&quot;12727&quot;&gt;新西兰&lt;/option&gt;&lt;option value=&quot;14141&quot;&gt;匈牙利&lt;/option&gt;&lt;option value=&quot;12626&quot;&gt;牙买加&lt;/option&gt;&lt;option value=&quot;11616&quot;&gt;意大利&lt;/option&gt;&lt;option value=&quot;10606&quot;&gt;印度&lt;/option&gt;&lt;option value=&quot;14646&quot;&gt;印度尼西亚&lt;/option&gt;&lt;option value=&quot;10202&quot;&gt;英国&lt;/option&gt;&lt;option value=&quot;14242&quot;&gt;越南&lt;/option&gt;&lt;option value=&quot;15454&quot;&gt;智利&lt;/option&gt;&lt;option value=&quot;19999&quot;&gt;其他国家或地区&lt;/option&gt;&lt;/select&gt;
+        &lt;select id=&quot;province_id&quot; name=&quot;province_id&quot; onfocus=&quot;check_focus('spn_country_province_city');&quot; onblur=&quot;check_country_province_city();&quot; onchange=&quot;set_city(this.options[this.selectedIndex].value);&quot; style=&quot;display: block;&quot;&gt;&lt;option value=&quot;0&quot;&gt;--请选择--&lt;/option&gt;&lt;option value=&quot;111&quot;&gt;北京&lt;/option&gt;&lt;option value=&quot;112&quot;&gt;天津&lt;/option&gt;&lt;option value=&quot;113&quot;&gt;河北&lt;/option&gt;&lt;option value=&quot;114&quot;&gt;山西&lt;/option&gt;&lt;option value=&quot;115&quot;&gt;内蒙古&lt;/option&gt;&lt;option value=&quot;121&quot;&gt;辽宁&lt;/option&gt;&lt;option value=&quot;122&quot;&gt;吉林&lt;/option&gt;&lt;option value=&quot;123&quot;&gt;黑龙江&lt;/option&gt;&lt;option value=&quot;131&quot;&gt;上海&lt;/option&gt;&lt;option value=&quot;132&quot;&gt;江苏&lt;/option&gt;&lt;option value=&quot;133&quot;&gt;浙江&lt;/option&gt;&lt;option value=&quot;134&quot;&gt;安徽&lt;/option&gt;&lt;option value=&quot;135&quot;&gt;福建&lt;/option&gt;&lt;option value=&quot;136&quot;&gt;江西&lt;/option&gt;&lt;option value=&quot;137&quot;&gt;山东&lt;/option&gt;&lt;option value=&quot;141&quot;&gt;河南&lt;/option&gt;&lt;option value=&quot;142&quot;&gt;湖北&lt;/option&gt;&lt;option value=&quot;143&quot;&gt;湖南&lt;/option&gt;&lt;option value=&quot;144&quot;&gt;广东&lt;/option&gt;&lt;option value=&quot;145&quot;&gt;广西&lt;/option&gt;&lt;option value=&quot;146&quot;&gt;海南&lt;/option&gt;&lt;option value=&quot;150&quot;&gt;重庆&lt;/option&gt;&lt;option value=&quot;151&quot;&gt;四川&lt;/option&gt;&lt;option value=&quot;152&quot;&gt;贵州&lt;/option&gt;&lt;option value=&quot;153&quot;&gt;云南&lt;/option&gt;&lt;option value=&quot;154&quot;&gt;西藏&lt;/option&gt;&lt;option value=&quot;161&quot;&gt;陕西&lt;/option&gt;&lt;option value=&quot;162&quot;&gt;甘肃&lt;/option&gt;&lt;option value=&quot;163&quot;&gt;青海&lt;/option&gt;&lt;option value=&quot;164&quot;&gt;宁夏&lt;/option&gt;&lt;option value=&quot;165&quot;&gt;新疆&lt;/option&gt;&lt;option value=&quot;171&quot;&gt;台湾&lt;/option&gt;&lt;option value=&quot;172&quot;&gt;香港&lt;/option&gt;&lt;option value=&quot;173&quot;&gt;澳门&lt;/option&gt;&lt;option value=&quot;33&quot;&gt;其他省份&lt;/option&gt;&lt;/select&gt;
+        &lt;select id=&quot;city_id&quot; name=&quot;city_id&quot;&gt;&lt;option value=&quot;0&quot;&gt;请选择&lt;/option&gt;&lt;/select&gt;
+        &lt;select id=&quot;town_id&quot; name=&quot;town_id&quot; &gt;&lt;option value=&quot;0&quot;&gt;请选择&lt;/option&gt;&lt;/select&gt;
+        &lt;select id=&quot;quarter_id&quot; name=&quot;quarter_id&quot; &gt;&lt;option value=&quot;0&quot;&gt;请选择&lt;/option&gt;&lt;/select&gt;&lt;/li&gt;
+    &lt;li&gt;&lt;label&gt;&lt;strong&gt;*&lt;/strong&gt;详细地址：&lt;/label&gt;
+        &lt;input type=&quot;text&quot; name=&quot;ship_man&quot; id=&quot;address&quot; style=&quot;pointer-events: inherit;&quot;&gt;
+        &lt;span id=&quot;spn_ship_address&quot; class=&quot;hint new_tip&quot; style=&quot;display: none;&quot;&gt;详细地址格式为xx省xx市&lt;/span&gt;&lt;/li&gt;
+    &lt;li&gt;&lt;label&gt;&lt;strong&gt;*&lt;/strong&gt;邮政编码：&lt;/label&gt;
+        &lt;input type=&quot;text&quot; name=&quot;ship_man&quot;  id=&quot;post&quot; style=&quot;pointer-events: inherit;&quot;&gt;
+        &lt;span id=&quot;spn_ship_post&quot; class=&quot;hint new_tip&quot; style=&quot;display: none;&quot;&gt;邮编输入错误&lt;/span&gt;&lt;/li&gt;
+    &lt;/li&gt;
+&lt;li&gt;&lt;label&gt;&lt;strong&gt;*&lt;/strong&gt;
+    手&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;机：&lt;/label&gt;
+    &lt;input type=&quot;text&quot; name=&quot;ship_man&quot; id=&quot;cellphone&quot; style=&quot;pointer-events: inherit;&quot;&gt;
+    &lt;label&gt;或&amp;nbsp;&amp;nbsp;固定电话&lt;/label&gt;
+    &lt;input type=&quot;text&quot; name=&quot;ship_man&quot; id=&quot;addr_mobile&quot; style=&quot;pointer-events: inherit;&quot;&gt;
+    &lt;span id=&quot;spn_ship_phone&quot; class=&quot;hint new_tip&quot; style=&quot;display: none;&quot;&gt;请输入手机号或者固定电话&lt;/span&gt;&lt;/li&gt;
+&lt;/li&gt;
+
+&lt;/ul&gt;
+&lt;div class=&quot;balance&quot;&gt;&lt;p&gt;商品金额：¥{{ sum_price }}&lt;/p&gt;&lt;p class=&quot;yfze&quot;&gt;应付总额（含运费）：&lt;em&gt;¥{{ sum_price }}&lt;/em&gt;&lt;/p&gt;&lt;p&gt;
+    &lt;a href=&quot;javascript:void (0);&quot; id=&quot;order_sumbit&quot;&gt;提交订单&lt;/a&gt;&lt;/p&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class=&quot;shdz&quot;&gt;
+    &lt;h3&gt;订单1（百知网配送）&lt;/h3&gt;
+    &lt;table width=&quot;100%&quot; border=&quot;0&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot;&gt;
+        &lt;tbody&gt;&lt;tr style=&quot;height:30px; line-height:30px;&quot;&gt;
+            &lt;th width=&quot;34%&quot;&gt;商品名称&lt;/th&gt;
+            &lt;th width=&quot;11%&quot;&gt;所在仓库&lt;/th&gt;
+            &lt;th width=&quot;13%&quot;&gt;百知价&lt;/th&gt;
+            &lt;th width=&quot;11%&quot;&gt;促销价&lt;/th&gt;
+            &lt;th width=&quot;9%&quot;&gt;数量&lt;/th&gt;
+            &lt;th width=&quot;11%&quot;&gt;小计&lt;/th&gt;
+            &lt;th width=&quot;11%&quot;&gt;操作&lt;/th&gt;
+            &lt;/tr&gt;
+            {% for foo in car %}
+            &lt;tr&gt;
+                &lt;td&gt;{{ foo.book.book_name }}&lt;/td&gt;
+                &lt;td align=&quot;center&quot;&gt;{{ foo.book.publish }}&lt;/td&gt;
+                &lt;td align=&quot;center&quot;&gt;¥{{ foo.book.new_price }}（{{ foo.book.discount }}折）&lt;/td&gt;
+                &lt;td align=&quot;center&quot;&gt;--&lt;/td&gt;
+                &lt;td align=&quot;center&quot;&gt;{{ foo.count }}&lt;/td&gt;
+                &lt;td align=&quot;center&quot;&gt;¥{{ foo.totalprice }}&lt;/td&gt;
+                &lt;td align=&quot;center&quot;&gt;&lt;a href=&quot;javascript:void (0);&quot;&gt;放回购物车&lt;/a&gt;&lt;/td&gt;
+            &lt;/tr&gt;
+            {% endfor %}
+
+            &lt;tr&gt;
+                &lt;td colspan=&quot;2&quot;&gt;&lt;input type=&quot;checkbox&quot; &gt;此订单作为礼品赠送他人&lt;/td&gt;
+                &lt;td colspan=&quot;2&quot;&gt;&lt;strong&gt;运费：&lt;/strong&gt;当确认送货方式后显示&lt;/td&gt;
+                &lt;td class=&quot;table_zj&quot; colspan=&quot;3&quot;&gt;&lt;strong&gt;小计总额：&lt;/strong&gt;&lt;em&gt;¥{{ sum_price }}&lt;/em&gt;&lt;/td&gt;
+            &lt;/tr&gt;
+        &lt;/tbody&gt;&lt;/table&gt;
+&lt;/div&gt;
+</code></pre><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

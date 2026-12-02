@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>简单的免杀学习 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>简单的免杀学习</h1><div class="meta">2022-04-09<span class="tag">渗透测试</span><span class="tag">免杀</span></div><p><strong>windows下的免杀生成</strong></p>
+<p>如果需要捆绑正常软件运行使用shellter，如不能过免杀，再分步测试以下操作。cs文件编码混淆用AVIATOR生成。</p>
+<pre><code class="language-markdown">1.Lime-Crypter 注入线程
+2.DeepSeaOBFuscator 封装
+3.CryptoObfuscator 混淆
+4.https 证书修改
+5.base64prionx 混淆
+6.themida 加壳
+7.https 证书修改
+8.viper(在线msf处理平台可加特征和签名很方便)
+*通用免杀法（简单概括就是1.修改特征码2.花指令免杀3.加壳免杀。）
+</code></pre>
+<p>也可以通过把软件分块用杀软重复扫描找到特征码进行修改,当然也可以通过加载器的形式更加靠谱但是需要落地多个文件，c#文件自己封装推荐avator+掩盖日可以过火绒</p>
+<p>Veil是一种免杀生成工具，用于生成绕过常见防病毒解决方案的metasploit有效负载。</p>
+<p>ps：合理利用后渗透插件可以剩下很多时间，但是要注意痕迹清理。插件有谢公子和梼杌完整版比较常用,</p>
+<p>Cobaltstrike推荐插件：谢公子、梼杌、Z1-AggressorScripts、ladong
+添加开机自启</p>
+<pre><code>reg add HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run /v &quot;Keyname&quot; /t REG_SZ /d &quot;C:\Users\KingXL\1.exe&quot; /f 
+
+reg add HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Run /v &quot;test&quot; /t REG_SZ /d &quot;C:\Users\KingXL\1.exe&quot; /f
+</code></pre>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><code>sc create "server power" binpath= "C:\Windows\System32\config.exe"//设置服务的描述字符串sc description "server power" "description" //设置这个服务为自动启动sc config "server power" start= auto net start "server power" 启动服务</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

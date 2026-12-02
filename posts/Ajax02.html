@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ajax-JSON - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>Ajax-JSON</h1><div class="meta">2024-10-07</div><h1>Ajax-JSON</h1>
+<h3>二、数据交换格式</h3>
+<h4>1、XML</h4>
+<p>1.1 XML简介</p>
+<p>XML即可扩展标记语言(extensible Markup Language)。标记是指计算机（浏览器）所能理解的信息符号，通过此种标记，计算机之间可以处理包含各种数据信息 。</p>
+<ul>
+<li>XML是一种标记语言，类似HTML</li>
+<li><strong>XML的设计宗旨是传输数据，而非显示数据</strong>    </li>
+<li>XML只是简单地描述信息,并以独立于平台的格式进行分发。 由于不需要使用任何一种特定的语言,因此 XML 与某一平台无关。 </li>
+</ul>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;      //指明了XML的版本号和编码方式
+&lt;Employees&gt; 
+    &lt;Employee&gt; 
+        &lt;Name&gt;Bob Smith&lt;/Name&gt; 
+        &lt;PhoneNumber&gt;408-555-1000&lt;/PhoneNumber&gt; 
+     &lt;/Employee&gt; 
+    &lt;Employee&gt; 
+        &lt;Name&gt;Sally Jones&lt;/Name&gt; 
+        &lt;PhoneNumber&gt;415-555-2000&lt;/PhoneNumber&gt;         
+    &lt;/Employee&gt; 
+&lt;/Employees&gt;
+</code></pre>
+<p>XML设计用来传送及携带数据信息，不用来表现或展示数据，HTML语言则用来表现数据，所以XML用途的焦点是它说明数据是什么，以及携带数据信息。 </p>
+<h4>2、JSON</h4>
+<h5>2.1 简介</h5>
+<ul>
+<li>JSON（JavaScript Object Notation）是一种轻量级的数据交换格式。</li>
+<li>JSON采用完全独立于语言的文本格式，但是也使用了类似于C语言家族的习惯（包括C、C++、C#、JavaScript、Java、Perl、Python等）。这些特性使JSON成为理想的数据交换语言。</li>
+<li>易于人阅读和编写，同时也易于机器解析和生成(网络传输速度)。 </li>
+<li>json 数据本质上也是一个字符串</li>
+<li>JSON 文本格式在语法上与创建 JavaScript 对象的代码相同。由于这种相似性， 无需解析器， JavaScript 程序能够使用内建的 eval() 函数， 用 JSON 数据来生成原生的 JavaScript 对象。  </li>
+</ul>
+<h5>2.2 JSON结构</h5>
+<p>JSON有两种结构：</p>
+<ul>
+<li>
+<p>字典 ：表示为“{}”括起来的内容，如{key：value,key2：value2,...}的键值对的结构，key一般为字符串类型，value的类型可以是数字、字符串、数组、字典等。</p>
+</li>
+<li>
+<p>数组（列表 ）：表示用“[]”括起来的内容， 如：["Tom","Jack",...] 经过字典、数组2种结构就可以组合成复杂的数据结构了。</p>
+</li>
+</ul>
+<p>按照最简单的形式，可以用下面这样的 JSON 表示"键/值对"：</p>
+<pre><code class="language-json">{&quot;FirstName&quot;:&quot;Brett&quot;}
+</code></pre>
+<p>当将多个"键 / 值对"串在一起时，JSON 就会体现出它的价值了。首先，可以创建包含多个”键 / 值对"的 记录，比如： </p>
+<pre><code class="language-json">{&quot;FirstName&quot;:&quot;Brett&quot;,&quot;LastName&quot;:&quot;McLaughlin&quot;,&quot;Email&quot;:&quot;aaaa&quot;}
+</code></pre>
+<p>更为复杂的JSON数据：</p>
+<pre><code class="language-json">{
+    &quot;people&quot;:[
+        {&quot;FirstName&quot;:&quot;Brett&quot;,&quot;LastName&quot;:&quot;McLaughlin&quot;,&quot;Email&quot;:&quot;aaaa&quot;},
+        {&quot;FirstName&quot;:&quot;Jason&quot;,&quot;LastName&quot;:&quot;Hunter&quot;,&quot;Email&quot;:&quot;bbbb&quot;},
+        {&quot;FirstName&quot;:&quot;Elliotte&quot;,&quot;LastName&quot;:&quot;Harold&quot;,&quot;Email&quot;:&quot;cccc&quot;}
+    ]
+}
+</code></pre>
+<h4>3、XML与JSON对比</h4>
+<p><img alt="1534181711280" src="Ajax_pic\1534181711280.png" /></p>
+<p>编码的可读性，xml有明显的优势，毕竟人类的语言更贴近这样的说明结构。json读起来更像一个数据块，读起来就比较费解了。不过，我们读起来费解的语言，恰恰是适合机器阅读和解析。</p>
+<p>编码的手写难度来说，xml还是舒服一些，好读当然就好写。不过写出来的字符JSON就明显少很多。去掉空白制表以及换行的话，JSON就是密密麻麻的有用数据，而xml却包含很多重复的标记字符。</p>
+<p>虽然XML和JSON都有各自的编码工具，但是JSON的编码要比XML简单，即使不借助工具，也可以写出JSON代码，但要写出好的 XML代码就有点困难；与XML一样，JSON也是基于文本的，且它们都使用Unicode编码，且其与数据交换格式XML一样具有可读性。</p>
+<p>主观上来看，JSON更为清晰且冗余更少些。JSON网站提供了对JSON语法的严格描述，只是描述较简短。从总体来看，XML比较适合于标记文档，而JSON却更适于进行数据交换处理。</p>
+<p>在解析上，在普通的web应用领域，开发者经常为XML的解析伤脑筋，无论是服务器端生成或处理XML，还是客户端用Python解析XML，都常常导致复杂的代码，极低的开发效率。 </p>
+<p>作为一种轻量级的数据交换格式，json正在逐步取代xml，成为网络数据的通用格式。</p>
+<p>有的json代码格式比较混乱，可以使用此<code>http://www.bejson.com/</code>网站来进行JSON格式化校验。此网站不仅可以检测Json代码中的错误，而且可以以视图形式显示json中的数据内容，很是方便。</p>
+<h3>三、Model转JSON</h3>
+<h4>1、json.dumps</h4>
+<p>在Pyhton中我们通过json模块，将常用的数据类型转化为json字符串。但是，json支持转化的数据类型是有限的。 </p>
+<pre><code class="language-python">import json
+
+list = ['Tom','Jack','Lina','Jane']
+str = json.dumps(list)
+
+print(str)
+print(type(str))
+</code></pre>
+<p>JSON序列化所能支持的Python数据类型：</p>
+<pre><code>+-------------------+---------------+
+| Python            | JSON          |
++===================+===============+
+| dict              | object        |
++-------------------+---------------+
+| list, tuple       | array         |
++-------------------+---------------+
+| str               | string        |
++-------------------+---------------+
+| int, float        | number        |
++-------------------+---------------+
+| True              | true          |
++-------------------+---------------+
+| False             | false         |
++-------------------+---------------+
+| None              | null          |
++-------------------+---------------+
+</code></pre>
+<h4>2、Model -&gt; JSON</h4>
+<ul>
+<li>直接使用dumps序列化Model</li>
+</ul>
+<p><code>python
+  def query(request):
+      users = User.objects.all()    
+      json_str = json.dumps(users)
+      return HttpResponse("abc")</code></p>
+<p>当提交请求时，将发生以下错误：</p>
+<p>​ TypeError：<code>&lt;QuerySet []&gt; is not JSON serializable</code></p>
+<ul>
+<li>将QuerySet 转为list：</li>
+</ul>
+<p><code>python
+  def query(request):
+      users = User.objects.all()    
+      json_str = json.dumps(list(users))   #将QuerySet对象转为list
+      return HttpResponse(json_str)</code></p>
+<p>再次访问，依然提示错误：</p>
+<p>TypeError：<code>&lt;User: Tom&gt; is not JSON serializable</code></p>
+<p><strong>原因：</strong></p>
+<pre><code>To extend this to recognize other objects, subclass and implement a
+``.default()`` method with another method that returns a serializable
+object for ``o`` if possible, otherwise it should call the superclass
+implementation (to raise ``TypeError``).
+</code></pre>
+<p><strong>解决方案：</strong></p>
+<pre><code class="language-python">def user_default(u):
+    if isinstance(u,User):
+        return {'id':u.id,'name':u.name,'age':u.age,'salary':u.salary}
+</code></pre>
+<pre><code class="language-python">def query(request):
+    users = User.objects.all()    
+    json_str = json.dumps(list(users),default=user_default)   #将QuerySet对象转为list
+    return HttpResponse(json_str)
+</code></pre>
+<p><strong>或者：</strong></p>
+<pre><code class="language-python">def query(request):
+    users = User.objects.all().values()  #返回字典形式的QuerySet    
+    json_str = json.dumps(list(users))   #将QuerySet对象转为list
+    return HttpResponse(json_str)
+# 使用此方法，需要注意User类中不能有不可序列化的类型
+</code></pre>
+<h4>3、JsonResponse对象</h4>
+<p>原型：</p>
+<pre><code class="language-python">class JsonResponse(data, encoder=DjangoJSONEncoder, safe=True, json_dumps_params=None,**kwargs) 
+</code></pre>
+<p>这个类是HttpResponse的子类，它和父类的主要区别在于： </p>
+<ul>
+<li>它的默认Content-Type 被设置为： application/json     </li>
+<li>第一个参数，data应该是一个字典类型，当 safe 这个参数被设置为：False ,那data可以填入任何能被转换为JSON格式的对象，比如list, tuple, set。 默认的safe 参数是 True. 如果你传入的data数据类型不是字典类型，那么它就会抛出 TypeError的异常。</li>
+<li>json_dumps_params参数是一个字典,它将调用json.dumps()方法并将字典中的参数传入给该方法。</li>
+</ul>
+<pre><code class="language-python">def query1(request):
+    user = User.objects.get(pk=1)
+    return JsonResponse(user,safe=False,json_dumps_params={&quot;default&quot;:user_default})
+
+def query2(request):
+    users = list(User.objects.all())
+    return JsonResponse({&quot;users&quot;:users},json_dumps_params={&quot;default&quot;:user_default})
+</code></pre>
+<p>总结：</p>
+<p>​   1、JsonResponse内部会调用json.dumps，即JsonResponse的第一个参数可以直接接Model/集合</p>
+<p>​   2、但使用JsonResponse仍然需要设置default --<code>JsonResponse(data，json_dumps_params={"default":user_default})</code></p>
+<p>​   3、如果data不是字典dict类型，需要将data转为dict <code>{"key":data}</code> 或者直接将safe参数设置为False</p>
+<p>​   4、如果JsonResponse的第一个参数是dict类型，则在Javascript中 eval("(" + xhr.responseText + ")")</p>
+<p>​   5、当使用JsonResponse返回时，传递的不是json字符串，而是json对象，即在javascript中接收的是一个json对象。</p>
+<h3>四、Jquery-Ajax</h3>
+<h4>1、$.ajax()</h4>
+<pre><code class="language-js">$.ajax({
+   type:&quot;POST&quot;,
+   url:&quot;{% url 'ajaxapp:test' %}&quot;,
+   data:&quot;name=Mr_lee&amp;age=18&amp;csrfmiddlewaretoken=&quot;+&quot;{{ csrf_token }}&quot;,
+   success:function (msg) {
+       alert(msg)
+   }
+})
+</code></pre>
+<h4>2、$.get()</h4>
+<ul>
+<li><strong>url</strong>:待载入页面的URL地址</li>
+<li><strong>data</strong>:待发送 Key/value 参数。</li>
+<li><strong>callback</strong>:载入成功时回调函数。</li>
+<li><strong>type</strong>:返回内容格式，xml, html, script, json, text, _default。</li>
+</ul>
+<pre><code class="language-js">$.get(
+    &quot;{% url &quot;ajaxapp:test&quot; %}&quot;,          
+    &quot;name=Mr_lee&amp;age=18&quot;,
+    function(data){
+        alert(data)
+    },
+    &quot;json&quot;
+)
+</code></pre>
+<h4>3、$.post()</h4>
+<pre><code class="language-js">$.post(
+    &quot;{% url &quot;ajaxapp:test&quot; %}&quot;,
+    &quot;name=Mr_lee&amp;age=18&amp;csrfmiddlewaretoken=&quot;+&quot;{{ csrf_token }}&quot;,
+    function(data){
+        alert(data)
+    },
+    &quot;text&quot;
+)
+</code></pre>
+<h4>4、$.ajaxSetup()</h4>
+<p>使用jQuery的$.ajaxSetup方法可以设置AJAX请求的默认参数选项，当程序中需要发起多个AJAX请求时，则不用再为每一个请求配置请求的参数。 </p>
+<pre><code>对$.post和get无效
+</code></pre>
+<pre><code class="language-js">//为所有的请求 设置headers和url参数选项
+$.ajaxSetup({
+    headers:{&quot;X-CSRFToken&quot;:&quot;{{ csrf_token }}&quot;},
+    url:&quot;{% url 'ajax_query_user:query' %}&quot;
+    })
+</code></pre>
+<h4>5、load()方法</h4>
+<p>load() 方法通过 AJAX 请求从服务器加载数据，并把返回的数据放置到指定的元素中。</p>
+<pre><code class="language-js">$(&quot;#div_1&quot;).load(&quot;{% url 'ajaxapp:loadHTML' %}&quot;)
+</code></pre><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

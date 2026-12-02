@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>七层网络结构 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>七层网络结构</h1><div class="meta">2020-10-29<span class="tag">计算机网络</span></div><p>计算机网络七层网络结构</p>
+<h2>计算机网络七层网络结构</h2>
+<p>7层是指OSI七层协议模型，主要是：应用层（Application）、表示层（Presentation）、会话层（Session）、传输层（Transport）、网络层（Network）、数据链路层（Data Link）、物理层（Physical）。</p>
+<table>
+<thead>
+<tr>
+<th>OSI 模型</th>
+<th>主要协议</th>
+<th>单位</th>
+<th>TCP/IP</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>应用层</td>
+<td>Telnet、FTP、HTTP、SNMP等</td>
+<td>数据流</td>
+<td>应用层</td>
+</tr>
+<tr>
+<td>表示层</td>
+<td>CSS GIF HTML JSON XML GIF</td>
+<td>数据流</td>
+<td></td>
+</tr>
+<tr>
+<td>会话层</td>
+<td>FTP SSH TLS HTTP(S) SQL</td>
+<td>数据流</td>
+<td></td>
+</tr>
+<tr>
+<td>传输层</td>
+<td>TCP UDP</td>
+<td>数据段</td>
+<td>传输层</td>
+</tr>
+<tr>
+<td>网络层</td>
+<td>IP(IPV4、IPV6) ICMP</td>
+<td>数据包</td>
+<td>网际层</td>
+</tr>
+<tr>
+<td>数据链路层</td>
+<td>802.2、802.3ATM、HDLC、</td>
+<td>帧</td>
+<td>网络接口层</td>
+</tr>
+<tr>
+<td>物理层</td>
+<td>V.35、EIA/TIA-232</td>
+<td>比特流</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>结构名</th>
+<th>功能</th>
+<th>主要设备</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>应用层</td>
+<td>确定通信对象，提供访问网络服务的接口</td>
+<td>网关</td>
+</tr>
+<tr>
+<td>表示层</td>
+<td>负责数据的编码、转化（界面与二进制数据转换，高级语言与机器语言的转换）数据压缩、解压，加密、解密。根据不同应用目的处理为不同的格式，表现出来就是我们看到的各种各样的文件扩展名。</td>
+<td>网关</td>
+</tr>
+<tr>
+<td>会话层</td>
+<td>负责建立、维护、控制会话单工(Simplex)、半双工(Half duplex)、全双工(Full duplex)三种通信模式的服务</td>
+<td>网关</td>
+</tr>
+<tr>
+<td>传输层</td>
+<td>负责分割、组合数据，实现端到端的逻辑连接三次握手(Three-way handshake)，面向连接(Connection-Oriented)或非面向连接(Connectionless-Oriented)的服务，流控(Flow control)等都发生在这一层。是第一个端到端，即主机到主机的层次。</td>
+<td>网关</td>
+</tr>
+<tr>
+<td>网络层</td>
+<td>负责管理网络地址，定位设备，决定路由</td>
+<td>路由器，网桥路由器</td>
+</tr>
+<tr>
+<td>数据链路层</td>
+<td>负责准备物理传输，CRC校验，错误通知，网络拓扑，流控等</td>
+<td>交换机、网桥、网卡</td>
+</tr>
+<tr>
+<td>物理层</td>
+<td>就是实实在在的物理链路，负责将数据以比特流的方式发送、接收</td>
+<td>集线器、中继器,电缆，发送器，接收器</td>
+</tr>
+</tbody>
+</table>
+<h3>协议间的传输</h3>
+<p><img alt="" src="http://weep.fun/QQ%E6%88%AA%E5%9B%BE20201029083525.png" /></p>
+<p><img alt="" src="http://weep.fun/QQ%E6%88%AA%E5%9B%BE20201029083727.png" /></p><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

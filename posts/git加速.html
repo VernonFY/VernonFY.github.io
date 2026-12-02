@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>git加速 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>git加速</h1><div class="meta">2024-11-10<span class="tag">git加速</span></div><p>hosts所在的文件夹：
+ Windows 系统位于 C:\Windows\System32\drivers\etc\ Mac
+苹果系统hosts位于 /etc/ Linux系统hosts位于 /etc/ 绝大多数Unix系统都是在 /etc/
+最好把hosts文件备份一下，把hosts文件拷贝一份后改个名即可。
+打开DNS查询：站长之家DNS查询页面      切换到DNS选项
+查询http://github.com和http://github.global.ssl.fastly.net选择TTL最小的DNS，复制ip地址，可以多复制几个。
+把复制好的IP地址添加到hosts文件中，类似于这个样子140.82.113.3 http://github.com 140.82.113.3 http://github.global.ssl.fastly.net
+让hosts生效
+Windows：开始 -&gt; 运行 -&gt; 输入cmd -&gt; 在CMD窗口输入 ： ipconfig /flushdns
+Linux：终端输入 ： sudo rcnscd restart
+Mac OS X终端输入 ： sudo killall -HUP mDNSResponder   </p>
+<p>其他：断网，再开网
+终极方法： 重启机器</p>
+<p>第二种方法：https://gist.github.com/2033329616/02665f19270ee562108defe8d4be361c</p>
+<p>在上述第2步运行下面的程序获取github的有效IP更新host文件和网络配置</p>
+<p><a href="javascript:void(0);"><img alt="复制代码" src="assets/copycode.gif" /></a></p>
+<pre><code>import re
+import time
+import  requests
+from selenium import webdriver
+from bs4 import BeautifulSoup
+
+class GetIP(object):
+    def __init__(self, driver_path='E:\\test\\chromedriver.exe'):
+        &quot;&quot;&quot;
+        driver_path:the path of the chrome driver, which is downloaded from http://chromedriver.storage.googleapis.com/index.html
+        note the version should be corresponding between chrome driver and chrome webbrowser 
+        &quot;&quot;&quot;
+        self.path = driver_path 
+        self.urls = [
+            &quot;https://github.com.ipaddress.com/www.github.com&quot;,
+            &quot;https://github.com.ipaddress.com/&quot;,                         #github.com
+            &quot;https://github.com.ipaddress.com/gist.github.com&quot;,
+            &quot;https://githubusercontent.com.ipaddress.com/gist.githubusercontent.com&quot;,
+            &quot;https://githubusercontent.com.ipaddress.com/raw.githubusercontent.com&quot;,
+            &quot;https://github.com.ipaddress.com/assets-cdn.github.com&quot;,
+            &quot;https://githubusercontent.com.ipaddress.com/cloud.githubusercontent.com&quot;,
+            &quot;https://githubusercontent.com.ipaddress.com/camo.githubusercontent.com&quot;,
+            &quot;https://githubusercontent.com.ipaddress.com/avatars0.githubusercontent.com&quot;,
+            &quot;https://githubusercontent.com.ipaddress.com/avatars1.githubusercontent.com&quot;,
+            &quot;https://githubusercontent.com.ipaddress.com/avatars2.githubusercontent.com&quot;,
+            &quot;https://githubusercontent.com.ipaddress.com/avatars3.githubusercontent.com&quot;,
+            &quot;https://githubusercontent.com.ipaddress.com/avatars4.githubusercontent.com&quot;,
+            &quot;https://githubusercontent.com.ipaddress.com/avatars5.githubusercontent.com&quot;,
+            &quot;https://githubusercontent.com.ipaddress.com/avatars6.githubusercontent.com&quot;,
+            &quot;https://githubusercontent.com.ipaddress.com/avatars7.githubusercontent.com&quot;,
+            &quot;https://githubusercontent.com.ipaddress.com/avatars8.githubusercontent.com&quot;,
+        ]
+
+    def getip_req(self, url):
+        &quot;&quot;&quot;
+        use request to get the ip of github (better and faster)
+        url: the url which ip you want to search
+        &quot;&quot;&quot;
+        response = requests.get(url)  # 部分网站可用
+        status = response.status_code 
+    #     print(status)
+        # print (response.headers['content-type'])
+        soup = BeautifulSoup(response.content,&quot;html.parser&quot;)     # ,from_encoding=&quot;utf-8&quot;)
+        link_node = soup.find('a',href=re.compile(r&quot;ipv4&quot;))
+        ip = link_node.get_text() if status == 200 else None     # success 200, fail 404
+        return ip
+
+    def getip_sel(self, url):
+        &quot;&quot;&quot;
+        use selenium to get the ip of github
+        url: the url which ip you want to search 
+        &quot;&quot;&quot;
+        self.driver = webdriver.Chrome(executable_path=self.path)
+        self.driver.get('https://github.com.ipaddress.com')
+        self.driver.implicitly_wait(7)
+        inputElement = self.driver.find_elements_by_name('host')
+        searchButton = self.driver.find_elements_by_class_name('search')
+        inputElement[0].send_keys(url)                  # search url in search box
+        searchButton[0].click()                         # click the corresponding button
+        browser_res = self.driver.page_source
+#         print(browser_res)
+        soup = BeautifulSoup(browser_res,&quot;html.parser&quot;) # ,from_encoding=&quot;utf-8&quot;)
+        link_node = soup.find('a',href=re.compile(r&quot;ipv4&quot;))
+        # print (link_node.name,link_node['href'],link_node.get_text())
+        return link_node.get_text() if link_node != None else None   # get the ip of the url
+
+    def github_hosts(self, get_type=0):
+        &quot;&quot;&quot;
+        get_type: the way we use to get ip, get_type=0:request(default) | get_type=1:selenium
+        &quot;&quot;&quot;
+        success_hosts = {}
+        failure_hosts = {}
+
+        for url in self.urls:
+            host_url = url.strip().split('/')[-1]
+            host_url = host_url if host_url != '' else 'github.com'
+            try:
+    #             print(host)
+                ip = self.getip_req(url) if get_type==0 else self.getip_sel(host_url)
+
+                print(ip, host_url)
+                if ip == None:
+                    failure_hosts[host_url] = ip   # sometimes different host has the same ip
+                else:
+                    success_hosts[host_url] = ip
+
+                if get_type == 1:     
+                    time.sleep(0.7)
+                    self.driver.quit()
+            except Exception as err:
+                failure_hosts[host_url] = None
+                print(err)
+        print('------------------------------------------------')
+        print('faiure_hosts:\n', failure_hosts)
+        print('------------------------------------------------')
+        print('success_hosts:')
+        for k, v in success_hosts.items():
+            print(v, k)
+        print('------------------------------------------------')
+
+if __name__ == '__main__':  
+    ip_obj = GetIP()
+    ip_obj.github_hosts(get_type=0) 
+</code></pre><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

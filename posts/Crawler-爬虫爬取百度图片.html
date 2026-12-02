@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crawler --爬虫爬取百度图片 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>Crawler --爬虫爬取百度图片</h1><div class="meta">2020-09-24<span class="tag">爬虫</span></div><p>crawler 简单的爬取百度图片,并保存图片</p>
+<p>正则匹配爬虫,json格式处理爬取百度图片</p>
+<p>使用urlretrieve直接保存图片</p>
+<!-- more -->
+
+<h1>Crawler 爬虫------爬取百度图片</h1>
+<p>简单的爬取网页图片</p>
+<pre><code class="language-python">import urllib
+from urllib import request, parse
+import re
+
+# keyword = &quot;阿狸&quot;
+# keyword = urllib.parse.quote(keyword)
+# print(keyword)    #%E9%98%BF%E7%8B%B8
+url = &quot;https://image.baidu.com/search/index?tn=baiduimage&amp;ipn=r&amp;ct=201326592&amp;cl=2&amp;lm=-1&amp;st=-1&amp;fm=result&amp;fr=&amp;sf=1&amp;fmq=1600852001400_R&amp;pv=&amp;ic=0&amp;nc=1&amp;z=&amp;hd=&amp;latest=&amp;copyright=&amp;se=1&amp;showtab=0&amp;fb=0&amp;width=&amp;height=&amp;face=0&amp;istype=2&amp;ie=utf-8&amp;sid=&amp;word=%E9%98%BF%E7%8B%B8&quot;
+result = request.urlopen(url=url).read().decode('utf-8')
+# print(result)
+# 写入html
+# with open(&quot;picture.html&quot;, 'w', encoding='utf-8') as w:
+#     w.write(result)
+
+#正则匹配规则,列表存储符合的图片链接
+rule = '&quot;thumbURL&quot;:&quot;(.*?)&quot;'
+pic_list = re.findall(rule, result)
+#遍历列表,然后保存图片
+a = 1
+for i in pic_list:
+    print(i)
+    res = request.urlopen(i).read()
+    string = str(a) + '.jpg'
+    a = int(a)+1
+    with open(string, 'wb') as w:
+        w.write(res)
+
+
+</code></pre>
+<h3>正则匹配爬虫</h3>
+<p>百度图片搜索使用了ajax请求,所以找到Ajax请求的规律,就可以循环请求下载图片</p>
+<p class="img-note">（图片：原外链图床 / 本地路径图片已移除）</p>
+
+<pre><code class="language-python">from urllib import request
+import re
+
+a = 1
+for pn in range(0, 180, 30):
+    url = &quot;https://image.baidu.com/search/acjson?tn=resultjson_com&amp;logid=6804522630827236065&amp;ipn=rj&amp;ct=201326592&amp;is=&amp;fp=result&amp;queryWord=%E9%98%BF%E7%8B%B8&amp;cl=2&amp;lm=-1&amp;ie=utf-8&amp;oe=utf-8&amp;adpicid=&amp;st=-1&amp;z=&amp;ic=0&amp;hd=&amp;latest=&amp;copyright=&amp;word=%E9%98%BF%E7%8B%B8&amp;s=&amp;se=&amp;tab=&amp;width=&amp;height=&amp;face=0&amp;istype=2&amp;qc=&amp;nc=1&amp;fr=&amp;expermode=&amp;force=&amp;pn={}&amp;rn=30&quot;.format(pn)
+    result = request.urlopen(url).read().decode('utf-8')
+    rule = 'middleURL&quot;:&quot;(.*?)&quot;'
+    pic_list = re.findall(rule, result)
+    for i in pic_list:
+        print(i)
+        res = request.urlopen(i).read()
+        with open(&quot;./img/&quot;+str(a) + &quot;.jpg&quot;, 'wb') as w:
+            w.write(res)
+            a += 1
+</code></pre>
+<h3>json格式处理爬取百度图片</h3>
+<p class="img-note">（图片：原外链图床 / 本地路径图片已移除）</p>
+
+<p class="img-note">（图片：原外链图床 / 本地路径图片已移除）</p>
+
+<pre><code class="language-python"># json格式处理
+from urllib import request
+import json
+
+a = 1
+for pn in range(0, 180, 30):
+    url = &quot;https://image.baidu.com/search/acjson?tn=resultjson_com&amp;logid=6804522630827236065&amp;ipn=rj&amp;ct=201326592&amp;is=&amp;fp=result&amp;queryWord=%E9%98%BF%E7%8B%B8&amp;cl=2&amp;lm=-1&amp;ie=utf-8&amp;oe=utf-8&amp;adpicid=&amp;st=-1&amp;z=&amp;ic=0&amp;hd=&amp;latest=&amp;copyright=&amp;word=%E9%98%BF%E7%8B%B8&amp;s=&amp;se=&amp;tab=&amp;width=&amp;height=&amp;face=0&amp;istype=2&amp;qc=&amp;nc=1&amp;fr=&amp;expermode=&amp;force=&amp;pn={}&amp;rn=30&quot;.format(
+        pn)
+    result = request.urlopen(url).read().decode('utf-8')  #生成字符串
+    new_result = json.loads(result)   
+    print(new_result)
+    for data in new_result['data']:
+        img_url = data['middleURL']
+        print(img_url)
+        img_res = request.urlopen(img_url).read()
+        with open(&quot;./img/&quot; + str(a) + &quot;.jpg&quot;, 'wb') as w:
+            w.write(img_res)
+            a += 1
+</code></pre>
+<h3>使用urlretrieve直接保存图片</h3>
+<pre><code class="language-python"># _*_coding:UTF-8 _*_
+from urllib import request
+import json
+
+num = 1
+for page in range(0, 120, 30):
+    url = &quot;https://image.baidu.com/search/acjson?tn=resultjson_com&amp;logid=6804522630827236065&amp;ipn=rj&amp;ct=201326592&amp;is=&amp;fp=result&amp;queryWord=%E9%98%BF%E7%8B%B8&amp;cl=2&amp;lm=-1&amp;ie=utf-8&amp;oe=utf-8&amp;adpicid=&amp;st=-1&amp;z=&amp;ic=0&amp;hd=&amp;latest=&amp;copyright=&amp;word=%E9%98%BF%E7%8B%B8&amp;s=&amp;se=&amp;tab=&amp;width=&amp;height=&amp;face=0&amp;istype=2&amp;qc=&amp;nc=1&amp;fr=&amp;expermode=&amp;force=&amp;pn={}&amp;rn=30&quot;.format(
+        page)
+    res = request.urlopen(url).read().decode(&quot;utf-8&quot;)
+    for data in json.loads(res)['data']:
+        if data:
+            img_url = data['thumbURL']
+            # 保存
+            request.urlretrieve(img_url, filename=&quot;./img/&quot; + str(num) + &quot;.jpg&quot;)
+            num += 1
+</code></pre><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wpscan学习使用 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>wpscan学习使用</h1><div class="meta">2022-05-25<span class="tag">wpscan</span></div><h1>wpscan学习使用</h1>
+<pre><code class="language-go">wpscan --update 更新漏洞库
+--url   | -u &lt;target url&gt;  要扫描的`WordPress`站点.
+--force | -f   不检查网站运行的是不是`WordPress`
+--enumerate | -e [option(s)]  枚举
+</code></pre>
+<p>（1） 扫描wordpress用户
+wpscan --url http://www.xxxxx.xxx/ --enumerate u</p>
+<p>（2）扫描主题
+wpscan --url http://www.xxxxx.xxx/ --enumerate t</p>
+<p>（3）扫描主题中的漏洞
+wpscan --url http://www.xxxxx.xxx/ --enumerate vt</p>
+<p>（4）扫描插件
+wpscan --url http://www.xxxxx.xxx/ --enumerate p</p>
+<p>（5）扫描插件中的漏洞
+wpscan --url http://www.xxxxx.xxx/ --enumerate vp</p>
+<p>（6）使用WPScan进行暴力破解
+wpscan --url http://www.xxxxx.xxx/ -e u --wordlist /root/桌面/password.txt</p>
+<p>-P -U 后面的参数最好使用文件的绝对路径
+wpscan --url http://www.xxxxx.xxx/ /home//passwords.txt -U /home/username.txt</p>
+<p>（7）api token使用
+wpscan --url https://www.xxxxx.xxx/ --disable-tls-checks --api-token +获取到的token</p>
+<p>（8）https 情况下
+-disable-tls-checks #禁用SSL/TLS证书验证。</p>
+<p>wpscan --url https://www.xxxxx.xxx/ --enumerate vt --disable-tls-checks</p><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

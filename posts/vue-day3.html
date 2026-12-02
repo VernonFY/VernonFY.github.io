@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vue-day3 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>vue-day3</h1><div class="meta">2024-10-07</div><h1>vue-day3</h1>
+<h2>1. vue路由</h2>
+<blockquote>
+<p>vue的页面是由多个组件组成的，一个vue项目只需要一张html页面，而页面中不同部分的展示其实就是通过vue的路由来切换不同的组件</p>
+</blockquote>
+<h3>1.1 路由的使用</h3>
+<pre><code class="language-vue">&lt;div id=&quot;app&quot;&gt;
+
+    &lt;h3&gt;这是主页的页头&lt;/h3&gt;
+    &lt;hr&gt;
+    &lt;!-- 定义路由访问不同组件的链接  通过to=&quot;/路由地址&quot;来指定当前标签要访问的组件   --&gt;
+    &lt;router-link to=&quot;/first&quot;&gt;访问系统首页&lt;/router-link&gt;
+    &lt;router-link to=&quot;/second&quot;&gt;访问用户页&lt;/router-link&gt;
+
+    &lt;!--指定路由对应组件出现的位置--&gt;
+    &lt;router-view&gt;&lt;/router-view&gt;
+
+&lt;/div&gt;
+
+&lt;script src=&quot;js/vue.min.js&quot;&gt;&lt;/script&gt;
+&lt;!--依赖于vue.js才可以使用--&gt;
+&lt;script src=&quot;https://unpkg.com/vue-router/dist/vue-router.js&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+
+    let first = {
+        template: `
+            &lt;div&gt;百知教育管理系统&lt;/div&gt;
+        `
+    }
+
+    let second = {
+        template: `
+            &lt;div&gt;学生管理&lt;/div&gt;
+        `
+    }
+
+    // 为每个组件准备对应的路由  定义组件与路由的映射关系
+    // 页面中输入路由来显示对应的组件
+    // 需要将定义好的路由注入到当前vue实例中
+    let myRouter = new VueRouter({
+        routes: [
+            // path指的是访问组件的地址  component代表这个地址对应的组件  一一对应
+            {path: &quot;/first&quot;, component: first},
+            {path: &quot;/second&quot;, component: second}
+        ]
+    })
+
+    new Vue({
+        el: &quot;#app&quot;,
+        data: {},
+        // 注入定义好的vue路由
+        // 通过router配置参数注入,从而整个vue实例都拥有路由功能
+        router: myRouter
+    })
+&lt;/script&gt;
+</code></pre>
+<pre><code class="language-markdown"># 总结：
+    1. 需要为每个组件通过一一对应的方式来建立路由映射  new VueRouter
+    2. 需要将定义好的路由映射注入到vue的实例中  router: 变量名
+    3. 需要在指定的位置使用 router-view标签来选择组件展示的位置
+    4. 可以通过router-link来发起访问不同组件的路由
+</code></pre>
+<h3>1.2 路由的应用</h3>
+<pre><code class="language-vue">&lt;div id=&quot;app&quot;&gt;
+
+    &lt;h2&gt;系统欢迎页&lt;/h2&gt;
+    &lt;router-link to=&quot;/index&quot;&gt;首页&lt;/router-link&gt;
+    &lt;router-link to=&quot;/user&quot;&gt;用户&lt;/router-link&gt;
+    &lt;hr&gt;
+
+    &lt;router-view&gt;&lt;/router-view&gt;
+
+&lt;/div&gt;
+
+&lt;script src=&quot;js/vue.min.js&quot;&gt;&lt;/script&gt;
+&lt;script src=&quot;https://unpkg.com/vue-router/dist/vue-router.js&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+
+    let index = {
+        template: `
+            &lt;div&gt;
+            &lt;h4&gt;这是index页面&lt;/h4&gt;
+            &lt;h3&gt;欢迎访问信息管理系统&lt;/h3&gt;
+&lt;/div&gt;
+        `
+    }
+
+    let user = {
+        template: `
+          &lt;div&gt;
+          &lt;h3&gt;用户列表页&lt;/h3&gt;
+          &lt;table border=&quot;2&quot;&gt;
+            &lt;tr&gt;
+              &lt;td&gt;ID&lt;/td&gt;
+              &lt;td&gt;姓名&lt;/td&gt;
+              &lt;td&gt;生日&lt;/td&gt;
+              &lt;td&gt;操作&lt;/td&gt;
+            &lt;/tr&gt;
+            &lt;tr v-for=&quot;user in users&quot; :key=&quot;user.id&quot;&gt;
+              &lt;td&gt;{{ user.id }}&lt;/td&gt;
+              &lt;td&gt;{{ user.username }}&lt;/td&gt;
+              &lt;td&gt;{{ user.bir }}&lt;/td&gt;
+              &lt;td&gt;删除 | 更新&lt;/td&gt;
+            &lt;/tr&gt;
+          &lt;/table&gt;
+          &lt;/div&gt;
+        `,
+        data() {
+            return {
+                users: [
+                    {&quot;id&quot;: 1, username: &quot;小黑&quot;, bir: &quot;2013-12-12&quot;},
+                    {&quot;id&quot;: 2, username: &quot;小波&quot;, bir: &quot;2014-11-12&quot;},
+                    {&quot;id&quot;: 3, username: &quot;小广&quot;, bir: &quot;2015-10-12&quot;},
+                ]
+            }
+        },
+    }
+
+    let myRouter = new VueRouter({
+        routes: [
+            {path: &quot;/index&quot;, component: index},
+            {path: &quot;/user&quot;, component: user},
+            // 当路由匹配到 / 将重定向到首页
+            {path: &quot;/&quot;, redirect: &quot;/index&quot;},
+            // 当用户的路由没有匹配到任何地址时  重定向到首页  要放到路由的末尾
+            {path: &quot;/*&quot;, redirect: &quot;/index&quot;}
+        ]
+    })
+
+
+    new Vue({
+        el: &quot;#app&quot;,
+        data: {},
+        router: myRouter,
+    })
+&lt;/script&gt;
+</code></pre>
+<h2>2. 路由的参数传递</h2>
+<blockquote>
+<p>127.0.0.1:8000/user/get_user/?id=1</p>
+<p>127.0.0.1:8000/user/get_user/1/</p>
+</blockquote>
+<h3>2.1 query拼接传参</h3>
+<blockquote>
+<ol>
+<li>在通过<code>&lt;router-link to="路径地址"&gt;</code>发起访问请求时,可以在路径后通过?拼接的形式传递参数</li>
+<li>拼接传参的形式需要在对应的组件内部通过<code>{{$route.query.参数名}}</code>取值</li>
+</ol>
+</blockquote>
+<pre><code class="language-vue">&lt;div id=&quot;app&quot;&gt;
+
+    &lt;router-view&gt;&lt;/router-view&gt;
+
+&lt;/div&gt;
+
+&lt;script src=&quot;js/vue.min.js&quot;&gt;&lt;/script&gt;
+&lt;script src=&quot;https://unpkg.com/vue-router/dist/vue-router.js&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+
+    let first = {
+        template: `
+            &lt;div&gt;
+                这是组件1
+                &lt;router-link to=&quot;/second?id=3&amp;name=tom&quot;&gt;查看组件2的这一页&lt;/router-link&gt;
+&lt;/div&gt;
+        `
+    }
+
+    let second = {
+        template: `
+            &lt;div&gt;这是组件2: 需要接受组件1传递过来的id---&gt;: {{ $route.query.id }}
+            &lt;br&gt;
+            这是上个组件传递的用户名---&gt;: {{$route.query.name}}
+            &lt;/div&gt;
+
+        `
+    }
+
+    let myRouter = new VueRouter({
+        routes: [
+            {path: &quot;/first&quot;, component: first},
+            {path: &quot;/second&quot;, component: second},
+            {path: &quot;/&quot;, redirect: &quot;/first&quot;},
+        ]
+    })
+
+    new Vue({
+        el: &quot;#app&quot;,
+        data: {},
+        router: myRouter,
+    })
+&lt;/script&gt;
+</code></pre>
+<h3>2.2 动态路由传参</h3>
+<blockquote>
+<p>所谓的动态路由传参,就是将参数作为路由的一部分传递</p>
+</blockquote>
+<pre><code class="language-vue">&lt;div id=&quot;app&quot;&gt;
+
+    &lt;router-view&gt;&lt;/router-view&gt;
+
+&lt;/div&gt;
+
+&lt;script src=&quot;js/vue.min.js&quot;&gt;&lt;/script&gt;
+&lt;script src=&quot;https://unpkg.com/vue-router/dist/vue-router.js&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+
+    let first = {
+        template: `
+            &lt;div&gt;
+            这是组件1
+            &lt;router-link to=&quot;/second/1/tom&quot;&gt;访问组件2&lt;/router-link&gt;
+&lt;/div&gt;
+        `
+    }
+
+    let second = {
+        template: `
+            &lt;div&gt;
+            这是组件2: 接受组件1传递的id---&gt;: {{$route.params.id}}
+            &lt;br&gt;
+            这是组件1传递的用户名---&gt; {{$route.params.name}}
+
+&lt;/div&gt;
+        `
+    }
+
+    let myRouter = new VueRouter({
+        routes: [
+            {path: &quot;/first&quot;, component: first},
+            {path: &quot;/second/:id/:name&quot;, component: second},
+            {path: &quot;/&quot;, redirect: &quot;/first&quot;},
+        ]
+    })
+    new Vue({
+        el: &quot;#app&quot;,
+        data: {},
+        router: myRouter,
+    })
+&lt;/script&gt;
+</code></pre>
+<pre><code class="language-markdown"># 总结:
+    1. 动态路由传参需要将参数包含在路径中
+    2. 在定义路由时需要按位置匹配好参数 &lt;router-link to=&quot;/second/1/tom&quot;&gt; 需要与你的路由地址一一匹配
+    3. 参数需要使用{{$route.params.参数名接受}}
+</code></pre>
+<h3>2.3 js跳转传参</h3>
+<blockquote>
+<ol>
+<li>通过拼接传参在接受的时候使用<code>{{ $route.query.参数名}}</code></li>
+<li>通过动态路由传参需要使用<code>{{ $route.params.参数名}}</code>接受</li>
+</ol>
+</blockquote>
+<pre><code class="language-vue">&lt;div id=&quot;app&quot;&gt;
+
+    &lt;router-view&gt;&lt;/router-view&gt;
+
+&lt;/div&gt;
+
+&lt;script src=&quot;js/vue.min.js&quot;&gt;&lt;/script&gt;
+&lt;script src=&quot;https://unpkg.com/vue-router/dist/vue-router.js&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+
+    let com = {
+        template: `
+          &lt;div&gt;
+          这是组件1
+          &lt;button @click=&quot;goPage&quot;&gt;跳转到用户页面&lt;/button&gt;
+          &lt;/div&gt;
+        `,
+        methods: {
+            goPage() {
+                // 可以通过此方法跳转组件
+                // this.$router.push(&quot;/com2?id=4&quot;)
+                // this.$router.push(&quot;/com2/1&quot;)
+                this.$router.push({path: &quot;/com2/1&quot;});
+            }
+        }
+    }
+
+    let com2 = {
+        template: `
+        &lt;div&gt;这组件2: 接受组件1传递的参数---&gt;{{$route.query.id}}
+            &lt;div&gt;这组件2: 接受组件1动态路由参数---&gt;{{$route.params.id}}&lt;/div&gt;
+        &lt;/div&gt;
+        `
+    }
+
+    let myRouter = new VueRouter({
+        routes: [
+            {path: &quot;/com&quot;, component: com},
+            {path: &quot;/com2/:id&quot;, component: com2},
+            {path: &quot;/&quot;, redirect: &quot;/com&quot;},
+        ]
+    })
+
+    new Vue({
+        el: &quot;#app&quot;,
+        data: {},
+        router: myRouter,
+    })
+&lt;/script&gt;
+</code></pre>
+<h3>2.4   route 与 router的区别</h3>
+<blockquote>
+<p><code>$route</code>对象是当前路由的信息对象, 可以通过<code>$route.query|$route.params</code>来获取当前路径所包含的参数, 使用<code>$route.path</code>可以获取当前路由的路径</p>
+<p><code>$router</code>对象是控制整个路由系统的对象, 切换路径的操作都是由此对象完成的.  <code>router-link</code>标签是一种快捷方式</p>
+</blockquote><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

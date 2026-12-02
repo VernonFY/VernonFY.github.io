@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linux安全管理 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>Linux安全管理</h1><div class="meta">2022-04-08</div><h1>Linux安全管理</h1>
+<ol>
+<li>禁用不适用的用户</li>
+</ol>
+<p>~~~markdown
+   cat /etc/passwd
+   cat /etc/group</p>
+<p>加固方式：
+   username -L user 或 passwd -l user /锁定用户
+   username -U user 或 passwd -u user /解锁用户
+   ~~~</p>
+<ol start="2">
+<li>用户密码策略</li>
+</ol>
+<p>~~~text
+   1.检查
+   /etc/pam.d/system-auth
+   /etc/pam.d/passwd
+   /etc/pam.d/common-password
+   是否进行了口令复杂度设置
+   password requisite pam_cracklib.so 
+   ucredit=-1 lcredit=-1 dcredit=-1 ocredit=-1
+   2./etc/login.defs中是否进行了口令周期设置
+    cat /etc/login.defs | grep PASS 或change -l user
+   ~~~</p>
+<p>加固方式</p>
+<p class="img-note">（图片：原外链图床 / 本地路径图片已移除）</p>
+
+<ol start="3">
+<li>使用ssh协议</li>
+</ol>
+<p>service status ssh</p>
+<ol start="4">
+<li>禁止root用户远程登录</li>
+</ol>
+<p>~~~
+   cat /etc/ssh/sshd_config | grep PermitRootLogin</p>
+<p>vi /etc/ssh/sshd_config 
+   PermitRootLogin 设置为no</p>
+<p>禁止root用户远程telnet：
+   编辑 /etc/pam.d/login,配置auth required pam_securetty.so
+   ~~~</p>
+<ol start="5">
+<li>设置会话超时退出</li>
+</ol>
+<p>~~~~
+   cat /etc/profile |grep TMOUT</p>
+<p>加固
+   root运行， vi /etc/profile ,增加export TMOUT=600(单位秒)
+   ~~~~</p>
+<ol start="6">
+<li>设置登录失败次数并锁定</li>
+</ol>
+<p class="img-note">（图片：原外链图床 / 本地路径图片已移除）</p>
+
+<ol start="7">
+<li>日志记录</li>
+</ol>
+<p class="img-note">（图片：原外链图床 / 本地路径图片已移除）</p>
+
+<p class="img-note">（图片：原外链图床 / 本地路径图片已移除）</p>
+
+<ol start="8">
+<li>日志远程存储</li>
+</ol>
+<p class="img-note">（图片：原外链图床 / 本地路径图片已移除）</p>
+
+<ol start="9">
+<li>减少history命令记录</li>
+</ol>
+<p class="img-note">（图片：原外链图床 / 本地路径图片已移除）</p>
+
+<ol start="10">
+<li>关闭不需要的服务</li>
+</ol>
+<p class="img-note">（图片：原外链图床 / 本地路径图片已移除）</p><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

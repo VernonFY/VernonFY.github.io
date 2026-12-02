@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hexo+github无法正常访问解决办法 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>hexo+github无法正常访问解决办法</h1><div class="meta">2020-05-22<span class="tag">hexo</span></div><h1>HEXO+GITHUB本地预览正常但是部署到GITHUB后无法正常访问解决办法</h1>
+<p>从注册Github讲起</p>
+<!-- more -->
+
+<p>HEXO+GITHUB本地预览正常但是部署到GITHUB后无法正常访问解决办法
+从注册Github讲起</p>
+<p>1.创建指定的GITHUB仓库
+仓库名称和名字必须一样，举栗</p>
+<p>Owner:VernonFY</p>
+<p>Repository name:VernonFY.github.io</p>
+<p>注意：Initialize this repository with a README勾选上</p>
+<p>点击Create repository</p>
+<p>2.确认开启GITHUB PAGES
+进入settings,找到Github Pages，如下字样</p>
+<p>Your site is read to be published at https://VernonFY.github.io/</p>
+<p>仓库名称以github.io结尾默认开启Github Pages</p>
+<p>3.在GITHUB上添加SSH KEYS信息
+为了能将个人博客服务器上的博客信息推到Github，需要把服务器的SSH Keys信息在Github上添加信任</p>
+<p>本地服务器创建ssh-key信息</p>
+<p>ssh-keygen -t rsa#遇到等待输入的地方直接Enter,无需其他输入</p>
+<p>生成ssh信息后 进入到文件夹</p>
+<p>cd .ssh/</p>
+<p>查看文件夹下id_rsa.pub公钥文件内容</p>
+<p>cat id_rsa.pub</p>
+<p>将显示的所有内容复制等待粘贴到Github上</p>
+<p>4.GITHUB添加SSH KEYS
+Settings中找到Deploy Keys</p>
+<p>Add Deploy Keys,将复制的内容粘贴，Title随便写，小勾勾选上</p>
+<p>添加成功</p>
+<p>5.GITHUB 连接测试
+ssh -T github@github.com</p>
+<p>确认连接？YES</p>
+<p>最后一行显示成功连接</p>
+<p>6.设置你的账号信息
+git config --global user.name "VernonFY"</p>
+<p>git config --global user.email "you@example.org"</p>
+<p>7.安装如下扩展
+npm install hexo-deployer-git --save</p>
+<p>8.HEXO部署到 GITHUB PAGES
+vim _config.yml</p>
+<p>找到#Deployment(按一下i进入编辑状态，以下信息编辑完了，Esc键退出输入字符’:wq!’保存退出)</p>
+<p>deploy:#这行空着</p>
+<p>type: git#类型写git</p>
+<h1>下面接着新加两行</h1>
+<p>repo: git@github.com:VernonFY/github.io.git</p>
+<p>branch: master</p>
+<p>9.连接成功
+hexo clean#清理一下</p>
+<p>hexo g#生成静态文件</p>
+<p>hexo deploy#部署到Github</p><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

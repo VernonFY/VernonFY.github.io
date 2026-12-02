@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nslookup命令笔记 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>nslookup命令笔记</h1><div class="meta">2024-03-15</div><h1>nslookup命令笔记</h1>
+<pre><code>copy1.主机记录（A记录）：
+    A记录是用于名称解析的重要记录，提供标准的主机名到IP的地址映射。
+2.别名记录（CNAME记录）：
+    向查询的主机提供主机名对应的规范主机名。
+3.域名服务器记录（NS记录）：
+    用来指定该域名由哪个DNS服务器来进行解析。 您注册域名时，总有默认的DNS服务器，每个注册的域名都是由一个DNS域名服务器来进行解析的，DNS服务器NS记录地址一般以以下的形式出现： ns1.domain.com、ns2.domain.com等。简单的说，NS记录返回域中主机IP地址的权威DNS服务器的主机名。
+4.邮件交换记录（MX记录）：
+    返回别名为Name对应的邮件服务器的规范主机名。
+
+5.soa
+    soa叫做起始授权机构记录，主dns服务器
+</code></pre>
+<h2>nslookup 查询a记录</h2>
+<pre><code>copynslookup  -type=a xxxxx
+</code></pre>
+<h2>nslookup 查询soa记录</h2>
+<pre><code>copynslookup -type=soa xxx
+</code></pre>
+<h2>nslookup 查询域传送漏洞</h2>
+<pre><code>copynslookup
+server 主dns服务器地址
+ls xxx
+</code></pre>
+<h2>dig</h2>
+<pre><code>copy1.查询a记录
+    dig xxx a
+2.查询soa记录
+    dig xxx soa
+3.查询域传送漏洞
+    dig axfr @主dns服务器地址 xxx
+</code></pre>
+<h2>查询是否dns</h2>
+<p>https：//ping.chinaz.com/</p><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

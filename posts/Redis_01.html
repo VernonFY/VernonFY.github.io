@@ -1,0 +1,695 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>redis数据库 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>redis数据库</h1><div class="meta">2020-11-20<span class="tag">redis</span></div><p>Redis数据库的学习笔记</p>
+<h1>Redis数据库</h1>
+<h3>一、NoSQL简介</h3>
+<p>NoSQL，泛指非关系型的数据库，有时也称作Not Only SQL的缩写，是对不同于传统的关系型数据库的的统称。    </p>
+<ul>
+<li>SQL (Structured Query Language) 数据库，指关系型数据库。主要代表：SQL Server，Oracle，MySQL，PostgreSQL。存储数据时，需要预先定义表，字段--关系表</li>
+<li>NoSQL（Not Only SQL）泛指非关系型数据库。主要代表：MongoDB，Redis，CouchDB。无表无关联</li>
+</ul>
+<p><strong>SQL和NoSQL对比：</strong></p>
+<ul>
+<li>SQL通常以数据库表形式存储数据。举个栗子，存个学生借书数据： </li>
+</ul>
+<p><img alt="img" src="Redis_01.assets/1744544-a9b6a180eb06a2ba.jpg" /> </p>
+<ul>
+<li>而NoSQL存储方式比较灵活，比如使用类JSON文件存储上表中熊大的借阅数据：</li>
+</ul>
+<p><img alt="img" src="Redis_01.assets/1744544-e7d6976369ed43e6.png" /> </p>
+<p><strong>关系型数据库瓶颈</strong></p>
+<ul>
+<li>高并发读写需求</li>
+</ul>
+<p>针对网站类用户的并发性访问非常高，而一台数据库的最大连接数有限，且硬盘I/O有限，其不能满足很多人同时连接</p>
+<ul>
+<li>海量数据的高效率读写</li>
+</ul>
+<p>网站每天产生的数据量是巨大的，对于关系型数据库来说，在一张包含海量数据的表中查询，效率是非常低的</p>
+<p><strong>查</strong>：关系性数据库和非关系性数据库的区别</p>
+<p><strong>查</strong>：MySQL 与Redis的区别 </p>
+<h3>二、Redis简介</h3>
+<h4>1、Redis是什么？</h4>
+<p>速度非常快的Nosql数据库，基于key-value的内存存储，同时支持数据持久化到硬盘。</p>
+<h4>2、Redis的特点</h4>
+<ul>
+<li>高性能</li>
+<li>数据类型丰富 </li>
+<li>基于内存存储，又支持持久化（将内存中的数据保存到硬盘中）       </li>
+</ul>
+<h3>三、Redis安装</h3>
+<h4>1、解压</h4>
+<p>将redis的tar包发送到Linux中，并解压： <code>tar -zxvf redis-3.0.7.tar.gz</code></p>
+<h4>2、make指令</h4>
+<p><code>cd</code>指令切换到解压目录中，然后执行指令:<code>make</code></p>
+<ul>
+<li>执行make的时候，如出现异常：</li>
+<li>
+<p>异常一：</p>
+<p><code>make[2]: cc: Command not found</code></p>
+<p>异常原因：没有安装gcc</p>
+<p>解决方案：yum install gcc</p>
+</li>
+<li>
+<p>异常二：</p>
+<p><code>zmalloc.h:51:31: error: jemalloc/jemalloc.h: No such file or directory</code></p>
+<p>异常原因：一些编译依赖或原来编译遗留出现的问题</p>
+<p>解决方案：make distclean。清理一下，然后再make。</p>
+</li>
+</ul>
+<h4>3、make test (直接跳过)</h4>
+<p>在make成功以后，执行指令：<code>make test</code></p>
+<ul>
+<li>在make test时出现异常：</li>
+<li>
+<p>异常一：</p>
+<p><code>couldn't execute "tclsh8.5": no such file or directory</code></p>
+<p>异常原因：没有安装tcl</p>
+<p>解决方案：yum install -y tcl。</p>
+</li>
+</ul>
+<h4>4、make install</h4>
+<p>安装，执行指令：<code>make install</code></p>
+<h4>5、启动服务</h4>
+<ul>
+<li>第一种：前台模式，默认配置启动(默认端口6379) </li>
+</ul>
+<p><code>直接执行指令：redis-server</code></p>
+<ul>
+<li>
+<p>第二种：守护进程(后台)模式,指定配置文件启动 </p>
+</li>
+<li>
+<p>在redis解压根目录中找到配置文件模板(redis.conf)，复制到如下位置：</p>
+<p>```shell
+cp redis.conf /usr/local/redis_conf/redis.conf</p>
+<h1>1. 上述的指令是在redis的解压目录下执行的</h1>
+<h1>2. redis_conf目录是自己创建的 名字是自定义的</h1>
+<p>```</p>
+</li>
+<li>
+<p>通过vi命令修改</p>
+<p>```
+daemonize yes   #守护进程模式启动 -- 后台</p>
+<p>port 7000       #端口  也可以不改</p>
+<p>pidfile ./redis.pid  #进程id存储位置</p>
+<p>logfile ./redis.log   #日志文件存储位置</p>
+<p>dir /usr/local/redis_conf/                 #工作目录 rdb、aof文件存储位置
+```</p>
+</li>
+<li>
+<p>然后执行<code>redis-server redis.conf</code></p>
+</li>
+</ul>
+<h4>6、连接Redis</h4>
+<p>执行指令：</p>
+<ul>
+<li>
+<p><code>redis-cli</code> 连接端口为6379 Host为127.0.0.1的redis服务器</p>
+</li>
+<li>
+<p><code>redis-cli -p 7000 -h 192.168.1.103</code> 连接端口为7000 Host为192.168.1.103的redis服务器</p>
+</li>
+</ul>
+<h4>7、关闭服务</h4>
+<p>redis-cli连接了redis服务器后，可以通过<code>shutdown</code>  指令关闭连接，并关闭服务</p>
+<p>或在命令行中执行 <code>redis-cli -p 7000 shutdown</code></p>
+<p>如果只想关闭连接（客户端），在redis命令中，按<code>Ctrl+c</code> 即可，此时服务不会被关闭</p>
+<pre><code class="language-markdown"># 关闭连接： 在交互界面，ctrl + c即可，退出交互式界面
+
+# 关闭服务：
+    1. 在交互式界面，输入shutdown指令
+    2. 在命令行界面，输入连接的指令+shutdown   
+        redis-cli -p 7000 shutdown
+    3. 通过进程号杀掉进程
+        ps -ef | grep redis
+        kill -9 进程号
+</code></pre>
+<h3>四、Redis数据类型</h3>
+<p>Redis支持五种数据类型：string（字符串），list（列表），set（集合）及zset(sorted set：有序集合)，hash（哈希）。 </p>
+<pre><code class="language-markdown"># redis数据可以看作是一个大的字典，所有的数据都是以键值对的形式的存在的
+{
+    键1：值1，
+    键2：值2
+}
+# 键一般为字符串类型,值的类型可以是以上5种数据类型
+</code></pre>
+<h4>1、String字符串</h4>
+<p>用于存单值，常用指令：</p>
+<table>
+<thead>
+<tr>
+<th>命令</th>
+<th>说明</th>
+<th>示例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>set</td>
+<td>设置一个key/value</td>
+<td>set name Mr_lee</td>
+</tr>
+<tr>
+<td>get</td>
+<td>根据key获得对应的value</td>
+<td>get name       (keys *  / keys n*)</td>
+</tr>
+<tr>
+<td>mset</td>
+<td>一次设置多个key value</td>
+<td>mset age 18 salary 3000</td>
+</tr>
+<tr>
+<td>mget</td>
+<td>一次获得多个key的value</td>
+<td>mget name age</td>
+</tr>
+<tr>
+<td>getset</td>
+<td>获得原始key的值，同时设置新值</td>
+<td>getset age 20</td>
+</tr>
+<tr>
+<td>del</td>
+<td>删除key-value</td>
+<td>del name</td>
+</tr>
+<tr>
+<td>strlen</td>
+<td>获得对应key存储value的长度</td>
+<td>strlen name</td>
+</tr>
+<tr>
+<td>append</td>
+<td>为对应key的value追加内容</td>
+<td>appdend name 123</td>
+</tr>
+<tr>
+<td>getrange</td>
+<td>截取value的内容,对原始的值没有影响</td>
+<td>getrange name  0 2</td>
+</tr>
+<tr>
+<td>setex</td>
+<td>设置一个key存活的有效期（秒）</td>
+<td>setex name 10 tom</td>
+</tr>
+<tr>
+<td>psetex</td>
+<td>设置一个key存活的有效期（毫秒）</td>
+<td>psetex course10000 redis</td>
+</tr>
+<tr>
+<td>setnx</td>
+<td>只有当这个key不存在时等效set操作 not exist</td>
+<td>sexnx birth 2020-2-2</td>
+</tr>
+<tr>
+<td>msetnx</td>
+<td>可以同时设置多个key，在key不存在时有效</td>
+<td>msetnx  course mysql duration 4</td>
+</tr>
+<tr>
+<td>decr</td>
+<td>进行数值类型的-1操作</td>
+<td>decr age</td>
+</tr>
+<tr>
+<td>decrby</td>
+<td>根据提供的数据进行减法操作</td>
+<td>decrby age 3</td>
+</tr>
+<tr>
+<td>incr</td>
+<td>进行数值类型的+1操作</td>
+<td>incr age</td>
+</tr>
+<tr>
+<td>incrby</td>
+<td>根据提供的数据进行加法操作</td>
+<td>incrby age 3</td>
+</tr>
+<tr>
+<td>incrbyfloat</td>
+<td>根据提供的数据加入浮点数</td>
+<td>incrbyfloat age 3.5</td>
+</tr>
+</tbody>
+</table>
+<h4>2、List列表</h4>
+<p>存储多值，常用指令： </p>
+<pre><code class="language-markdown"># python
+{
+    'hobby':['吃饭','睡觉','打豆豆']
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>命令</th>
+<th>说明</th>
+<th>示例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>lpush</td>
+<td>将某个值加入到一个key列表头部</td>
+<td>lpush users tom</td>
+</tr>
+<tr>
+<td>lpushx</td>
+<td>同lpush,但是必须要保证这个key存在</td>
+<td>lpushx users jack</td>
+</tr>
+<tr>
+<td>rpush</td>
+<td>将某个值加入到一个key列表末尾</td>
+<td>rpush users linda</td>
+</tr>
+<tr>
+<td>rpushx</td>
+<td>同rpush,但是必须要保证这个key存在</td>
+<td>rpushx users james</td>
+</tr>
+<tr>
+<td>lpop</td>
+<td>返回和移除列表的第一个元素</td>
+<td>lpop users</td>
+</tr>
+<tr>
+<td>rpop</td>
+<td>返回和移除列表的最后一个元素</td>
+<td>rpop users</td>
+</tr>
+<tr>
+<td>lrange</td>
+<td>获取某一个下标区间内的元素</td>
+<td>lrange users 0 3   / lrange users 0 -1</td>
+</tr>
+<tr>
+<td>llen</td>
+<td>获取列表元素个数</td>
+<td>llen users</td>
+</tr>
+<tr>
+<td>lset</td>
+<td>设置某一个位置的元素(替换已有的某个值)</td>
+<td>lset users 2 andy</td>
+</tr>
+<tr>
+<td>lindex</td>
+<td>获取某一个位置的元素</td>
+<td>lindex users 2</td>
+</tr>
+<tr>
+<td>lrem</td>
+<td>从列表头起，删除对应个数的指定元素</td>
+<td>lrem users 2 james</td>
+</tr>
+<tr>
+<td>ltrim</td>
+<td>保留列表中特定区间内的元素,将其它的元素删除 -- 切片</td>
+<td>ltrim users 1 3</td>
+</tr>
+<tr>
+<td>linsert</td>
+<td>在某一个元素之前，之后插入新元素</td>
+<td>linsert users before/after jack Macle</td>
+</tr>
+</tbody>
+</table>
+<h4>3、Set集合</h4>
+<p>set是无序集合，并且不允许有相同的元素</p>
+<p>常用指令：</p>
+<table>
+<thead>
+<tr>
+<th>命令</th>
+<th>说明</th>
+<th>示例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>sadd</td>
+<td>为集合添加元素</td>
+<td>sadd st tom</td>
+</tr>
+<tr>
+<td>smembers</td>
+<td>显示集合中所有元素   无序</td>
+<td>smembers st</td>
+</tr>
+<tr>
+<td>scard</td>
+<td>返回集合中元素的个数</td>
+<td>scard st</td>
+</tr>
+<tr>
+<td>spop</td>
+<td>随机返回并移除一个元素</td>
+<td>spop st</td>
+</tr>
+<tr>
+<td>smove</td>
+<td>从一个集合中向另一个集合移动元素</td>
+<td>smove st1 st2 tom</td>
+</tr>
+<tr>
+<td>srem</td>
+<td>从集合中删除一个元素</td>
+<td>srem st tom</td>
+</tr>
+<tr>
+<td>sismember</td>
+<td>判断一个集合中是否含有这个元素</td>
+<td>sismember st tom</td>
+</tr>
+<tr>
+<td>srandmember</td>
+<td>随机返回元素，对原始数据没有影响</td>
+<td>srandmember st</td>
+</tr>
+<tr>
+<td>sdiff</td>
+<td>减去两个集合中共有的元素   求差集</td>
+<td>sdiff st1 st2</td>
+</tr>
+<tr>
+<td>sinter</td>
+<td>求交集</td>
+<td>sinter st1 st2</td>
+</tr>
+<tr>
+<td>sunion</td>
+<td>求并集</td>
+<td>sunion st1 st2</td>
+</tr>
+</tbody>
+</table>
+<h4>4、Zset有序集合</h4>
+<p>常用指令：</p>
+<table>
+<thead>
+<tr>
+<th>命令</th>
+<th>说明</th>
+<th>示例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>zadd</td>
+<td>添加一个有序集合元素，根据元素的score排序</td>
+<td>zadd salary 3000 tom 2000 jack</td>
+</tr>
+<tr>
+<td>zcard</td>
+<td>返回集合的元素个数</td>
+<td>zcard salary</td>
+</tr>
+<tr>
+<td>zrange</td>
+<td>返回一个范围内的元素</td>
+<td>zrange salary  1 2 withscores</td>
+</tr>
+<tr>
+<td>zrangebyscore</td>
+<td>按照分数查找一个范围内的元素</td>
+<td>zrangebyscore salary 1000 2000</td>
+</tr>
+<tr>
+<td>zrank</td>
+<td>返回对应元素的排名</td>
+<td>zrank salary tom</td>
+</tr>
+<tr>
+<td>zrevrank</td>
+<td>返回对应元素倒序排名</td>
+<td>zrevrank salary tom</td>
+</tr>
+<tr>
+<td>zscore</td>
+<td>显示某一个元素的分数</td>
+<td>zscore salary tom</td>
+</tr>
+<tr>
+<td>zrem</td>
+<td>移除某一个元素</td>
+<td>zrem salary tom</td>
+</tr>
+<tr>
+<td>zincrby</td>
+<td>给某个特定元素加分</td>
+<td>zincrby salary  100 tom</td>
+</tr>
+</tbody>
+</table>
+<h4>5、Hash哈希</h4>
+<pre><code class="language-markdown"># redis是一个大字典，里面存储的是各种类型的键值对
+{
+    '键'：字符串，
+    '键'：列表 []，
+    '键'：集合{}，
+    '键'：有序集合{0,1,2}，
+    '键'：hash{键：值}，
+}
+
+{
+
+    &quot;user&quot;:{&quot;name&quot;:&quot;Tom&quot;,&quot;age&quot;:18}
+}
+</code></pre>
+<p>常用指令：</p>
+<table>
+<thead>
+<tr>
+<th>命令</th>
+<th>说明</th>
+<th>示例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>hset</td>
+<td>设置一个key/value对</td>
+<td>hset user name tom</td>
+</tr>
+<tr>
+<td>hget</td>
+<td>获得一个key对应的value</td>
+<td>hget user name</td>
+</tr>
+<tr>
+<td>hgetall</td>
+<td>获得所有的key/value对</td>
+<td>hgetall user</td>
+</tr>
+<tr>
+<td>hdel</td>
+<td>删除某一个key/value对</td>
+<td>hdel user name</td>
+</tr>
+<tr>
+<td>hexists</td>
+<td>判断一个key是否存在</td>
+<td>hexists user name</td>
+</tr>
+<tr>
+<td>hkeys</td>
+<td>获得所有的key</td>
+<td>hkeys user</td>
+</tr>
+<tr>
+<td>hvals</td>
+<td>获得所有的value</td>
+<td>hvals user</td>
+</tr>
+<tr>
+<td>hmset</td>
+<td>设置多个key/value</td>
+<td>hmset  user name tom gender true</td>
+</tr>
+<tr>
+<td>hmget</td>
+<td>获得多个key的value</td>
+<td>hmget user name age</td>
+</tr>
+<tr>
+<td>hsetnx</td>
+<td>设置一个不存在的key的值</td>
+<td>hsetnx user salary 4000</td>
+</tr>
+<tr>
+<td>hincrby</td>
+<td>为value进行加法运算</td>
+<td>hincrby user age 3</td>
+</tr>
+<tr>
+<td>hincrbyfloat</td>
+<td>为value加入浮点值</td>
+<td>hincrbyfloat user age 3.5</td>
+</tr>
+</tbody>
+</table>
+<h3>五、Redis持久化</h3>
+<h4>1、什么是持久化？</h4>
+<p>持久化的含义就是把内存中的数据保存到可永久存储的设备中（磁盘中），以便数据可以重用。   Redis</p>
+<ul>
+<li>存：读内存中Redis数据 -&gt; 通过持某种久化的方式 -&gt; 存储到磁盘的文件中     </li>
+</ul>
+<p><code>内存-&gt;文件</code></p>
+<ul>
+<li>
+<p>取：读磁盘文件中的数据 -&gt; 内存中                                                                     </p>
+<p><code>文件-&gt;内存</code></p>
+</li>
+</ul>
+<p>众所周知，redis是内存数据库，它把数据存储在内存中，这样在加快读取速度的同时也对数据安全性产生了新的问题，即当redis所在服务器发生宕机后（或服务器进程退出 ），redis数据库里的所有数据将会全部丢失。</p>
+<p>为了解决这个问题，redis提供了持久化功能：</p>
+<ul>
+<li><strong>RDB持久化</strong>（snapshotting快照 - 原理是在某个时刻将Redis在内存中的数据库记录dump到磁盘上的RDB文件中实现持久化） </li>
+<li><strong>AOF持久化</strong>（append only file - 原理是将Redis的操作日志以追加的方式写入文件）。 </li>
+</ul>
+<p>通俗的讲就是将内存中的数据写入硬盘中，当redis重启后，可以从磁盘中恢复数据。    </p>
+<h4>2、RDB持久化</h4>
+<h5>2.1 RDB开发步骤</h5>
+<p>编辑redis.conf文件：</p>
+<pre><code>save   900   1           #900秒内超过1个key被修改 
+save   300   10          #300秒内超过10个key被修改
+save   60    10000
+dbfilename dump.rdb      #快照文件名
+stop-writes-on-bgsave-error yes   #快照失败后是否继续写操作
+rdbcompression yes                #是否压缩快照文件   
+</code></pre>
+<h5>2.2 RDB运行原理</h5>
+<ul>
+<li>在某些时刻（满足rdb持久化的时刻），Redis通过fork产生子进程，一个父进程的快照(副本)， 其中有和父进程当前时刻相同的数据</li>
+<li>父进程继续处理client请求，子进程负责将快照(数据副本)写入临时文件(默认文件名为dump.rdb)</li>
+<li>子进程写完后，用临时文件替换原来的快照文件，然后子进程退出。        </li>
+</ul>
+<p><img alt="img" src="Redis-pic\388326-20170726161552843-904424952.png" /> </p>
+<h5>2.3 RDB触发方式</h5>
+<ul>
+<li>
+<p>根据配置  save 900 1 等，在满足条件时自动触发</p>
+</li>
+<li>
+<p>手动执行  bgsave 指令触发 在后台保存</p>
+</li>
+<li>
+<p>手动执行 save指令触发，但会造成持久化过程中的主进程阻塞。在主进程阻塞期间，服务器不能处理客户端的任何请求。 （不常用）</p>
+</li>
+</ul>
+<p>如果数据量很大时可以考虑使用，因为不用创建子进程，也就没有子进程抢资源，所以save在生成快照时可以更快(夜深人静时手动触发)   </p>
+<ul>
+<li>当通过 shutdown 关闭redis时，会自动触发</li>
+</ul>
+<h5>2.4 RDB注意事项</h5>
+<ul>
+<li>如果发生系统崩溃，则会丢失最近一次rdb之后的数据，所以如果项目不能接受这样的数据损失，则不建议使用rdb</li>
+<li>如果数据量巨大，则创建子进程的时间长，导致redis卡顿，要谨慎设置save参数时间间隔大一些；或如果软件允许，可以每天在闲时手动同步</li>
+<li>将生成的快照文件，留在原地，则可以在重启redis后，恢复数据状态</li>
+<li>将生成的快照文件，复制到其它redis服务中，可以方便的将数据移植过去</li>
+</ul>
+<h4>3、AOF持久化</h4>
+<p>Append-Only File（AOF）：与RDB的保存整个redis数据库状态不同，AOF是通过保存对redis服务端的写命令（如set、sadd、rpush）来记录数据库状态的，即保存你对redis数据库的写操作记录。  </p>
+<h5>3.1 AOF运行机制</h5>
+<p>Redis将每一个写操作(执行成功)，写入aof文件，即记录所有的数据改动行为，Redis重启时只要从头到尾执行一次aof文件中的命令，即可恢复数据，也可以将aof文件复制到别的服务器，做数据移植。</p>
+<p><strong>注意：</strong>在重启时，要恢复数据，如果rdb文件和aof文件同时存在，以AOF为准。</p>
+<h5>3.2 AOF配置</h5>
+<p>编辑redis.conf文件：</p>
+<pre><code>appendonly  yes           #启动AOF机制
+
+# appendfsync always       #每次收到写命令就立即强制写入磁盘，保证完全的持久化，但产生极大的IO开销(不推荐使用)
+
+appendfsync everysec     #每秒钟强制写入磁盘一次，在性能和持久化方面做了很好的折中(推荐使用）
+
+# appendfsync no            #完全依赖os，虽然基本不对redis性能产生影响，但操作系统的缓存区满时，会阻塞redis(不推荐使用)
+
+appendfilename &quot;appendonly.aof&quot;    # 设置aof文件名     
+</code></pre>
+<h5>3.3 AOF细节</h5>
+<ul>
+<li>AOF文件会不断增长(可能比快照文件大几倍)，在极端情况下，可能会对硬盘空间造成压力</li>
+<li>Redis重启时，需要重新执行一个可能非常大的AOF，时间会很长</li>
+<li>AOF同步时间间隔小，数据更安全，理论上至多丢失1秒的数据</li>
+</ul>
+<h4>4、RDB与AOF对比</h4>
+<ul>
+<li>RDB体量更小，AOF文件体量更大</li>
+<li>RDB的同步时间间隔大，AOF同步时间间隔小，所以AOF更能保证数据的安全 </li>
+<li>RDB有更快的恢复速度，可以用来做数据版本控制。RDB每次进行快照方式会重新记录整个数据集的所有信息。RDB在恢复数据时更快，可以最大化redis性能。</li>
+<li>通过使用RDB和AOF，用户可以在重启或系统崩溃后保留数据，但随着负载量变大和数据安全越来越重要，可以使用redis的复制特性做更好的数据安全保障  </li>
+</ul>
+<p>RDB可以做数据备份，并且要求数据恢复快，对数据一致性要求不高时</p>
+<pre><code class="language-markdown">区别：
+1. RDB保存的是二进制数据，而AOF保存的是写操作的记录
+2. RDB是每次保存整个的数据集，而AOF是追加操作
+3. RDB体量小，AOF体量大
+4. RDB恢复速度快，而AOF恢复速度慢
+5. RDB的同步时间间隔大，而AOF同步时间间隔小
+</code></pre>
+<h4>5、AOF重写</h4>
+<h5>5.1 重写设置</h5>
+<p>AOF采用文件追加的方式持久化数据，所以文件会越来越大，为了避免这种情况发生，增加了重写机制。</p>
+<ul>
+<li>为了减小aof文件的体量，可以手动发送 bgrewriteaof 命令，则会创建子进程，通过移除aof文件中的冗余命令来重写aof文件，生成更小体量的aof，然后替换掉旧的、大体量的aof文件</li>
+<li>也可以设置：<code>auto-aof-rewrite-percentage 100</code></li>
+</ul>
+<p>​                               <code>auto-aof-rewrite-min-size 64mb</code>  </p>
+<p>在体量超过64mb，且比上次重写后的体量增加了100%时自动触发重写</p>
+<h5>5.2 重写原理</h5>
+<p>Redis将AOF重写程序放到子进程（后台）里执行。这样处理的最大好处是： </p>
+<ul>
+<li>子进程进行AOF重写期间，主进程可以继续处理命令请求；</li>
+<li><strong>子进程带有主进程的数据副本</strong>，使用子进程而不是线程，<strong>保证数据的安全性</strong>。</li>
+</ul>
+<p>子进程进行AOF重写的问题：</p>
+<ul>
+<li>子进程在进行AOF重写期间，服务器主进程还要继续处理命令请求，而新的命令可能对现有的数据进行修改，这会让当前数据库的数据和`。</li>
+</ul>
+<p>解决方案：</p>
+<ul>
+<li>为了解决这种数据不一致的问题，Redis增加了一个AOF重写缓存，这个缓存在fork出子进程之后开始启用，Redis服务器主进程在执行完写命令之后，会同时将这个写命令追加到AOF文件和AOF重写缓冲区</li>
+</ul>
+<p>即子进程在执行AOF重写时，主进程需要执行以下三个工作： </p>
+<ul>
+<li>执行client发来的命令请求；</li>
+<li>将写命令追加到现有的AOF文件中；</li>
+<li>将写命令追加到AOF重写缓存中。</li>
+</ul>
+<h3>六、Redis主从</h3>
+<h4>1、 简介</h4>
+<p>在高负载和对数据要求高完整性时，数据的复制是不可或缺的。一个Redis主服务器，并为其关联多个从服务器，主服务器会将自己的数据状态不断地同步给从服务器，即，从服务器中会持有主服务器最新的数据副本，则首先为数据完整性提供了进一步的保证，而且所有读取操作都可均衡的负载到多个从服务器中，主服务器主要负责写操作。则主从多个服务器实现读写分离，提供更好的数据完整性，和更强的负载能力。 </p>
+<h4>2、主从配置</h4>
+<p>开启两个redis服务器，一个做主服务器，另一个做从服务器。主从两台服务器的配置没有额外的改变，只是<strong>在从服务器的配置中添加一句配置</strong>：</p>
+<pre><code class="language-python">replicaof  host  port  比如：replicaof 192.168.1.103 7000
+
+则如上配置将当前的redis服务器设置为(192.168.1.103:7000)的从服务器
+# 注意：需要开放主服务器的ip
+# 在主服务器的 redis.conf文件中 修改bind 0.0.0.0
+</code></pre>
+<ul>
+<li>如此，则主服务器的所有数据会在初始接收到从服务器的连接时全部发送到从服务器。之后每次主服务器执行完一个写操作，都会发送到从服务器。如上则是主从的运行模式。</li>
+<li>可以向如上设置多台从服务器，则以后的所有读取操作由从服务器完成，主服务器只负责写操作。</li>
+</ul><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

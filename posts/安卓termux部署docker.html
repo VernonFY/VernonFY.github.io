@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>安卓termux部署docker - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>安卓termux部署docker</h1><div class="meta">2024-07-16<span class="tag">安卓</span><span class="tag">docker</span><span class="tag">termux</span></div><p>alpine-term开箱即用</p>
+<h2>下载安装APP并登录root（地址Github：<a href="https://links.jianshu.com/go?to=https%3A%2F%2Fgithub.com%2FFakeRajbhx%2Falpine-term%2F">https://github.com/FakeRajbhx/alpine-term/</a>）</h2>
+<p>首先先下载<a href="https://links.jianshu.com/go?to=https%3A%2F%2Fghproxy.com%2Fhttps%3A%2F%2Fgithub.com%2FFakeRajbhx%2Falpine-term%2Freleases%2Fdownload%2FNew%2Falpine-term-v16.0-release.apk">alpine-term</a> 578 MB
+下载安装和安装后初始化开机都需要等一会儿，大约一分钟</p>
+<p>开机后，登录系统，用户 <code>alpine</code> 密码: <code>alpine</code>
+然后切换到<code>root</code>账户，输入<code>sudo -s</code> 密码：<code>alpine</code>
+如果想要修改root密码， 输入 <code>passwd</code> ，需要输入两次新密码。</p>
+<h2>开启root登录SSH</h2>
+<p><strong>注意</strong>：请不要将app放在后台去复制以下代码，不然切换回来需要重新启动
+系统默认是禁止ssh密码登录的，所以需要先开启她，输入：</p>
+<pre><code>sed -i 's/PasswordAuthentication no/PasswordAuthentication yes/g' /etc/ssh/sshd_config
+</code></pre>
+<p>如果还需要开机root用户登录的话，输入</p>
+<pre><code>sed -i 's/PermitRootLogin no/PermitRootLogin yes/g' /etc/ssh/sshd_config
+</code></pre>
+<p>然后重启启动sshd服务，输入</p>
+<pre><code>service sshd restart
+</code></pre>
+<p>重启完成就配置好了。 添加开机启动 rc-update add sshd boot</p>
+<h2>映射ssh的22端口</h2>
+<p>因为是Qemu套娃，所以需要映射ssh的22端口，开机完成后，会出现菜单。</p>
+<p>然后映射ssh的22端口到手机的2222端口，选择 [1]QEMU，输入</p>
+<pre><code>hostfwd_add tcp::10022-:22
+</code></pre>
+<p>回车</p>
+<p><strong>【注意】这个映射端口的命令每次重启Alpine Term 都需要重新设置一次！建议常驻后台，常驻后台内存占用和耗电量都很低。</strong></p>
+<p>执行上面的指令后就可以远程ssh手机的2222端口。接下来的操作也强烈建议在电脑上远程ssh操作，毕竟Ctrl C V特别方便。</p>
+<h2>配置APK源和DNS -1</h2>
+<p>/etc/apk/repositories
+https://mirrors.aliyun.com/alpine/v3.6/main/
+@testing https://mirrors.aliyun.com/alpine/edge/testing
+https://mirrors.aliyun.com/alpine/v3.6/community/</p>
+<p>配置DNS
+修改/etc/resolv.conf文件：
+nameserver 114.114.114.114
+nameserver 114.114.115.115</p>
+<h2>配置APK源和DNS -2</h2>
+<p>因为Alpine默认的都是国外的源和DNS，所以这里都需要改成国内的更换阿里云的源</p>
+<pre><code>sed -i 's/dl-cdn.alpinelinux.org/mirrors.aliyun.com/g' /etc/apk/repositories
+</code></pre>
+<p>更换阿里云+DNSPOD 的DNS</p>
+<pre><code>sed -i 's/nameserver 185.120.22.15/nameserver 114.114.114.114/g' /etc/resolv.conf
+sed -i 's/nameserver 94.16.114.254/nameserver 114.114.115.115/g' /etc/resolv.conf
+</code></pre>
+<p>这样网络就正常可以使用了，接下来设置时区</p>
+<pre><code>setup-timezone
+</code></pre>
+<p>等到提示<code>Which timezone are you in? ('?' for list) [UTC]</code>，然后输入
+<code>Asia/Shanghai</code>
+执行完成后，输入<code>date</code>测试下时间。</p>
+<h2>更新软件包，启动Docker</h2>
+<pre><code>apk update
+apk upgrade
+</code></pre>
+<p>更新之后设置docker开机启动</p>
+<pre><code>rc-update add docker
+</code></pre>
+<p>然后启动docker</p>
+<pre><code>service docker start
+
+#后台启动
+setsid containerd
+setsid dockerd
+测试 docker info
+</code></pre>
+<p>启动的挺慢，稍等一分钟左右，然后试试<code>docker version</code>，打印版本号则启动成功。</p>
+<p>Docker内容器端口映射需要在<code>QEMU</code>中输入 <code>hostfwd_add tcp::安卓手机端口-:容器端口</code> (同理映射ssh的22端口)</p>
+<p>docker修改镜像源
+找到 /etc/docker/daemon.json文件，没有该文件就新建一个
+可以多加几个国内源，比如：</p>
+<p>Docker 官方中国区：https://registry.docker-cn.com； 网易：http://hub-mirror.c.163.com； 中国科技大学：https://docker.mirrors.ustc.edu.c</p>
+<p>{
+“registry-mirrors”: [“https://tuizwb58.mirror.aliyuncs.com”,“https://registry.docker-cn.com”,“http://hub-mirror.c.163.com”]
+}</p>
+<p>重启docker： service docker restart </p>
+<h2>拉取青龙镜像</h2>
+<p>docker pull whyour/qinglong</p>
+<p>创建青龙</p>
+<pre><code>docker run -dit \
+-v $PWD/ql/config:/ql/config \
+-v $PWD/ql/log:/ql/log \
+-v $PWD/ql/db:/ql/db \
+-p 5600:5600 \
+--name qinglong \
+--hostname qinglong \
+--restart always \
+whyour/qinglong:latest
+</code></pre>
+<p>最后就是装完青龙也需要映射端口：</p>
+<p>[2]/dev/ttyS0
+输入：ssh root@127.0.0.1 -p 5600</p>
+<p>手指在软件的左上方向右滑，会出现菜单选择 [1]QEMU，输入</p>
+<p>hostfwd_add tcp::5600-:5600</p>
+<p><code>hostfwd_add tcp::安卓手机端口-:容器端口</code> (同理映射ssh的22端口)</p>
+<p>hostfwd_add tcp::5678-:5678</p><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

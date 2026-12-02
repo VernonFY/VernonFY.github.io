@@ -1,0 +1,835 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Django-ems重构 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>Django-ems重构</h1><div class="meta">2020-09-03<span class="tag">Django</span></div><p><strong>Django</strong>实现用户<strong>登陆,注册</strong>,以及session会话<strong>强制登陆</strong>,以及对<strong>员工</strong>的信息的<strong>增加,删除,修改</strong>操作,中间件,上传头像,验证码 ,分页显示</p>
+<p>模糊查询, 登陆,注册使用   Jquery-Ajax</p>
+<!-- more -->
+
+<h1>Django----ems项目重构</h1>
+<h2>views视图</h2>
+<pre><code class="language-python">import os, random, string, uuid
+from django.core.paginator import Paginator
+from django.db import transaction
+from django.http import HttpResponse, JsonResponse
+from django.shortcuts import render, redirect
+from captcha.image import ImageCaptcha
+from emsapp.models import User, Staff
+# 登陆页面
+def login1(request):
+    return render(request, 'emsapp/login.html')
+# 登陆
+def login(request):
+    if request.method == &quot;GET&quot;:
+        username = request.GET.get(&quot;name&quot;)
+        userpwd = request.GET.get(&quot;pwd&quot;)
+    else:
+        username = request.POST.get(&quot;name&quot;)
+        userpwd = request.POST.get(&quot;pwd&quot;)
+    print(userpwd, username)
+    res = User.objects.filter(user_name=username, user_pwd=userpwd)
+    if res:
+        # 设置session
+        request.session['login'] = True
+        # 使用ajax局部更新
+        return HttpResponse('ok')
+    return HttpResponse('用户名或密码错误')
+# 注册
+def regist(request):
+    return render(request, 'emsapp/regist.html')
+# 验证码生成
+def getCaptcha(request):
+    img = ImageCaptcha()
+    code = random.sample(string.ascii_uppercase + string.ascii_lowercase + string.digits, 4)
+    # 拼接字符,通过session传递验证码
+    random_code = ''.join(code)
+    request.session['code'] = random_code
+    data = img.generate(random_code)
+    return HttpResponse(data, 'image/png')
+# 注册逻辑
+def regist_logic(request):
+    username = request.POST.get('username')
+    password = request.POST.get('pwd')
+    name = request.POST.get('name')
+    sex = request.POST.get('sex')
+    code = request.session['code']
+    captcha = request.POST.get('captcha')
+    print(captcha, name, username)
+    try:
+        with transaction.atomic():
+            if captcha.lower() == code.lower():
+                res = User.objects.filter(user_name=username)
+                if res:
+                    return HttpResponse('user_have')
+                else:
+                    User.objects.create(user_name=username, user_pwd=password, name=name, sex=sex)
+                    return HttpResponse('ok')
+            else:
+                return HttpResponse('error')
+    except:
+        print()
+# 主页逻辑
+def emplist_logic(request):
+    staff = Staff.objects.all()
+    # 实现分页
+    page_number = request.session.get('page_number')  # 添加
+    page_number1 = request.session.get('page_number1')  # 修改更新
+    num = request.GET.get(&quot;num&quot;, 1)
+    paginator = Paginator(staff, per_page=3)
+    if page_number:
+        num = paginator.num_pages
+        request.session['page_number'] = False
+    if page_number1:
+        num = page_number1
+        request.session['page_number1'] = False
+    if int(num) &gt; paginator.num_pages:
+        num = paginator.num_pages
+    elif int(num) &lt; 1:
+        num = 1
+    page = paginator.page(num)
+    return render(request, 'emsapp/emplist.html', {&quot;page&quot;: page})
+# 添加员工
+def addEmp(request):
+    request.session['page_number'] = True
+    return render(request, 'emsapp/addEmp.html')
+# 添加员工逻辑
+def addEmp_logic(request):
+    try:
+        name = request.POST.get('name')
+        salary = request.POST.get('salary')
+        age = request.POST.get('age')
+        head_pic = request.FILES.get('head_pic')
+        ext = os.path.splitext(head_pic.name)[1]
+        pic = str(uuid.uuid4()) + ext
+        head_pic.name = pic
+        with transaction.atomic():
+            Staff.objects.create(name=name, salary=salary, age=age, head_pic=head_pic)
+        return redirect('emsapp:emplist_logic')
+    except:
+        print()
+# 删除员工
+def delete(request):
+    try:
+        number = request.GET.get('num')
+        request.session['page_number1'] = number
+        with transaction.atomic():
+            id = request.GET.get('id')
+            staff = Staff.objects.get(pk=id)
+            staff.delete()
+        return redirect('emsapp:emplist_logic')
+    except:
+        print()
+# 更新员工
+def updateEmp(request):
+    id = request.GET.get('id')
+    staff = Staff.objects.get(pk=id)
+    number = request.GET.get('num')
+    request.session['page_number1'] = number
+    return render(request, 'emsapp/updateEmp.html', {&quot;staff&quot;: staff})
+# 更新员工逻辑
+def updareEmp_logic(request):
+    try:
+        id = request.GET.get('id')
+        staff = Staff.objects.get(pk=id)
+        name = request.POST.get('name')
+        salary = request.POST.get('salary')
+        age = request.POST.get('age')
+        head_pic = request.FILES.get('head_pic')
+        ext = os.path.splitext(head_pic.name)[1]
+        pic = str(uuid.uuid4()) + ext
+        head_pic.name = pic
+        with transaction.atomic():
+            staff.name = name
+            staff.salary = salary
+            staff.age = age
+            staff.head_pic = head_pic
+            staff.save()
+        return redirect('emsapp:emplist_logic')
+    except:
+        print()
+# 模糊查询
+def query(request):
+    staff = request.GET.get(&quot;s1&quot;)
+    res = Staff.objects.filter(name__icontains=staff)
+
+    def mydefault(u):
+        if isinstance(u, Staff):
+            return {'name': u.name, 'salary': u.salary, 'age': u.age}
+
+    return JsonResponse({'staff': list(res)}, safe=False, json_dumps_params={'default': mydefault})
+
+</code></pre>
+<h2>emplist.html</h2>
+<pre><code class="language-html">{% load static %}
+&lt;!DOCTYPE html PUBLIC &quot;-//W3C//DTD HTML 4.01 Transitional//EN&quot; &quot;http://www.w3.org/TR/html4/loose.dtd&quot;&gt;
+&lt;html&gt;
+&lt;head&gt;
+    &lt;title&gt;emplist&lt;/title&gt;
+    &lt;meta http-equiv=&quot;Content-Type&quot; content=&quot;text/html; charset=UTF-8&quot;&gt;
+    &lt;link rel=&quot;stylesheet&quot; type=&quot;text/css&quot; href=&quot;{% static 'emsapp/css/style.css' %}&quot;/&gt;
+    &lt;script src=&quot;{% static 'emsapp/js/jquery-1.11.1.min.js' %}&quot;&gt;&lt;/script&gt;
+    {% block script %}
+        &lt;script&gt;
+            $(document).ready(function () {
+                $(&quot;#query&quot;).click(function () {
+                    $.ajax({
+                        type: &quot;GET&quot;,
+                        url: &quot;{% url 'emsapp:query' %}&quot;,
+                        data: &quot;s1=&quot; + $(&quot;#s1&quot;).val(),
+                        success: function (c) {
+                            console.log(c);
+                            c = c['staff'];
+                            var str = '&lt;tr&gt;&lt;td&gt;姓名&lt;/td&gt;&lt;td&gt;薪水&lt;/td&gt;&lt;td&gt;年龄&lt;/td&gt;&lt;/tr&gt;';
+                            for (var i = 0; i &lt; c.length; i++) {
+                                str += &quot;&lt;tr&gt;&quot;;
+                                str += &quot;&lt;td&gt;&quot;;
+                                str += c[i]['name'];
+                                str += &quot;&lt;/td&gt;&quot;;
+                                str += &quot;&lt;td&gt;&quot;;
+                                str += c[i]['salary'];
+                                str += &quot;&lt;/td&gt;&quot;;
+                                str += &quot;&lt;td&gt;&quot;;
+                                str += c[i]['age'];
+                                str += &quot;&lt;/td&gt;&quot;;
+                                str += &quot;&lt;/tr&gt;&quot;;
+                            }
+                            $(&quot;#t1&quot;)[0].innerHTML = str
+                        }
+                    })
+                })
+            })
+        &lt;/script&gt;
+    {% endblock %}
+
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div id=&quot;wrap&quot;&gt;
+    &lt;div id=&quot;top_content&quot;&gt;
+        &lt;div id=&quot;header&quot;&gt;
+            &lt;div id=&quot;rightheader&quot;&gt;
+                &lt;p&gt;
+                    2009/11/20
+                    &lt;br/&gt;
+                &lt;/p&gt;
+            &lt;/div&gt;
+            &lt;div id=&quot;topheader&quot;&gt;
+                &lt;h1 id=&quot;title&quot;&gt;
+                    &lt;a href=&quot;#&quot;&gt;main&lt;/a&gt;
+                &lt;/h1&gt;
+            &lt;/div&gt;
+            &lt;div id=&quot;navigation&quot;&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+        {% block content %}
+            &lt;div id=&quot;content&quot;&gt;
+                &lt;p id=&quot;whereami&quot;&gt;
+                &lt;/p&gt;
+                &lt;h1&gt;
+                    Welcome!
+                &lt;/h1&gt;
+
+                &lt;div&gt;
+                    &lt;input type=&quot;text&quot; id=&quot;s1&quot;&gt;
+                    &lt;input type=&quot;button&quot; value=&quot;搜索&quot; id=&quot;query&quot;&gt;
+                &lt;/div&gt;
+                &lt;table class=&quot;table&quot; id=&quot;t1&quot;&gt;
+                    &lt;tr class=&quot;table_header&quot;&gt;
+                        &lt;td&gt;
+                            ID
+                        &lt;/td&gt;
+                        &lt;td&gt;
+                            Name
+                        &lt;/td&gt;
+                        &lt;td&gt;
+                            Salary
+                        &lt;/td&gt;
+                        &lt;td&gt;
+                            Age
+                        &lt;/td&gt;
+                        &lt;td&gt;
+                            head_pic
+                        &lt;/td&gt;
+                        &lt;td&gt;
+                            Operation
+                        &lt;/td&gt;
+                    &lt;/tr&gt;
+                    {% for i in page.object_list %}
+                        {% if forloop.counter|divisibleby:2 %}
+                            &lt;tr class=&quot;row1&quot; style=&quot;background-color: #ffffff&quot;&gt;
+                                &lt;td&gt;
+                                    {{ forloop.counter }}
+                                &lt;/td&gt;
+                                &lt;td&gt;
+                                    {{ i.name }}
+                                &lt;/td&gt;
+                                &lt;td&gt;
+                                    {{ i.salary }}
+                                &lt;/td&gt;
+                                &lt;td&gt;
+                                    {{ i.age }}
+                                &lt;/td&gt;
+                                &lt;td&gt;
+                                    &lt;img src=&quot;{% static i.head_pic.url %}&quot; alt=&quot;图片加载失败&quot; height=&quot;70px&quot;&gt;
+                                &lt;/td&gt;
+                                &lt;td&gt;
+                                    &lt;a href=&quot;{% url &quot;emsapp:delete&quot; %}?id={{ i.id }}&amp;num={{ page.number }}&quot;&gt;delete emp&lt;/a&gt;&amp;nbsp;
+                                    &lt;a href=&quot;{% url &quot;emsapp:updateEmp&quot; %}?id={{ i.id }}&amp;num={{ page.number }}&quot;&gt;update emp&lt;/a&gt;
+                                &lt;/td&gt;
+
+                            &lt;/tr&gt;
+                        {% else %}
+                            &lt;tr class=&quot;row2&quot; style=&quot;background-color: #eeeeee&quot;&gt;
+                                &lt;td&gt;
+                                    {{ forloop.counter }}
+                                &lt;/td&gt;
+                                &lt;td&gt;
+                                    {{ i.name }}
+                                &lt;/td&gt;
+                                &lt;td&gt;
+                                    {{ i.salary }}
+                                &lt;/td&gt;
+                                &lt;td&gt;
+                                    {{ i.age }}
+                                &lt;/td&gt;
+                                &lt;td&gt;
+                                    &lt;img src=&quot;{% static i.head_pic.url %}&quot; alt=&quot;图片加载失败&quot; height=&quot;70px&quot;&gt;
+                                &lt;/td&gt;
+                                &lt;td&gt;
+                                    &lt;a href=&quot;{% url &quot;emsapp:delete&quot; %}?id={{ i.id }}&amp;num={{ page.number }}&quot;&gt;delete emp&lt;/a&gt;&amp;nbsp;&lt;a
+                                        href=&quot;{% url &quot;emsapp:updateEmp&quot; %}?id={{ i.id }}&amp;num={{ page.number }}&quot;&gt;update
+                                    emp&lt;/a&gt;
+                                &lt;/td&gt;
+
+                            &lt;/tr&gt;
+                        {% endif %}
+                    {% endfor %}
+                &lt;/table&gt;
+                {% if page.has_previous %}
+                    &lt;a href=&quot;{% url 'emsapp:emplist_logic' %}?num={{ page.previous_page_number }}&quot;&gt; 上一页&lt;/a&gt;
+                {% endif %}
+
+                {% for foo in page.paginator.page_range %}
+                    &lt;a href=&quot;{% url 'emsapp:emplist_logic' %}?num={{ foo }}&quot;&gt;
+                        {% if foo == page.number %}
+                            &lt;span class=&quot;a&quot;&gt;{{ foo }}&lt;/span&gt;
+                        {% else %}
+                            &lt;span class=&quot;b&quot;&gt;{{ foo }}&lt;/span&gt;
+                        {% endif %}
+                    &lt;/a&gt;
+                {% endfor %}
+                {% if page.has_next %}
+                    &lt;a href=&quot;{% url 'emsapp:emplist_logic' %}?num={{ page.next_page_number }}&quot;&gt; 下一页&lt;/a&gt;
+                {% endif %}
+                {% if not page.paginator.num_pages == page.number %}
+                    &lt;a href=&quot;{% url 'emsapp:emplist_logic' %}?num={{ page.paginator.num_pages }}&quot;&gt;尾页&lt;/a&gt;
+                {% endif %}
+
+                &lt;form action=&quot;{% url 'emsapp:emplist_logic' %}&quot; method=&quot;get&quot;&gt;
+                    输入页号&lt;input type=&quot;text&quot; name=&quot;num&quot;&gt;
+                    &lt;input type=&quot;submit&quot; value=&quot;跳转&quot;&gt;
+                &lt;/form&gt;
+                &lt;p&gt;
+                    &lt;input type=&quot;button&quot; class=&quot;button&quot; value=&quot;Add Employee&quot;
+                           onclick=&quot;location.href='{% url &quot;emsapp:addEmp&quot; %}?num={{ page.paginator.num_pages }}'&quot;/&gt;
+                &lt;/p&gt;
+            &lt;/div&gt;
+        {% endblock %}
+    &lt;/div&gt;
+    &lt;div id=&quot;footer&quot;&gt;
+        &lt;div id=&quot;footer_bg&quot;&gt;
+            ABC@126.com
+        &lt;/div&gt;
+    &lt;/div&gt;
+&lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+
+</code></pre>
+<h2>login.html</h2>
+<pre><code class="language-html">{% extends &quot;emsapp/emplist.html&quot; %}
+{% block script %}
+    &lt;script&gt;
+        $(document).ready(function () {
+            $(&quot;#sumbit&quot;).click(function () {
+                $.ajax({
+                    type: &quot;POST&quot;,
+                    url: &quot;{% url 'emsapp:login' %}&quot;,
+                    data: &quot;name=&quot; + $(&quot;#name&quot;).val() + &quot;&amp;pwd=&quot; + $(&quot;#pwd&quot;).val() + '&amp;csrfmiddlewaretoken={{ csrf_token }}',
+                    success: function (msg) {
+                        {#console.log(msg);#}
+                        if (msg == 'ok') {
+                            location.href = &quot;{% url 'emsapp:emplist_logic' %}&quot;
+                        } else {
+                            $(&quot;#s1&quot;)[0].textContent = msg;
+                            console.log($(&quot;#s1&quot;));
+                        }
+                    }
+                })
+            })
+        })
+    &lt;/script&gt;
+{% endblock %}
+
+{% block content %}
+    &lt;div id=&quot;content&quot;&gt;
+        &lt;p id=&quot;whereami&quot;&gt;
+        &lt;/p&gt;
+        &lt;h1&gt;
+            login
+        &lt;/h1&gt;
+        &lt;form action=&quot;&quot; method=&quot;post&quot; enctype=&quot;application/x-www-form-urlencoded&quot;&gt;
+            {% csrf_token %}
+            &lt;table cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;
+                   class=&quot;form_table&quot;&gt;
+                &lt;tr&gt;
+                    &lt;td valign=&quot;middle&quot; align=&quot;right&quot;&gt;
+                        username:
+                    &lt;/td&gt;
+                    &lt;td valign=&quot;middle&quot; align=&quot;left&quot;&gt;
+                        &lt;input type=&quot;text&quot; class=&quot;inputgri&quot; name=&quot;name&quot; id=&quot;name&quot;/&gt;
+                        &lt;span id=&quot;s1&quot;&gt;&lt;/span&gt;
+                    &lt;/td&gt;
+                &lt;/tr&gt;
+                &lt;tr&gt;
+                    &lt;td valign=&quot;middle&quot; align=&quot;right&quot;&gt;
+                        password:
+                    &lt;/td&gt;
+                    &lt;td valign=&quot;middle&quot; align=&quot;left&quot;&gt;
+                        &lt;input type=&quot;password&quot; class=&quot;inputgri&quot; name=&quot;pwd&quot; id=&quot;pwd&quot;/&gt;
+                    &lt;/td&gt;
+                &lt;/tr&gt;
+            &lt;/table&gt;
+            &lt;p&gt;
+                &lt;input type=&quot;button&quot; id=&quot;sumbit&quot; class=&quot;button&quot; value=&quot;Submit &amp;raquo;&quot;/&gt;
+                &lt;input type=&quot;button&quot; value=&quot;注册 &amp;raquo;&quot; class=&quot;button&quot;
+                       onclick=&quot;location.href='{% url 'emsapp:regist' %}'&quot;/&gt;
+            &lt;/p&gt;
+        &lt;/form&gt;
+    &lt;/div&gt;
+{% endblock %}
+</code></pre>
+<h2>regist.html</h2>
+<pre><code class="language-html">{% extends &quot;emsapp/emplist.html&quot; %}
+{% block script %}
+    &lt;script&gt;
+        $(document).ready(function () {
+            $(function () {
+                $(&quot;#a1&quot;).click(function () {
+                    $(&quot;#img1&quot;)[0].src = &quot;{% url 'emsapp:getCaptcha' %}?&quot; + new Date().getTime();
+
+                })
+            });
+            $(&quot;#submit&quot;).click(function () {
+                console.log('sdfsdf');
+                $.ajax({
+                    type: &quot;POST&quot;,
+                    url: &quot;{% url 'emsapp:regist_logic' %}&quot;,
+                    data: &quot;username=&quot; + $(&quot;#username&quot;).val() + &quot;&amp;name=&quot; + $(&quot;#name&quot;).val() + &quot;&amp;pwd=&quot; + $(&quot;#pwd&quot;).val()
+                        + &quot;&amp;sex=&quot; + $(&quot;[name=sex]&quot;).val() + &quot;&amp;captcha=&quot; + $(&quot;#captcha&quot;).val()
+                        + &quot;&amp;csrfmiddlewaretoken={{ csrf_token }}&quot;,
+                    success: function (msg) {
+                        console.log(msg);
+                        if (msg == 'ok') {
+                            location.href = &quot;{% url 'emsapp:login1' %}&quot;
+                        } else if (msg =='user_have') {
+                            $(&quot;#s1&quot;)[0].textContent = &quot;用户名已存在&quot;
+                        }else {
+                            $(&quot;#s1&quot;)[0].textContent = &quot;验证码错误&quot;
+                        }
+                    }
+                })
+            })
+        })
+
+    &lt;/script&gt;
+{% endblock %}
+{% block content %}
+    &lt;div id=&quot;content&quot;&gt;
+        &lt;p id=&quot;whereami&quot;&gt;
+        &lt;/p&gt;
+        &lt;h1&gt;
+            注册
+        &lt;/h1&gt;
+        &lt;form&gt;
+            {% csrf_token %}
+            &lt;table cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;
+                   class=&quot;form_table&quot;&gt;
+                &lt;tr&gt;
+                    &lt;td valign=&quot;middle&quot; align=&quot;right&quot;&gt;
+                        用户名:
+                    &lt;/td&gt;
+                    &lt;td valign=&quot;middle&quot; align=&quot;left&quot;&gt;
+                        &lt;input type=&quot;text&quot; class=&quot;inputgri&quot; id=&quot;username&quot;/&gt;
+                    &lt;/td&gt;
+                &lt;/tr&gt;
+                &lt;tr&gt;
+                    &lt;td valign=&quot;middle&quot; align=&quot;right&quot;&gt;
+                        真实姓名:
+                    &lt;/td&gt;
+                    &lt;td valign=&quot;middle&quot; align=&quot;left&quot;&gt;
+                        &lt;input type=&quot;text&quot; class=&quot;inputgri&quot; id=&quot;name&quot;/&gt;
+                    &lt;/td&gt;
+                &lt;/tr&gt;
+                &lt;tr&gt;
+                    &lt;td valign=&quot;middle&quot; align=&quot;right&quot;&gt;
+                        密码:
+                    &lt;/td&gt;
+                    &lt;td valign=&quot;middle&quot; align=&quot;left&quot;&gt;
+                        &lt;input type=&quot;password&quot; class=&quot;inputgri&quot; id=&quot;pwd&quot;/&gt;
+                    &lt;/td&gt;
+                &lt;/tr&gt;
+                &lt;tr&gt;
+                    &lt;td valign=&quot;middle&quot; align=&quot;right&quot;&gt;
+                        性别:
+                    &lt;/td&gt;
+                    &lt;td valign=&quot;middle&quot; align=&quot;left&quot;&gt;
+                        男
+                        &lt;input type=&quot;radio&quot; class=&quot;inputgri&quot; name=&quot;sex&quot; value=&quot;m&quot; checked=&quot;checked&quot;/&gt;
+                        女
+                        &lt;input type=&quot;radio&quot; class=&quot;inputgri&quot; name=&quot;sex&quot; value=&quot;f&quot;/&gt;
+                    &lt;/td&gt;
+                &lt;/tr&gt;
+
+                &lt;tr&gt;
+                    &lt;td valign=&quot;middle&quot; align=&quot;right&quot;&gt;
+                        验证码:
+                        &lt;img id=&quot;img1&quot; src=&quot;{% url 'emsapp:getCaptcha' %}&quot; width=&quot;70px&quot;/&gt;
+                        &lt;a href=&quot;javascript:void(0)&quot; id=&quot;a1&quot;&gt;换一张&lt;/a&gt;
+                    &lt;/td&gt;
+                    &lt;td valign=&quot;middle&quot; align=&quot;left&quot;&gt;
+                        &lt;input type=&quot;text&quot; class=&quot;inputgri&quot; name=&quot;captcha&quot; id=&quot;captcha&quot;/&gt;
+                    &lt;/td&gt;
+                &lt;/tr&gt;
+                &lt;tr&gt;
+                    &lt;td&gt;&lt;span id=&quot;s1&quot;&gt;&lt;/span&gt;&lt;/td&gt;
+                &lt;/tr&gt;
+            &lt;/table&gt;
+            &lt;p&gt;
+                &lt;input type=&quot;button&quot; id=&quot;submit&quot; class=&quot;button&quot; value=&quot;Submit &amp;raquo;&quot;/&gt;
+            &lt;/p&gt;
+        &lt;/form&gt;
+    &lt;/div&gt;
+{% endblock %}
+
+</code></pre>
+<h2>updateEmp.html</h2>
+<pre><code class="language-html">{% extends &quot;emsapp/emplist.html&quot; %}
+{% load static %}
+{% block content %}
+    &lt;div id=&quot;content&quot;&gt;
+        &lt;p id=&quot;whereami&quot;&gt;
+        &lt;/p&gt;
+        &lt;h1&gt;
+            update Emp info:
+        &lt;/h1&gt;
+        &lt;form action=&quot;{% url &quot;emsapp:updareEmp_logic&quot; %}?id={{ staff.id }}&quot; method=&quot;post&quot; enctype=&quot;multipart/form-data&quot;&gt;
+            {% csrf_token %}
+            &lt;table cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;
+                   class=&quot;form_table&quot;&gt;
+                &lt;tr&gt;
+                    &lt;td valign=&quot;middle&quot; align=&quot;right&quot;&gt;
+                        id:
+                    &lt;/td&gt;
+                    &lt;td valign=&quot;middle&quot; align=&quot;left&quot;&gt;
+                        {{ staff.id }}
+                    &lt;/td&gt;
+                &lt;/tr&gt;
+                &lt;tr&gt;
+                    &lt;td valign=&quot;middle&quot; align=&quot;right&quot;&gt;
+                        name:
+                    &lt;/td&gt;
+                    &lt;td valign=&quot;middle&quot; align=&quot;left&quot;&gt;
+                        &lt;input type=&quot;text&quot; class=&quot;inputgri&quot; name=&quot;name&quot; value=&quot;{{ staff.name }}&quot;/&gt;
+                    &lt;/td&gt;
+                &lt;/tr&gt;
+                &lt;tr&gt;
+                    &lt;td valign=&quot;middle&quot; align=&quot;right&quot;&gt;
+                        salary:
+                    &lt;/td&gt;
+                    &lt;td valign=&quot;middle&quot; align=&quot;left&quot;&gt;
+                        &lt;input type=&quot;text&quot; class=&quot;inputgri&quot; name=&quot;salary&quot; value=&quot;{{ staff.salary }}&quot;/&gt;
+                    &lt;/td&gt;
+                &lt;/tr&gt;
+                &lt;tr&gt;
+                    &lt;td valign=&quot;middle&quot; align=&quot;right&quot;&gt;
+                        age:
+                    &lt;/td&gt;
+                    &lt;td valign=&quot;middle&quot; align=&quot;left&quot;&gt;
+                        &lt;input type=&quot;text&quot; class=&quot;inputgri&quot; name=&quot;age&quot; value=&quot;{{ staff.age }}&quot;/&gt;
+                    &lt;/td&gt;
+                &lt;/tr&gt;
+                &lt;tr&gt;
+                    &lt;td valign=&quot;middle&quot; align=&quot;right&quot;&gt;
+                        head_pic:
+                    &lt;/td&gt;
+                    &lt;td valign=&quot;middle&quot; align=&quot;left&quot;&gt;
+                        &lt;img src=&quot;{% static staff.head_pic.url %}&quot; alt=&quot;图片加载失败&quot; height=&quot;70px&quot;&gt;
+                        &lt;input type=&quot;file&quot; name=&quot;head_pic&quot;&gt;
+                    &lt;/td&gt;
+                &lt;/tr&gt;
+            &lt;/table&gt;
+            &lt;p&gt;
+                &lt;input type=&quot;submit&quot; class=&quot;button&quot; value=&quot;Confirm&quot;/&gt;
+            &lt;/p&gt;
+        &lt;/form&gt;
+    &lt;/div&gt;
+{% endblock %}
+</code></pre>
+<h2>addEmp.html</h2>
+<pre><code class="language-html">{% extends &quot;emsapp/emplist.html&quot; %}
+{% block content %}
+    &lt;div id=&quot;content&quot;&gt;
+        &lt;p id=&quot;whereami&quot;&gt;
+        &lt;/p&gt;
+        &lt;h1&gt;
+            add Emp info:
+        &lt;/h1&gt;
+        &lt;form action=&quot;{% url &quot;emsapp:addEmp_logic&quot; %}&quot; method=&quot;post&quot; enctype=&quot;multipart/form-data&quot;&gt;
+            {% csrf_token %}
+            &lt;table cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;
+                   class=&quot;form_table&quot;&gt;
+                &lt;tr&gt;
+                    &lt;td valign=&quot;middle&quot; align=&quot;right&quot;&gt;
+                        name:
+                    &lt;/td&gt;
+                    &lt;td valign=&quot;middle&quot; align=&quot;left&quot;&gt;
+                        &lt;input type=&quot;text&quot; class=&quot;inputgri&quot; name=&quot;name&quot; /&gt;
+                    &lt;/td&gt;
+                &lt;/tr&gt;
+                &lt;tr&gt;
+                    &lt;td valign=&quot;middle&quot; align=&quot;right&quot;&gt;
+                        salary:
+                    &lt;/td&gt;
+                    &lt;td valign=&quot;middle&quot; align=&quot;left&quot;&gt;
+                        &lt;input type=&quot;text&quot; class=&quot;inputgri&quot; name=&quot;salary&quot; /&gt;
+                    &lt;/td&gt;
+                &lt;/tr&gt;
+                &lt;tr&gt;
+                    &lt;td valign=&quot;middle&quot; align=&quot;right&quot;&gt;
+                        age:
+                    &lt;/td&gt;
+                    &lt;td valign=&quot;middle&quot; align=&quot;left&quot;&gt;
+                        &lt;input type=&quot;text&quot; class=&quot;inputgri&quot; name=&quot;age&quot; /&gt;
+                    &lt;/td&gt;
+                &lt;/tr&gt;
+                &lt;tr&gt;
+                    &lt;td valign=&quot;middle&quot; align=&quot;right&quot;&gt;
+                        head_pic:
+                    &lt;/td&gt;
+                    &lt;td valign=&quot;middle&quot; align=&quot;left&quot;&gt;
+                        &lt;input type=&quot;file&quot; class=&quot;inputgri&quot; name=&quot;head_pic&quot; /&gt;
+                    &lt;/td&gt;
+                &lt;/tr&gt;
+            &lt;/table&gt;
+            &lt;p&gt;
+                &lt;input type=&quot;submit&quot; class=&quot;button&quot; value=&quot;Confirm&quot; /&gt;
+            &lt;/p&gt;
+        &lt;/form&gt;
+    &lt;/div&gt;
+{% endblock %}
+</code></pre>
+<h2>中间件myMiddleware</h2>
+<pre><code class="language-python"># _*_coding:UTF-8 _*_
+from django.shortcuts import render
+from django.utils.deprecation import MiddlewareMixin
+class MyMiddleware(MiddlewareMixin):  # 自定义的中间件
+    def __init__(self, get_response):  # 初始化
+        super().__init__(get_response)
+        print(&quot;中间件已经初始化完毕&quot;)
+
+    # view处理请求前执行
+    def process_request(self, request):  # 某一个view
+        if 'login' not in request.path:
+            is_login = request.session.get('login')
+            if is_login:
+                pass
+            elif &quot;regist&quot; in request.path:
+                pass
+            elif &quot;getCaptcha&quot; in request.path:
+                pass
+            else:
+                return render(request, 'emsapp/login.html')
+
+    # 在process_request之后View之前执行
+    def process_view(self, request, view_func, view_args, view_kwargs):
+        print(&quot;view:&quot;, request, view_func, view_args, view_kwargs)
+
+    # view执行之后，响应之前执行
+    def process_response(self, request, response):
+        print(&quot;response:&quot;, request, response)
+        return response  # 必须返回response
+
+    # 如果View中抛出了异常
+    def process_exception(self, request, ex):  # View中出现异常时执行
+        print(&quot;exception:&quot;, request, ex)
+</code></pre>
+<h2>urls.py</h2>
+<pre><code class="language-python"># _*_coding:UTF-8 _*_
+from django.urls import path
+from emsapp import views
+
+app_name = 'emsapp'
+urlpatterns = [
+    path('login/',views.login, name='login' ),
+    path('login1/',views.login1, name='login1' ),
+    path('regist/',views.regist, name='regist' ),
+    path('addemp/',views.addEmp, name='addEmp' ),
+    path('updateemp/',views.updateEmp, name='updateEmp' ),
+    path('delete/',views.delete, name='delete' ),
+    path('emplist_logic/',views.emplist_logic,name='emplist_logic'),
+    path('regist_logic/',views.regist_logic,name='regist_logic'),
+    path('addEmp_logic/',views.addEmp_logic,name='addEmp_logic'),
+    path('updateEmp_logic/',views.updareEmp_logic,name='updareEmp_logic'),
+    path('getCaptcha/',views.getCaptcha,name='getCaptcha'),
+    path('query/',views.query,name='query'),
+
+]
+</code></pre>
+<h2>settings.py</h2>
+<pre><code class="language-python">&quot;&quot;&quot;
+Django settings for ems project.
+
+Generated by 'django-admin startproject' using Django 2.0.6.
+
+For more information on this file, see
+https://docs.djangoproject.com/en/2.0/topics/settings/
+
+For the full list of settings and their values, see
+https://docs.djangoproject.com/en/2.0/ref/settings/
+&quot;&quot;&quot;
+
+import os
+
+# Build paths inside the project like this: os.path.join(BASE_DIR, ...)
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+# Quick-start development settings - unsuitable for production
+# See https://docs.djangoproject.com/en/2.0/howto/deployment/checklist/
+
+# SECURITY WARNING: keep the secret key used in production secret!
+SECRET_KEY = 'f+x_dfajz+9lvvmzvz-6q$f!i9+*&amp;6kxjc+@ql9ubm$2ub7au9'
+
+# SECURITY WARNING: don't run with debug turned on in production!
+DEBUG = True
+
+ALLOWED_HOSTS = []
+
+
+# Application definition
+
+INSTALLED_APPS = [
+    'django.contrib.admin',
+    'django.contrib.auth',
+    'django.contrib.contenttypes',
+    'django.contrib.sessions',
+    'django.contrib.messages',
+    'django.contrib.staticfiles',
+    'emsapp',
+]
+
+MIDDLEWARE = [
+    'django.middleware.security.SecurityMiddleware',
+    'django.contrib.sessions.middleware.SessionMiddleware',
+    'django.middleware.common.CommonMiddleware',
+    'django.middleware.csrf.CsrfViewMiddleware',
+    'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'django.contrib.messages.middleware.MessageMiddleware',
+    'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    #激活中间件
+    'emsapp.myMiddleware.MyMiddleware',
+]
+
+ROOT_URLCONF = 'ems.urls'
+
+TEMPLATES = [
+    {
+        'BACKEND': 'django.template.backends.django.DjangoTemplates',
+        'DIRS': [os.path.join(BASE_DIR, 'templates')]
+        ,
+        'APP_DIRS': True,
+        'OPTIONS': {
+            'context_processors': [
+                'django.template.context_processors.debug',
+                'django.template.context_processors.request',
+                'django.contrib.auth.context_processors.auth',
+                'django.contrib.messages.context_processors.messages',
+            ],
+        },
+    },
+]
+
+WSGI_APPLICATION = 'ems.wsgi.application'
+
+
+# Database
+# https://docs.djangoproject.com/en/2.0/ref/settings/#databases
+
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.mysql',
+        'NAME': 'test',
+        'USER': 'root',
+        'HOST': 'localhost',
+        'PORT': '3306',
+        'PASSWORD': '123456'
+    }
+}
+
+
+# Password validation
+# https://docs.djangoproject.com/en/2.0/ref/settings/#auth-password-validators
+
+AUTH_PASSWORD_VALIDATORS = [
+    {
+        'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
+    },
+    {
+        'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
+    },
+    {
+        'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',
+    },
+    {
+        'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
+    },
+]
+
+
+# Internationalization
+# https://docs.djangoproject.com/en/2.0/topics/i18n/
+
+LANGUAGE_CODE = 'en-us'
+
+TIME_ZONE = 'UTC'
+
+USE_I18N = True
+
+USE_L10N = True
+
+USE_TZ = True
+
+# Static files (CSS, JavaScript, Images)
+# https://docs.djangoproject.com/en/2.0/howto/static-files/
+
+STATIC_URL = '/static/'
+# STATIC_ROOT=os.path.join(BASE_DIR,'static') #用于nginx收集静态资源时使用
+SESSION_EXPIRE_AT_BROWSER_CLOSE = True
+MEDIA_ROOT = os.path.join(BASE_DIR,'media')
+STATICFILES_DIRS = [os.path.join(BASE_DIR,'static'),MEDIA_ROOT]
+</code></pre><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

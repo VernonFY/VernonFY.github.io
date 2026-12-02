@@ -1,0 +1,862 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Javascript - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>Javascript</h1><div class="meta">2024-10-07</div><h1>Javascript</h1>
+<h3>一、简介</h3>
+<p>JavaScript一种直译式脚本语言，是一种动态类型 (定义变量时不需要指定变量类型)、弱类型(隐形类型转换 不同类型的值做运算不会报错,会转化其他类型)、基于原型的语言(没有类,只有对象,对象可以继承对象)，内置支持类型。它的解释器被称为JavaScript引擎，为浏览器的一部分，广泛用于客户端的脚本语言，最早是在HTML网页上使用，用来给HTML网页增加动态功能。 </p>
+<p>JavaScript 被数百万计的网页用来改进设计、验证表单、检测浏览器、创建cookies，以及更多的应用。</p>
+<p>JavaScript 是因特网上最流行的脚本语言。</p>
+<p>JavaScript是一种轻量级、解释型、脚本编程语言，可以执行在所有现代浏览器中。</p>
+<p><strong>学习目标：JavaScript语法，将JavaScript运用在HTML中定制交互行为，定制前端逻辑</strong></p>
+<h3>二、第一个程序</h3>
+<h4>1、初识Javascript</h4>
+<pre><code class="language-html">&lt;html&gt;
+&lt;head&gt;
+    &lt;title&gt;学习HTML基本语法&lt;/title&gt;
+    &lt;script type=&quot;text/javascript&quot;&gt;
+        //警告弹窗
+        alert('Hello World');
+        //向开发者工具的console中输出日志
+        console.log('日志内容')
+    &lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    ...
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<ul>
+<li>HTML 的 <code>&lt;script&gt;</code>标签用于把 JavaScript代码 插入 HTML 中；</li>
+<li>script标签可以出现在html的head或body位置，一般常放在head中；</li>
+<li>也可以引入外部的js文件 <code>&lt;script src="myScript.js"&gt;&lt;/script&gt;</code></li>
+</ul>
+<h4>2、注释</h4>
+<ul>
+<li>单行注释  //</li>
+<li>多行注释  /*   ... */</li>
+</ul>
+<h3>三、变量和数据类型</h3>
+<h4>1、变量</h4>
+<p>js是弱类型语言，所以在定义变量时不需要指定类型，直接用var关键字定义即可。</p>
+<pre><code class="language-javascript">var x=5; 
+var y=6;
+var z=x+y; 
+console.log(z);
+</code></pre>
+<h4>2、数据类型</h4>
+<p>字符串（String）、数字(Number)、布尔(Boolean)、对象(Object)、未定义（Undefined）</p>
+<h5>2.1 字符串</h5>
+<p>声明字符串</p>
+<pre><code class="language-javascript">var carname = &quot;Volvo XC60&quot;;
+console.log(carname)
+var carname = &quot;tesla modelX&quot;;
+ console.log(typeof carname);
+</code></pre>
+<p>大小写转换</p>
+<pre><code class="language-js">var lower = carname.toLowerCase()
+console.log(lower)
+var upper = carname.toUpperCase()
+console.log(upper)
+</code></pre>
+<p>分隔字符串</p>
+<pre><code class="language-js">var r = carname.split(' ')
+console.log(r)
+console.log(r[1])
+</code></pre>
+<h5>2.2 数字</h5>
+<p>JavaScript不区分整数类型和浮点类型 。</p>
+<pre><code class="language-js">var age = 18;
+var price = 10.99;
+var a = 3;
+console.log(typeof age)
+console.log(typeof price)  //=&gt; number
+</code></pre>
+<h5>2.3 布尔</h5>
+<pre><code class="language-js">var y = true;
+console.log(y);
+</code></pre>
+<h5>2.4 数组</h5>
+<pre><code class="language-js">var arr = [2,4,6,8,22];
+for (var i = 0;i&lt;arr.length;i++) {
+    console.log(arr[i]);
+}
+
+arr[5] = 40;   //在下标为5的位置添加40 并且删除原来位置上的元素
+console.log(arr.length);  // =&gt; 6
+var n_a = arr.slice(0,2)// 切片
+console.log(n_a)
+arr.push(30)
+console.log(arr)
+</code></pre>
+<h5>2.5 Object对象</h5>
+<p>如下两种创建方式，方式一不建议使用，方式二的创建方式更轻便，建议使用</p>
+<pre><code class="language-js">//方式一：
+var obj = new Object();
+obj.name=&quot;Mr_lee&quot;;
+obj.age=18;
+obj.sayHi=function(){ //为对象添加方法
+            console.log(&quot;hi~&quot;)
+          }
+//方式二： 
+var obj2={name:'Mr_lee',age:18,sayHi:function(){console.log(&quot;hi~&quot;);}}
+//使用
+console.log(obj.name)
+console.log(obj2.name)
+obj.sayHi()
+obj2.sayHi()
+</code></pre>
+<h5>2.6 日期类型</h5>
+<pre><code class="language-js">var a = new Date() //当前系统时间
+var b = new Date(2018,5,28,10,9,10) // year month day hour minute second ,月份从0开始
+var b = new Date(2018,5,28)
+a.getFullYear();
+a.getMonth(); //月份，一月是0
+a.getDate(); 
+a.getDay(); //一周的第几天 周日是0
+a.getHours();
+a.getMinutes();
+a.getSeconds();
+a.getTime();
+</code></pre>
+<h5>2.7 特殊类型</h5>
+<ul>
+<li>undefined：未赋值的变量的默认值 var a;alert(a)</li>
+<li>NaN:not a number, 比如 b = "sf"/2; b的值就是NaN</li>
+<li>null:用于置空变量，不是默认值，需要手动赋值  var a="sdf"; a=null;alert(a)</li>
+</ul>
+<h3>四、Math对象</h3>
+<p>Math 对象用于执行数学任务。</p>
+<pre><code class="language-js">var x = Math.PI; // 返回PI
+var y = Math.sqrt(16); // 返回16的平方根 
+</code></pre>
+<h4>1、Math对象属性</h4>
+<table>
+<thead>
+<tr>
+<th>属性</th>
+<th>描述</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E</td>
+<td>返回算术常量 e，即自然对数的底数（约等于2.718）。</td>
+</tr>
+<tr>
+<td>LN2</td>
+<td>返回 2 的自然对数（约等于0.693）。</td>
+</tr>
+<tr>
+<td>LN10</td>
+<td>返回 10 的自然对数（约等于2.302）。</td>
+</tr>
+<tr>
+<td>LOG2E</td>
+<td>返回以 2 为底的 e 的对数（约等于 1.414）。</td>
+</tr>
+<tr>
+<td>LOG10E</td>
+<td>返回以 10 为底的 e 的对数（约等于0.434）。</td>
+</tr>
+<tr>
+<td>PI</td>
+<td>返回圆周率（约等于3.14159）。</td>
+</tr>
+<tr>
+<td>SQRT1_2</td>
+<td>返回 2 的平方根的倒数（约等于 0.707）。</td>
+</tr>
+<tr>
+<td>SQRT2</td>
+<td>返回 2 的平方根（约等于 1.414）。</td>
+</tr>
+</tbody>
+</table>
+<h4>2、Math对象方法</h4>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>描述</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>abs(x)</td>
+<td>返回 x 的绝对值。</td>
+</tr>
+<tr>
+<td>acos(x)</td>
+<td>返回 x 的反余弦值。</td>
+</tr>
+<tr>
+<td>asin(x)</td>
+<td>返回 x 的反正弦值。</td>
+</tr>
+<tr>
+<td>atan(x)</td>
+<td>以介于 -PI/2 与   PI/2 弧度之间的数值来返回 x 的反正切值。</td>
+</tr>
+<tr>
+<td>atan2(y,x)</td>
+<td>返回从 x 轴到点 (x,y) 的角度（介于 -PI/2 与 PI/2 弧度之间）。</td>
+</tr>
+<tr>
+<td>ceil(x)</td>
+<td>对数进行上舍入。</td>
+</tr>
+<tr>
+<td>cos(x)</td>
+<td>返回数的余弦。</td>
+</tr>
+<tr>
+<td>exp(x)</td>
+<td>返回 Ex 的指数。</td>
+</tr>
+<tr>
+<td>floor(x)</td>
+<td>对 x 进行下舍入。</td>
+</tr>
+<tr>
+<td>log(x)</td>
+<td>返回数的自然对数（底为e）。</td>
+</tr>
+<tr>
+<td>max(x,y,z,...,n)</td>
+<td>返回 x,y,z,...,n 中的最高值。</td>
+</tr>
+<tr>
+<td>min(x,y,z,...,n)</td>
+<td>返回 x,y,z,...,n中的最低值。</td>
+</tr>
+<tr>
+<td>pow(x,y)</td>
+<td>返回 x 的 y 次幂。</td>
+</tr>
+<tr>
+<td>random()</td>
+<td>返回 0 ~ 1 之间的随机数。</td>
+</tr>
+<tr>
+<td>round(x)</td>
+<td>把数四舍五入为最接近的整数。</td>
+</tr>
+<tr>
+<td>sin(x)</td>
+<td>返回数的正弦。</td>
+</tr>
+<tr>
+<td>sqrt(x)</td>
+<td>返回数的平方根。</td>
+</tr>
+<tr>
+<td>tan(x)</td>
+<td>返回角的正切。</td>
+</tr>
+</tbody>
+</table>
+<h3>五、运算符</h3>
+<ul>
+<li>算数运算符（+  -  *  ** /  %  ++  --） </li>
+<li>比较运算符（&gt;  &gt;=  &lt;  &lt;=  ==  !=  ===  !==）</li>
+<li>逻辑运算符（&amp;&amp;  ||  !）</li>
+<li>赋值运算符（=  +=  -=  *=  /=  %=  ）</li>
+<li>字符串连接运算符（+）</li>
+<li>三元运算符（? :）</li>
+</ul>
+<h4>1、算数运算符</h4>
+<p>自增运算符 :</p>
+<pre><code class="language-js">var x = 3;
+console.log( x++ );// 输出 3
+console.log( x );// 输出 4
+var y = 3;
+console.log( ++y );// 输出 4
+console.log( y );// 输出 4
+</code></pre>
+<p>自减运算符 </p>
+<pre><code class="language-js">var x = 3;
+console.log( x-- );// 输出 3
+console.log( x );// 输出 2
+var y = 3;
+console.log( --y );// 输出 2
+console.log( y );// 输出 2
+</code></pre>
+<h4>2、比较运算符</h4>
+<ul>
+<li>=== 两个运算数的值相等并且类型相同时，结果为true。</li>
+<li>!==  两个运算数的值不等或者类型不同时，结果为true。</li>
+</ul>
+<h4><strong>3、逻辑运算符</strong></h4>
+<p>​   &amp;&amp; 逻辑与 -- python中的and</p>
+<p>​   || 逻辑或  -- python中的or</p>
+<p>​   ！逻辑非  -- python中的not</p>
+<h4><strong>4、赋值运算符</strong></h4>
+<h4><strong>5、字符串连接运算符</strong></h4>
+<pre><code class="language-js">var str1 = &quot;Hello&quot;;
+var str2 = &quot;Word&quot;;
+var str3 = str1 + str2;
+console.log(str3);
+</code></pre>
+<h4><strong>6、三元运算符</strong></h4>
+<p>表达式一?表达式二 :表达式三     判断表达式一是否为真，为真取表达式一的值，否则取表达式二的值 </p>
+<pre><code class="language-js">var a = 10;
+var b = 5;
+var c = a &gt; b ? a : b;
+console.log(c);
+</code></pre>
+<h3>六、流程控制</h3>
+<h4>1、条件语句</h4>
+<p>条件语句就是指通过判断指定的计算结果，来决定是执行还是跳过指定的语句块。 </p>
+<p>JavaScript提供了两种条件语句：if else语句和switch case语句。 </p>
+<h5>1.1 if语句</h5>
+<pre><code class="language-js">var num = 5;
+if( num &lt; 10 ){
+  console.log( num );
+}
+</code></pre>
+<h5>1.2 if else语句</h5>
+<pre><code class="language-js">var score = 68;
+if( score &lt; 60 ){
+  console.log(&quot;不及格&quot;);
+}else{
+  console.log(&quot;及格&quot;);
+}
+</code></pre>
+<h5>1.3  else if语句</h5>
+<pre><code class="language-js">var score = 68;
+if( score &gt; 90 ){
+  console.log(&quot;优秀&quot;);
+}else if( score &gt;= 80 ){
+  console.log(&quot;良好&quot;);
+}else{
+  console.log(&quot;一般&quot;);
+}
+</code></pre>
+<h5>1.4 switch case语句（python中没有）</h5>
+<pre><code class="language-js">var num = 2;
+switch( num ){
+  case 1:
+      console.log(&quot;查询余额&quot;);
+     break;
+  case 2:
+     console.log(&quot;在线充值&quot;);
+     break;
+  default:
+     console.log(&quot;转人工服务&quot;);
+}
+</code></pre>
+<h4>2、循环语句</h4>
+<p>循环语句是一系列反复执行到复合特定条件的语句。 </p>
+<h5>2.1 for语句</h5>
+<pre><code class="language-js">for( var i = 1; i &lt; 10; i++ ){
+  for( var j = 1; j &lt;= i; j++ ){
+     console.log(i + &quot;*&quot; + j + &quot;=&quot; + (i*j));
+  }
+}
+</code></pre>
+<h5>2.2 while语句</h5>
+<pre><code class="language-js">var num = 0;
+while( num &lt; 10 ){
+  console.log( num );
+  num = num + 1;
+}
+</code></pre>
+<h5>2.3 do..while语句</h5>
+<pre><code class="language-js">var num = 0;
+do{
+  console.log( num );
+  num = num + 1;
+}while( num &lt; 10 );
+</code></pre>
+<h4>3、break和continue</h4>
+<ul>
+<li>break语句是中断语句，用于终止循环语句或开关语句。 </li>
+</ul>
+<pre><code class="language-js">for( var i = 0; i &lt; 10; i++ ){
+  if( i == 5 ){
+      break;
+  }
+  console.log( i );
+}
+</code></pre>
+<ul>
+<li>continue语句跳过本次循环。 </li>
+</ul>
+<pre><code class="language-js">for( var i = 0; i &lt; 10; i++ ){
+  if( i == 5 ){
+     continue;
+  }
+  console.log( i );
+}
+</code></pre>
+<h3>七、函数</h3>
+<h4>1、基本语法</h4>
+<pre><code>function 方法名(参数1,参数2){
+        ...
+        return ...
+}
+</code></pre>
+<pre><code class="language-js">function fn(){
+  console.log(&quot;this is function&quot;);
+}
+fn();
+</code></pre>
+<h4>2、匿名函数</h4>
+<pre><code class="language-js">var fn = function(a,b){ //定义匿名函数，并赋值给一个变量
+            alert(a+&quot; -- &quot;+b)
+        }
+fn(18,&quot;Mr_lee&quot;) //调用
+</code></pre>
+<h3>八、事件</h3>
+<p>HTML 4.0 的新特性之一是有能力使 HTML 事件触发浏览器中的动作（action），比如当用户点击某个 HTML 元素时启动一段 JavaScript。 </p>
+<h4>1、事件注册</h4>
+<p>事件注册：定义函数myClick , 并在标签的事件中调用方法：onclick="myClick()"</p>
+<pre><code class="language-html">function myClick(){
+    alert(&quot;我被点击了！&quot;)
+}
+&lt;input type=&quot;button&quot;  onclick=&quot;myClick();&quot;  value=&quot;click_me&quot;/&gt;
+</code></pre>
+<h4>2、可用事件</h4>
+<table>
+<thead>
+<tr>
+<th>事件名</th>
+<th>事件描述</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>onclick</td>
+<td>鼠标点击时触发</td>
+</tr>
+<tr>
+<td>ondblclick</td>
+<td>鼠标双击时触发</td>
+</tr>
+<tr>
+<td>onfocus</td>
+<td>元素获得焦点时触发</td>
+</tr>
+<tr>
+<td>onblur</td>
+<td>元素失去焦点时触发</td>
+</tr>
+<tr>
+<td>onchange</td>
+<td>用户改变域的内容</td>
+</tr>
+<tr>
+<td>onmouseover</td>
+<td>鼠标被移动到某个元素上（触发一次）</td>
+</tr>
+<tr>
+<td>onmousemove</td>
+<td>鼠标在元素内部移动时，不断触发</td>
+</tr>
+<tr>
+<td>onmouseout</td>
+<td>鼠标从元素移开</td>
+</tr>
+<tr>
+<td>onkeydown</td>
+<td>键盘某个键被按下</td>
+</tr>
+<tr>
+<td>onkeypress</td>
+<td>键盘的键被按下或按住</td>
+</tr>
+<tr>
+<td>onkeyup</td>
+<td>键盘的键被松开</td>
+</tr>
+<tr>
+<td>onload</td>
+<td>用于body标签，页面加载完毕时触发一次</td>
+</tr>
+</tbody>
+</table>
+<h4>3、event对象</h4>
+<p>在触发的事件的函数里面我们会接收到一个event对象,通过该对象我们需要的一些参数,比如说我们需要知道此事件作用到谁身上了,就可以通过event的属性target来获取到 。</p>
+<pre><code class="language-js">&lt;script&gt;
+    function myClick(a){ //a = 接收事件对象 ，从onclick=&quot;myClick(event);&quot;中传来
+        alert(&quot;button clicked~&quot;)
+        console.log(a)
+        console.log(a.type) //事件类型
+        console.log(a.clientX) //事件触发x坐标
+        console.log(a.clientY) //事件触发x坐标
+        console.log(a.target)  //事件源-触发事件的标签
+        console.log(a.target.value) //获取事件源的属性值
+    }
+&lt;/script&gt;
+&lt;input type=&quot;button&quot; onclick=&quot;myClick(event);&quot; value=&quot;click_me&quot;/&gt;
+</code></pre>
+<h4>4、事件冒泡</h4>
+<p>一个标签触发事件后，事件会向上传递给自己的父标签，然后父标签的父标签....</p>
+<pre><code class="language-js"> function div_click()
+ {
+    console.log('div_click')
+ }
+
+ function btn_click(e)
+ {
+    console.log('btn_click')
+    e.stopPropagation()        //阻断事件向上传递
+ }
+
+ &lt;div onclick=&quot;div_click()&quot; style=&quot;width: 300px;height: 200px; background-color: blue;&quot;&gt;
+    &lt;input type=&quot;button&quot; value=&quot;点击&quot; onclick=&quot;btn_click(event)&quot;&gt;
+ &lt;/div&gt;
+</code></pre>
+<p>事件的冒泡，不会因为事件源没有该事件，而不冒泡；也不会因为某个中间的父标签没有该事件而停止冒泡。</p>
+<p><strong>注意</strong>：当父元素和子元素都有某一个事件，且需要独立执行时，冒泡会使得事件同时执行，所以需要防止。</p>
+<h4>5、常用技巧</h4>
+<h5>5.1 超链接</h5>
+<p>为超链接注册单击事件，需要阻止其href <strong>（javascript:void(0)）</strong></p>
+<pre><code class="language-js">function myClick()
+{
+    console.log('go go go')
+}
+
+&lt;a href=&quot;javascript:void(0)&quot; onclick=&quot;myClick()&quot;&gt;go&lt;/a&gt;
+</code></pre>
+<h5>5.2 form表单</h5>
+<p>form表单提交前，如果需要处理其他逻辑</p>
+<p>先将提交按钮改为普通按钮，然后在按钮事件中手动提交表单。即可实现灵活的表单控制！</p>
+<pre><code class="language-html">function myClick()
+ {
+    ....逻辑处理...1
+    document.forms[0].submit();//手动获取form，并提交
+    ....逻辑处理...2
+var f1 =document.getElementById('f1')
+                f1.submit()
+ } 
+
+&lt;form action=&quot;http:www.baidu.com&quot; method=&quot;get&quot;&gt;
+     &lt;input type=&quot;button&quot; name=&quot;&quot; value=&quot;提交&quot; onclick=&quot;myClick()&quot;&gt;
+&lt;/form&gt;
+</code></pre>
+<h5>5.3 this 当前元素</h5>
+<pre><code class="language-html">function myClick(a)   // a=this，当前触发事件的元素
+{
+    console.log(a)
+} 
+&lt;input type=&quot;button&quot; name=&quot;&quot; value=&quot;提交&quot; onclick=&quot;myClick(this)&quot;&gt;
+</code></pre>
+<h4>6、另外的事件注册方式（Dom）</h4>
+<p>基于编程的事件注册，语法如下：</p>
+<pre><code class="language-html">&lt;head&gt;
+    &lt;title&gt;学习Javascript&lt;/title&gt;
+    &lt;script type=&quot;text/javascript&quot;&gt;
+        var button = document.getElementById('btn')  //获得标签
+        button.onclick = function()                  //注册事件
+        {
+            console.log('注册成功')
+        }
+    &lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;form action=&quot;http:www.baidu.com&quot; method=&quot;get&quot;&gt;
+         &lt;input type=&quot;button&quot; id=&quot;btn&quot; value=&quot;提交&quot;&gt;
+    &lt;/form&gt;
+&lt;/body&gt;
+</code></pre>
+<p>如上语法，则使得html逻辑和js逻辑的耦合降到最低！</p>
+<p><strong>原因：</strong>标签还未出现，就去为标签注册事件！！</p>
+<p><strong>解决方案：</strong> onload或者 script后置 window.onload</p>
+<pre><code class="language-js">//解决方案1：onload事件
+function onload9(){//load事件的handler，整个的页面加载完毕后执行
+  //1.获取按钮
+  var btn9 = document.getElementById(&quot;btn&quot;);
+  //2.注册事件
+  btn9.onclick=function(){
+    alert(&quot;clicked~~~&quot;);
+  }
+}
+...
+&lt;body onload=&quot;onload9();&quot;&gt;  &lt;!--注册onload事件--&gt;
+    ....
+    &lt;input type=&quot;button&quot; id=&quot;btn&quot; value=&quot;提交&quot;&gt;&lt;/input&gt;
+</code></pre>
+<pre><code class="language-js">//解决方案2：script后置
+&lt;form action=&quot;http://www.baidu.com&quot; method=&quot;get&quot;&gt;
+  &lt;input type=&quot;text&quot; name=&quot;usermae&quot;/&gt;&lt;br/&gt;
+  &lt;input type=&quot;text&quot; name=&quot;password&quot;/&gt;&lt;br/&gt;
+  &lt;input type=&quot;button&quot; value=&quot;提交&quot; id=&quot;btn&quot;/&gt;
+&lt;/form&gt;
+&lt;script type=&quot;text/javascript&quot;&gt;
+  //1.获取按钮
+  var btn115 = document.getElementById(&quot;btn&quot;);
+    //2.注册事件
+  btn115.onclick=function(){
+    console.log('form submit');
+    document.forms[0].submit();
+  }
+&lt;/script&gt;
+</code></pre>
+<pre><code class="language-js">//解决方案3：使用window对象
+window.onload=function () {
+            var btn = document.getElementById('btn1')
+            btn.onclick=function () {
+                alert('一个普普通通的警告框')
+            }
+        }
+</code></pre>
+<h3>九、DOM</h3>
+<p>DOM是文档对象模型，BOM是浏览器对象模型，前者是浏览器（可看成容器）内的内容进行操作,而后者是对浏览器本身进行操作</p>
+<h4>1、DOM简介</h4>
+<p>HTML DOM （文档对象模型）：当网页被加载时，浏览器会创建页面的文档对象模型（Document Object Model）。</p>
+<p>通过 HTML DOM，可访问 JavaScript HTML 文档的所有元素。 </p>
+<p><img alt="DOM HTML æ " src="http://www.w3school.com.cn/i/ct_htmltree.gif" /> </p>
+<p>​                                                                                     <strong>HTML DOM 树</strong></p>
+<p>通过可编程的对象模型，JavaScript 获得了足够的能力来创建动态的 HTML。</p>
+<ul>
+<li>JavaScript 能够改变页面中的所有 HTML 元素</li>
+<li>JavaScript 能够改变页面中的所有 HTML 属性</li>
+<li>JavaScript 能够改变页面中的所有 CSS 样式</li>
+<li>JavaScript 能够对页面中的所有事件做出反应</li>
+</ul>
+<p><strong>牛刀小试：</strong> 改变div的背景色</p>
+<pre><code class="language-html">&lt;div style=&quot;background-color: red; margin:0 auto; width: 500px;height: 300px;&quot; id=&quot;div_1&quot;&gt;&lt;/div&gt;
+
+&lt;script type=&quot;text/javascript&quot;&gt;
+    var element = document.getElementById(&quot;div_1&quot;);
+    element.onmouseover = function ()
+    {
+        element.style.backgroundColor = &quot;green&quot;
+    }
+    element.onmouseout = function ()
+    {
+        element.style.backgroundColor = &quot;red&quot;
+    }
+&lt;/script&gt;
+</code></pre>
+<h4>2、查找HTML元素</h4>
+<p>通常，通过 JavaScript，需要操作 HTML 元素。 因此必须首先找到该元素。有四种方法来：</p>
+<ul>
+<li>通过 id 找到 HTML 元素           document.getElementById()</li>
+<li>通过标签名找到 HTML 元素     document.getElementsByTagName()</li>
+<li>通过类名找到 HTML 元素         document.getElementsByClassName()</li>
+<li>通过name属性值找到 HTML 元素  document.getElementsByName()</li>
+</ul>
+<pre><code class="language-js">&lt;div style=&quot;background-color: red; margin:0 auto; width: 500px;height: 300px;&quot; id=&quot;div_1&quot; class=&quot;div_class&quot; name=&quot;div_name&quot;&gt;&lt;/div&gt;
+
+&lt;script type=&quot;text/javascript&quot;&gt;
+    var element = document.getElementById(&quot;div_1&quot;);            //通过id获取
+    console.log(element) 
+
+    element = document.getElementsByTagName(&quot;div&quot;)[0];         //通过标签名获取（复数）
+    console.log(element)
+
+    element = document.getElementsByClassName(&quot;div_class&quot;)[0]; //通过标类名获取（复数）
+    console.log(element)
+
+    element = document.getElementsByName(&quot;div_name&quot;)[0];       //通过name属性值获取（复数）
+    console.log(element)
+&lt;/script&gt;
+</code></pre>
+<p><strong>标签层级属性</strong>：</p>
+<ul>
+<li>children                           获得所有子标签</li>
+<li>parentNode                     获得父标签</li>
+<li>previousElementSibling   获得上一个兄弟标签</li>
+<li>nextElementSibling         获得下一个兄弟标签</li>
+</ul>
+<pre><code class="language-js">&lt;div style=&quot;background-color: red; margin:0 auto; width: 500px;height: 300px;&quot; id=&quot;div_1&quot;&gt;
+    &lt;p id=&quot;p1&quot;&gt;谁谓伤心画不成，画人心逐世人情。 &lt;/p&gt;
+    &lt;p id=&quot;p2&quot;&gt;君看六幅南朝事，老木寒云满故城。 &lt;/p&gt;
+&lt;/div&gt;
+&lt;input type=&quot;button&quot; value=&quot;点我&quot; onclick=&quot;myClick()&quot;&gt;
+
+&lt;script type=&quot;text/javascript&quot;&gt;
+    function myClick()
+    {
+        var element = document.getElementById(&quot;div_1&quot;);            //通过id获取
+        console.log(element)
+
+        var list = element.children;
+        for(var i = 0;i&lt;list.length;i++){
+            var pe = list[i];
+            pe.style.color = 'white';           //将文字颜色改为白色
+        }
+    }
+
+&lt;/script&gt;
+</code></pre>
+<h4>3、修改HTML</h4>
+<h5>3.1 修改标签内容</h5>
+<p>element.innerHTML = xxx</p>
+<pre><code class="language-js">&lt;div id=&quot;div_1&quot;&gt;为中华之崛起而读书。&lt;/div&gt;
+&lt;input type=&quot;button&quot; value=&quot;点我&quot; onclick=&quot;myClick()&quot;&gt;
+
+&lt;script type=&quot;text/javascript&quot;&gt;
+    function myClick()
+    {
+        var element = document.getElementById(&quot;div_1&quot;);          
+        element.innerHTML = &quot;读一本好书，就如同和一个高尚的人在交谈。&quot;
+    }
+&lt;/script&gt;
+</code></pre>
+<h5>3.2 修改标签基本属性</h5>
+<pre><code class="language-js">&lt;input type=&quot;button&quot; value=&quot;点我&quot; onclick=&quot;myClick()&quot; id=&quot;btn_1&quot;&gt;
+
+&lt;script type=&quot;text/javascript&quot;&gt;
+    var yes = true;
+    function myClick()
+    {
+        var element = document.getElementById(&quot;btn_1&quot;);          
+        if (yes) {
+            element.value = &quot;别点了&quot;
+            yes = false;
+        }else {
+            element.value = &quot;点我&quot;
+            yes = true;
+        }
+    }
+&lt;/script&gt;
+</code></pre>
+<pre><code class="language-js">ele.value=&quot;new_value&quot;; //多用于设置文本框的显示内容
+ele.name=&quot;new_name&quot;; //修改name属性值
+ele.href=&quot;new_href&quot;; //可用于修改a标签的链接地址
+ele.src=&quot;new_src&quot;; //可用于修改img标签的图片
+...
+...
+ele.checked=true/false;//适用于radio-button 和 checkbox标签
+ele.selected=true/false;//适用于select内的option标签、
+ele.disabled=true/false;//禁用标签，多用于按钮
+</code></pre>
+<h5>3.3 修改样式属性</h5>
+<pre><code class="language-js">ele.style.height=&quot;50px&quot;; //单独修改标签的某一项css属性.
+ele.style.backgroundColor=&quot;#abcdef&quot;;//单独修改标签的某一项css属性. 修改的属性为‘background-color’
+</code></pre>
+<h4>4、删除和新增标签</h4>
+<h5>4.1 删除标签</h5>
+<ul>
+<li>removeChild(child)  删除指定的子标签</li>
+<li>remove()                    删除自身</li>
+</ul>
+<pre><code class="language-js">&lt;div id=&quot;div_1&quot;&gt;
+    &lt;p&gt;谁谓伤心画不成，画人心逐世人情。&lt;/p&gt;
+    &lt;p&gt;君看六幅南朝事，老木寒云满故城。&lt;/p&gt;
+&lt;/div&gt;
+&lt;input type=&quot;button&quot; value=&quot;点我&quot; onclick=&quot;myClick()&quot;&gt;
+
+&lt;script type=&quot;text/javascript&quot;&gt;
+
+function myClick()
+{
+    var element = document.getElementById(&quot;div_1&quot;);
+    var p1 = element.children[0];
+    element.removeChild(p1)
+}
+</code></pre>
+<h5>4.2 新增标签</h5>
+<ul>
+<li>document.createElement(标签名)     创建新标签</li>
+<li>document.createTextNode(内容)       创建标签内容</li>
+<li>ele.appendChild(标签)                追加子标签</li>
+<li>ele.insertBefore(标签)                 插入指定标签到ele标签中</li>
+</ul>
+<pre><code class="language-js">&lt;input type=&quot;button&quot; value=&quot;点我&quot; onclick=&quot;myClick()&quot;&gt;
+
+&lt;script type=&quot;text/javascript&quot;&gt;
+function myClick()
+{
+    var para = document.createElement(&quot;p&quot;)
+    var text = document.createTextNode(&quot;鸟三顾而后飞，人三思而后行。&quot;)
+    para.appendChild(text)
+
+    document.getElementsByTagName(&quot;body&quot;)[0].appendChild(para)
+}
+&lt;/script&gt;
+</code></pre>
+<h3>十、BOM</h3>
+<h4>1、简介</h4>
+<h5>1.1 概念</h5>
+<p>BOM 是 Browser Object Model，浏览器对象模型。 </p>
+<p>BOM提供了独立于内容 而与浏览器窗口进行交互的对象；</p>
+<p>由于BOM主要用于管理窗口与窗口之间的通讯，因此其核心对象是window；</p>
+<p>BOM由一系列相关的对象构成，并且每个对象都提供了很多方法与属性；</p>
+<h5>1.2 学什么</h5>
+<p>我们将学到与浏览器窗口交互的一些对象，例如可以移动、调整浏览器大小的window对象，可以用于导航的location对象与history对象，可以获取浏览器、操作系统与用户屏幕信息的navigator与screen对象，可以使用document作为访问HTML文档的入口，管理框架的frames对象等。</p>
+<h4>2、Window对象</h4>
+<p>Window 对象是 JavaScript 层级中的顶层对象。</p>
+<p>Window 对象代表一个浏览器窗口或一个框架</p>
+<ul>
+<li>window.alert("警告")      警告框</li>
+<li>window.confirm("xxx")    确认框，根据用户的选择，返回bool值</li>
+</ul>
+<pre><code class="language-js">var y = window.confirm(&quot;提示消息：是否删除xxx&quot;)
+if (y) {
+    console.log('...')
+}
+</code></pre>
+<ul>
+<li>window.prompt("xxx") 提示杠，收集用户的输入</li>
+</ul>
+<pre><code class="language-js">var txt = window.prompt(&quot;请输入&quot;)
+console.log(txt);
+</code></pre>
+<ul>
+<li>window.onload = function(){ ...} 注册onload事件    <body onload="func()"></li>
+</ul>
+<h4>3、History对象（了解）</h4>
+<ul>
+<li>window.history.forward()  在浏览历史里前进一步 </li>
+<li>window.history.back()        在浏览历史里后退一步 </li>
+</ul>
+<h4>4、Screen对象</h4>
+<ul>
+<li>window.screen.width 屏幕宽度</li>
+<li>window.screen.height 屏幕高度</li>
+</ul>
+<h4>5、Navigator对象</h4>
+<ul>
+<li>window.navigator.appVersion  浏览器版本 </li>
+</ul>
+<h4>6、Location对象</h4>
+<ul>
+<li>window.location.href  载入页面--当前载入页面的完整UR </li>
+</ul>
+<pre><code class="language-js">window.location.href = &quot;http://www.baidu.com&quot;
+</code></pre>
+<h4>7、Document对象</h4>
+<ul>
+<li>document.getElement....(..)  选择标签</li>
+<li>document.forms[0]  选择文档中的form</li>
+<li>document.write(“hello”)  == 向文档中写入内容，会覆盖所有之前的 (了解)</li>
+</ul>
+<p>补充：</p>
+<ul>
+<li>
+<p>计时器</p>
+</li>
+<li>
+<p><code>var id1 = setInterval(function(){...},1000) ;</code>   每1000毫秒执行一次function，返回事件的id</p>
+</li>
+<li>
+<p><code>var id2 = setTimeout(function(){...},1000);</code>  1000毫秒后仅执行一次function，返回事件的id</p>
+</li>
+<li>
+<p><code>clearTimeout(id2);</code>   移除事件</p>
+</li>
+<li>
+<p><code>clearInterval(id1);</code>   移除事件</p>
+<p>如何在网页上显示当前时间？</p>
+</li>
+</ul><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

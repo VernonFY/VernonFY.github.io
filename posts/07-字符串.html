@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>字符串 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>字符串</h1><div class="meta">2024-10-07</div><h1>字符串</h1>
+<h3>一、字符串简介</h3>
+<p>字符串是编程世界中最常用的一个数据类型，它表示一个文本，例如表示一个人的名字"Mr_lee"。</p>
+<p>在Python字符串需要使用引号来包围。可以是单引号、双引号或三引号 </p>
+<pre><code class="language-Python"># 单引号、双引号用来表示单行字符串   s = &quot;Tom\nJack&quot; print(s)
+s1 = 'Tom'
+s2 = &quot;Tom&quot; 
+
+# 三引号一般用来表示多行字符串
+s3 = '''Tom'''
+s4 = &quot;&quot;&quot;
+Tom
+Jack
+&quot;&quot;&quot;
+</code></pre>
+<ul>
+<li>
+<p><strong>字符串的特点：</strong></p>
+</li>
+<li>
+<p>具有天生的跨平台的特性（C、C++、Java...）</p>
+</li>
+<li>是一个序列（有序的数列）</li>
+<li>支持下标操作</li>
+<li>支持切片</li>
+<li>可迭代对象</li>
+<li>不可变类型      <code>s = 'abc'  s= 'Tom' 并不是修改了内容而是修改了指向</code></li>
+</ul>
+<p>~~~python
+  s = "String"
+  print(s)
+  s[3] = 'o'  # 不可修改内容   Error
+  print(s)
+  s = "Strong"
+  print(s)   # 改变指向</p>
+<p>a = 5
+  print(id(a))   # 1871015072
+  a = 10
+  print(id(a)) # 1871015232   # 指向发生了改变</p>
+<p>a = [1,2]
+  print(id(a))  # 41174664<br />
+  a[0] = 10     # 修改列表的内容-元素  列表的指向并没有发生改变
+  print(id(a))  # 41174664
+  ~~~</p>
+<ul>
+<li>
+<p>Python中的字符串与C、C++的不同之处：</p>
+</li>
+<li>
+<p>Python没有单字符，所有的单字符也是当作字符串进行处理</p>
+<p><code>s = 'a'  s = "a" 它们都是字符串 类型都是str</code></p>
+</li>
+<li>
+<p>而C、C++中 ''表示的为单字符，而“”表示的为字符串</p>
+<p><code>char s = 'A'  string s = "ABC" 类型不一样</code></p>
+</li>
+</ul>
+<h3>二、字符串的创建</h3>
+<ul>
+<li>直接创建</li>
+</ul>
+<p>~~~python
+  s = 'abc'
+  print(s)   # 大多数情况下使用
+  ~~~</p>
+<ul>
+<li>工厂函数</li>
+</ul>
+<p>~~~python
+  s1 = str()
+  print(s1)  # -&gt; '' 空字符串 长度为0</p>
+<p>s2 = str(' ')
+  print(s2)   # 空格  长度为1</p>
+<p>s3 = str(123)
+  print(s3)     # 将int 转为 字符串str</p>
+<p>s4 = str(123.4)  # -&gt; '123.4'  字符串在使用print输出时，不会显示引号
+  s5 = str(True)  # -&gt; 'True'
+  s6 = str(None)  # -&gt; 'None'
+  s7 = str([1,2,3]) # -&gt; '[1,2,3]'
+  # 补充： eval()
+  #   print(eval("1+2")) -&gt; 3     eval("[1,2,3,4]") -&gt; [1,2,3,4]</p>
+<p>~~~</p>
+<h3>三、字符串的访问</h3>
+<p>可以通过下标或切片来获取字符串中的内容</p>
+<pre><code class="language-python">s = 'Hello World'
+print(s[0])
+print(s[:])
+print(s[1:])
+
+for i in s:
+    print(i,end=',') # H,e,l,l.....
+</code></pre>
+<h3>四、字符串运算符</h3>
+<pre><code class="language-markdown">1. +  实现字符串的拼接
+        s1 = 'Hello'
+        s2 = 'world'
+        s3 = s1 + s2   # 'Helloworld'   
+    # 字符串不能和整数直接相加
+
+2. *  实现字符串重复 
+        s1 = '*'
+        s2 = '*' * 3
+        print(s2)     # '***'
+
+3. in/not in 判断是否存在
+        s = 'HelloWorld'
+        print('l' in s)  # True
+        print('ll' in s) # True
+
+4. r/R
+       print(&quot;ABC\nDEF&quot;)   # ABC 这里会换行 DEF
+       print(r&quot;ABC\nDEF&quot;)  # ABC\nDEF 原样输出  输出原始字符串
+</code></pre>
+<h3>五、字符串中的方法</h3>
+<ul>
+<li>
+<p><strong>大小写转换</strong></p>
+</li>
+<li>
+<p><code>s.capitalize()</code> : 将首字母转为大写 </p>
+<p>~~~python
+s = 'helloworld'
+print(s.capitalize())  # -&gt; Helloworld 转换后生成新的字符串
+print(s) # -&gt; helloworld 原字符串不变
+~~~</p>
+</li>
+<li>
+<p><code>s.lower()</code>： 将字符串转为小写</p>
+<p>~~~python
+print("HelloWorld".lower())  # -&gt; helloworld
+~~~</p>
+</li>
+<li>
+<p><code>s.upper()</code>：将字符串转为大写</p>
+<p>~~~python
+print("helloworld".upper())  # -&gt; HELLOWORLD
+~~~</p>
+</li>
+<li>
+<p><code>s.swapcase()</code>：翻转大小写</p>
+<p>~~~python
+print("HelloWorld".swapcase())  # -&gt; hELLOwORLD
+~~~</p>
+</li>
+<li>
+<p><code>s.title()</code> ：标题化字符串，将所有单词的首字母转为大写，其余的小写</p>
+<p>~~~python
+print("hello world".title())  # -&gt; Hello World
+~~~</p>
+</li>
+<li>
+<p><code>s.casefold()</code> ： 全部转为小写 -- 类似于lower()  功能比lower更强大</p>
+<p>~~~python
+print("ΕΖΗ".lower())   # εζη
+print("ΕΖΗ".casefold()) # εζη
+~~~</p>
+</li>
+<li>
+<p><strong>字符串样式</strong></p>
+</li>
+<li>
+<p><code>s.center(width[,fillchar])</code> 返回一个字符串居中，并使用空格来填充至长度为width的新字符串，fillchar为可选参数，表示要填充的内容</p>
+<p>~~~python
+s = "helloworld"
+print(s.center(20))     # -&gt; '     helloworld     '
+print(s.center(20,'<em>')) # -&gt; '</em><strong><strong>helloworld</strong></strong>*'
+~~~</p>
+</li>
+<li>
+<p><code>s.ljust(width[,fillchar])</code> ：返回一个字符串左对齐，使用空格填充至长度为width的新字符串</p>
+<p>~~~python
+s = "helloworld"
+print(s.ljust(20))     # -&gt; 'helloworld          '
+print(s.ljust(20,'<em>')) # -&gt; 'helloworld</em>*********'
+~~~</p>
+</li>
+<li>
+<p><code>s.rjust(width[,fillchar])</code>：返回一个字符串右对齐，使用空格填充至长度为width的新字符串</p>
+<p>~~~python
+s = "helloworld"
+print(s.rjust(20))     # -&gt; '          helloworld'
+print(s.rjust(20,'<em>')) # -&gt; '</em>*********helloworld'
+~~~</p>
+</li>
+<li>
+<p><code>s.zfill(width)</code>： 返回一个长度为width的字符串，右对齐，前面使用0填充 </p>
+<p>~~~python
+s = "helloworld"
+print(s.zfill(20)) # -&gt; 0000000000helloworld
+~~~</p>
+</li>
+<li>
+<p><code>s.expandtabs()</code>：设置制表符的长度 默认为8</p>
+<p>~~~python
+s = "hello\tworld\ta\tb"
+print(s.expandtabs())  # hello   world   a       b
+~~~</p>
+</li>
+<li>
+<p><strong>搜索字符串</strong></p>
+</li>
+<li>
+<p><code>s.count(sub[,start[,end]])</code> ：在指定范围内查找子串的<strong>个数</strong></p>
+<p>~~~python
+s = "helloworld"
+print(s.count('l'))  # -&gt; 3
+print(s.count('lo')) # -&gt; 1
+print(s.count('l',5)) # -&gt; 1
+print(s.count('l',1,5)) # -&gt; 2
+~~~</p>
+</li>
+<li>
+<p><code>s.find(sub[,start[,end]])</code> 在指定范围内查找第一个子串的<strong>位置</strong>，未找到则返回-1</p>
+<p>~~~python
+s = "helloworld"
+print(s.find('l'))  # -&gt; 2
+print(s.find('L'))  # -&gt; -1
+print(s.find('l',5)) # -&gt; 8
+print(s.find('l',2,5)) # -&gt; 2
+~~~</p>
+</li>
+<li>
+<p><code>s.index(sub[,start[,end]])</code> 在指定范围内查找子串的位置，未找到时报错</p>
+<p>~~~python
+s = "helloworld"
+print(s.index('l'))
+print(s.index('L'))  # ValueError: substring not found
+~~~</p>
+</li>
+<li>
+<p><strong>替换字符串</strong></p>
+</li>
+<li>
+<p><code>s.replace(old,new[,count])</code>  使用new来替换old子串，count用于指定要替换的个数，默认替换所有</p>
+<p>~~~python
+s = "helloworld"
+print(s.replace('l','a'))  # -&gt; heaaoworad
+print(s.replace('l','a',1)) # -&gt; healoworld
+print("a,b,c,d,e".replace(',',''))  # abcde
+~~~</p>
+</li>
+<li>
+<p><code>s.strip([chars])</code>：删除字符串两边的字符，默认是空格</p>
+<p>~~~python
+s = "  Tom  "
+print(s.strip()) # -&gt; 'Tom'</p>
+<p>s = '<strong>Tom</strong>'
+print(s.strip('*')) # -&gt; 'Tom'
+~~~</p>
+</li>
+<li>
+<p><code>s.lstrip([chars]) / s.rstrip([chars])</code> : 删除左边  或  删除右边的空格或指定的字符</p>
+<p>~~~python
+s = "  Tom  "
+print(s.lstrip()) # -&gt; 'Tom  '</p>
+<p>s = '<strong>Tom</strong>'
+print(s.lstrip('*')) # -&gt; 'Tom**'
+~~~</p>
+</li>
+<li>
+<p><strong>字符串联合</strong></p>
+</li>
+<li>
+<p><code>s.join(iterable)</code> ： 使用s来连接可迭代对象生成新的字符串</p>
+<p>~~~python
+print("-".join("abc"))
+~~~</p>
+</li>
+<li>
+<p><strong>字符串分隔</strong></p>
+</li>
+<li>
+<p><code>s.split(sep,max=-1)</code>  用指定的字符来对原字符串进行分隔</p>
+</li>
+</ul>
+<p>~~~python
+  s = "hello world haha"
+  print(s.split())     # ['hello', 'world', 'haha']   # 默认以空格分隔
+  print(s.split(" ",1))  # ['hello', 'world haha']
+  ~~~</p>
+<ul>
+<li>
+<p><strong>判断前缀和后缀</strong></p>
+</li>
+<li>
+<p><code>s.startswith(prefix)</code>  判断某个字符串是否有某个前缀</p>
+</li>
+</ul>
+<p>~~~python
+  s = "http://www.baidu.com"
+  print(s.startswith('http'))
+  ~~~</p>
+<ul>
+<li><code>s.endswith(suffix[start,[stop]])</code> 判断是否有某个后缀</li>
+</ul>
+<p>~~~python
+  s = "http://www.baidu.com"
+  print(s.endswith('.com'))
+  ~~~</p>
+<ul>
+<li><strong>判断是否是某种类型</strong></li>
+</ul>
+<p>~~~markdown
+  # 1. isalpha()  所有字符是否都为字母  <br />
+  s = "abc"
+  print(s.isalpha())  # True</p>
+<p>s = "123"
+  print(s.isalpha()) # False</p>
+<p>s = "abc123"
+  print(s.isalpha()) # False</p>
+<p># 2. isalnum() 是否都为字母或数字组成
+  print("abc123".isalnum()) # True
+  print("abc".isalnum()) # True
+  print("123".isalnum()) # True
+  print("123,".isalnum()) # False</p>
+<p># 3. isdigit() 是否为数字   0-9
+  print("abc".isdigit()) # False
+  print("123".isdigit()) # True
+  print("123.123".isdigit()) # False 0-9
+  print("abc123".isdigit()) # False</p>
+<p># 4. isnumeric() 是否为数字  功能比isdigit强大  计数字符 
+  print("⑵".isnumeric()) # True
+  print("123".isnumeric()) # True
+  print("壹".isnumeric()) # True
+  print("Ⅱ".isnumeric()) # True
+  print("壹".isdigit()) # False</p>
+<p># 5. isspace() 是否全为空格
+  print("  ".isspace())</p>
+<p># 6. islower() / isupper() 是否全为小写或大写
+  print("abc".islower()) # True
+  print("ABC".islower()) # False
+  print("ABC".isupper()) # True
+  print("abc".isupper()) # False</p>
+<p># 7. isdecimal() 是否为十进制的数
+  print("123".isdecimal()) # True
+  ~~~</p>
+<h3>六、字符串的格式化</h3>
+<p>在程序中，可能需要得到或输出这样的一个字符串“亲爱的xxx用户你好！你xx月的话费是x”</p>
+<pre><code class="language-python">a = &quot;中国联通&quot;
+month = 6
+money = 128
+print(&quot;亲爱的&quot;+a+&quot;用户你好！你&quot;+str(month)+&quot;月的话费是&quot;+str(money))
+# -&gt; 亲爱的中国联通用户你好！你6月的话费是128
+</code></pre>
+<p>在Python中可以使用一种简便的格式化字符串的方式来将某些变量的值插入到固定格式的字符串。</p>
+<pre><code class="language-python">a = &quot;中国联通&quot;
+month = 6
+money = 128
+s = &quot;亲爱的%s用户你好！你%d月的话费是%d&quot;%(a,month,money)
+print(s)
+</code></pre>
+<pre><code class="language-markdown">1. %d   格式化整数
+2. %f   格式化小数
+3. %s   格式字符串（也可以是其它类型）
+4. %c   格式化字符或ASCII    print(&quot;%c,,,,,,%c&quot;%(65,66)) #-&gt; A,,,,,,B
+5. %e   科学计数法 
+    print(&quot;a=%d&quot;%123)     # a=123
+    print(&quot;a=%e&quot;%123)     # a=1.230000e+02
+6. %o   格式化八进制
+    print(&quot;%o&quot;%10)  # 12
+    print(&quot;%#o&quot;%10)  # 0o12
+7. %x   格式化为十六进制
+    print(&quot;%o&quot;%10)  # 12
+    print(&quot;%#o&quot;%10)  # 0o12
+
+print(&quot;%d&quot;%0xf) # 将16进制的转为10进制  
+</code></pre>
+<pre><code class="language-python"># 特殊用法：
+# .n 保留几位小数
+# m.n 一共占几位
+# - 左对齐
+# 10d 数字占10位
+# 010d 不够用0补
+
+print(&quot;%f&quot;%3.1415926535897)
+print(&quot;%.2f&quot;%3.1415926535897)
+print(&quot;%10.2f&quot;%3.1415926535897)  # 一共占10位 不够用空格补 补前面 右对齐
+print(&quot;%-10.2f&quot;%3.1415926535897) # -号  左对齐
+
+print(&quot;%10d&quot;%3)
+
+for i in range(20):
+    print(&quot;%2d&quot;%i)
+
+for i in range(20):
+    print(&quot;%02d&quot; % i)  # 位数不够用0补
+
+
+for i in range(1,10):
+    for j in range(1,i+1):
+        print(&quot;%d * %d = %02d &quot;%(j,i,i*j),end='')
+    print()
+</code></pre>
+<ul>
+<li>
+<p>另一种格式化方式： format</p>
+</li>
+<li>
+<p>形式： "{},{}".format(参数1,参数2)    </p>
+</li>
+<li>使用{}来表示占位</li>
+</ul>
+<p>~~~python
+  a = 5
+  b = 10
+  c = 20
+  print("a=%d,b=%d"%(a,b))  # 'a=5,b=10'
+  print("a={},b={}".format(a,b))
+  print("a={0},c={2},b={1}".format(a,b,c))</p>
+<p># 关键字参数
+  print("{url},{name}".format(name="Python教程",url="www.baizhiedu.cn"))
+  ~~~</p>
+<ul>
+<li>Python3.6之后，新加了一种格式化的方式：</li>
+</ul>
+<pre><code class="language-python">a = 50
+b = 10
+print(f'{a}{b}') # 直接引用变量a和b
+print(f'{a+b}')
+print(f'{a//b}') # 参与运算
+
+for i in range(1,10):
+    for j in range(1,i+1):
+        print(f'{j}*{i}={i*j:2d} ',end='')
+    print()
+
+pi = 3.14159265397    
+print(f&quot;{pi:.2f}&quot;)
+</code></pre><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python面试题 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>Python面试题</h1><div class="meta">2020-07-27<span class="tag">Python</span></div><p>你将设计一个投票系统，选举出政党的候选人。</p>
+<p>有一个候选人的名单，投票人将从中选出一个候选人作为领导。 </p>
+<p>选举规则如下：</p>
+<p>每个投票人只能投票一次。投票人通过产生一个随机数，来决定选择哪个候 选人，该随机数处于1和候选人总数之间。 </p>
+<p>每个候选人都拥有一个记录（集合），记录着哪些投票人投了他的票。</p>
+<p>选举结束后，票数最高的候选人当选。 </p>
+<!-- more -->
+
+<h1>投票系统</h1>
+<h3>一、概述</h3>
+<p>You are tasked to implement a voting system for electing a leader of a political party. The process is as follows: </p>
+<p>你将设计一个投票系统，选举出政党的候选人。 </p>
+<p>The party has a list of candidates（候选人） and the voter（投票人） attempt to elect one of the candidates as leader. </p>
+<p>有一个候选人的名单，投票人将从中选出一个候选人作为领导。 </p>
+<p>The voting rules are as follows: </p>
+<p>选举规则如下：</p>
+<ol>
+<li>
+<p>Each voter can vote only once. The voter decides which candidate to choose by generating a random number between 1 and the total number of candidates. </p>
+<p>每个投票人只能投票一次。投票人通过产生一个随机数，来决定选择哪个候 选人，该随机数处于1和候选人总数之间。 </p>
+</li>
+<li>
+<p>Each candidate maintains a record of the voters that voted for him </p>
+<p>每个候选人都拥有一个记录（集合），记录着哪些投票人投了他的票。 </p>
+</li>
+<li>
+<p>After election, the candidate with the highest number of votes is elected </p>
+<p>选举结束后，票数最高的候选人当选。 </p>
+</li>
+</ol>
+<h3>二、Program Deign: 程序设计</h3>
+<h4>Part 1: 第一部分</h4>
+<p>Design a Person class which includes the following 设计一个Person类 </p>
+<p><strong>1.1 实例属性和类属性</strong></p>
+<p>​       <strong>__name</strong>: contains the name of the person 名字。 </p>
+<p>​   <strong>__age</strong>: the age of the person 年龄 </p>
+<p>​   <strong>__sex</strong>：性别</p>
+<p>​   <strong>__salary</strong>: the persons salary (a real number) 薪水（实数）</p>
+<p>​   <strong>__birthday</strong>: 生日 类型应该为datetime</p>
+<pre><code>**__id**: the id of the person. A person id cannot be changed intentionally or unintentionally by any method (current or future). It is assigned by the program at creation time and it reflects the order in which the record was created. Namely, the first person’s id is 1; the second person’s id is 2 and so on. Person的id，id不能被任何函数修改，创建Person对象时被赋值，并且反映 创建的顺序。第1个Person的id是1，第2个Person的id是2，依此类推。
+</code></pre>
+<p>​   <strong>__totalPersons</strong>: a static variable that maintains the total persons Person的总数，一个类属性 </p>
+<p><strong>1.2 方法</strong></p>
+<p>​       a constructor __ init_ _(self,name:str,age:int,sex:bool,salary:float,year:int,month:int,day:int)//Q：构造函数的参数为何没有id？ </p>
+<p>​       其它方法参考《人员信息管理系统》</p>
+<pre><code class="language-python"># _*_coding:UTF-8 _*_
+from datetime import date
+
+
+class Person(object):
+    __totalPersons = 0  # 总人数
+
+    # def __init__(self, name, age, salary, year, month, day):
+    #     Person.totalPersons += 1
+    #     self.__name = name
+    #     self.__age = age
+    #     self.__salary = salary
+    #     self.__birthday = date(year, month, day)
+
+    def __init__(self, name: str, age: int, sex: bool, salary: float, year: int, month: int, day: int):
+        self.__sex = sex
+        self.__age = age
+        self.__name = name
+        self.__salary = salary
+        self.__birthday = date(year, month, day)
+        Person.__totalPersons += 1
+        self.__id = self.__totalPersons
+
+    def get_age(self):
+        return self.__age
+
+    def get_name(self):
+        return self.__name
+
+    def get_sex(self):
+        return self.get_sex()
+
+    def get_birthday(self):
+        return self.__birthday
+
+    def get_salary(self):
+        return self.__salary
+
+    def set_sex(self, sex):
+        self.__sex = sex
+
+    def set_name(self, name):
+        self.__name = name
+
+    def set_age(self, age):
+        self.__age = age
+
+    def set_salary(self, salary):
+        self.__salary = salary
+
+    def set_birthday(self, y, m, d):
+        self.__birthday + date(y, m, d)
+
+    # def __str__(self):
+    #     return &quot;姓名:%s,年龄:%d,薪资:%d&quot; % (self.__name, self.__age, self.__salary)
+
+    def get_toal_persons(self):
+        return self.__totalPersons
+
+    def __str__(self):
+        return &quot;姓名:%s,年龄:%s,性别%s,日期:%s&quot; % (self.__name, self.__age, self.__sex, self.__birthday)
+
+    def output(self):
+        print(self)
+
+
+if __name__ == '__main__':
+    p1 = Person(&quot;John&quot;, 20, 6000, 2020, 1, 1)
+    p2 = Person(&quot;John&quot;, 20, 6000, 2020, 1, 1)
+
+    print(p1)
+    print(type(p2))
+
+</code></pre>
+<h4>Part 2: 第二部分</h4>
+<p>Design a Voter class that will inherit from the Person class and will have the following fields: </p>
+<p>设计一个Voter（投票人）类，继承自Person类。 </p>
+<p><strong>2.1 实例属性和类属性</strong></p>
+<p>​   <strong>__polingStation</strong>:：the number of the poling station that the voter needs to go and register </p>
+<p>​   投票人要去的投票站的id</p>
+<p>​   <strong>__totalNumVoters：</strong> a static variable that contains the total number of voters that each candidate has.</p>
+<p>​   选民总人数</p>
+<p><strong>2.2 方法</strong></p>
+<ul>
+<li>the method <code>def SelectCadidate(self,candidates:PersonList ) :</code>  randomly select a candidate </li>
+</ul>
+<p>选择候选人，参数是候选人集合，随机选择一个候选人并返回。 </p>
+<ul>
+<li>the method <code>Vote(self, aCandidate:Candidate ):</code>  vote a candidate </li>
+</ul>
+<p>投票函数，选出候选人之后，把当前的投票人对象，加入到该候选人的投票 人集合里。 </p>
+<pre><code class="language-python">def Vote(self,aCandidate:Candidate):
+    aCandidate.addVoter(self)
+</code></pre>
+<pre><code class="language-python">from person import Person
+from personlist import PersonList
+from candidate import Candidate
+import random
+
+
+class Voter(Person):
+    __totalNumVoters = 0  # id 和 Voter总人数
+
+    # def __init__(self, name, age, salary, year, month, day):
+    #     Person.__init__(self, name, age, salary, year, month, day)
+    #     Voter.totalNumVoters += 1
+    #     self.__polingStation = polingStation
+    #     self.__id = Voter.totalNumVoters
+
+    def __init__(self, polingStation, *args, **kwargs):
+        self.__flag = False  # 标识投票状态
+        self.__polingStation = polingStation
+        Voter.__totalNumVoters += 1
+        super().__init__(*args, **kwargs)
+
+
+    def select_cadidate(self, candidates: PersonList):
+        # p = random.randint(1, candidates.size())  # 选中的候选者的id
+        #
+        # for candidate in candidates:
+        #     if p == candidate.get_id():  # 选中id == 候选者id
+        #         return candidate
+        # index = random.randint(0,len(candidates))
+        # return candidates[index]
+        # random.choice随机选出候选者对象
+        return random.choice(candidates)
+
+    # def get_age(self):
+    #     return self.__age
+    #
+    # def get_salary(self):
+    #     return self.__salary
+
+    def vote(self, aCandiate: PersonList):
+        # aCandiate.get_voterList().add(self)  # 使用候选者的voterlist存放投票者对象
+        # 限制每个人的投票次数
+        if self.__flag:  # flag 为flase
+            print(&quot;已经投票,请不要重复投票&quot;)
+        else:
+            # 随机选出,将自己添加给候选者
+            aCandiate.add_voter(self)
+            self.__flag = True
+        print(&quot;投票成功&quot;)
+
+    def get_total_voters(self):
+        return self.totalNumVoters
+
+    def resert_vote(self):  # 重置投票状态
+        self.__flag = False
+
+</code></pre>
+<h4>Part 3: 第三部分</h4>
+<p>Design a Candidate class that will inherit from Person class and will have the following: </p>
+<p>候选人类，继承自Person类 </p>
+<p><strong>3.1 实例属性和类属性</strong></p>
+<p>​   <strong>__voterList</strong>: the voterList contains all the voters that voted for the candidate. The set should not be limited in size. Use the container class PersonSet that you implemented in assignment </p>
+<p>​   容器类，包含所有投票给该候选人的投票人，容器的尺寸没有限制，使用作 业1中完成的PersonList类。 </p>
+<p>​   <strong>__numCandidates</strong>: a static variable that contains the total number of candidates which are still in the race for the leadership </p>
+<p>​   候选人总数。 </p>
+<p><strong>3.2 方法</strong></p>
+<ul>
+<li>a method that returns the number of votes that the candidate received: getVotesNum() return the number of voters </li>
+</ul>
+<p>返回候选人得到的选票数 </p>
+<ul>
+<li>getAverageVotersAge(): prints the average age of the voters that voted for the candidate </li>
+</ul>
+<p>打印投票给该候选人的投票人的平均年龄 </p>
+<ul>
+<li>GetAverageVotersSalary(): prints the average salary of the voters that voted for the candidate </li>
+</ul>
+<p>打印投票给该候选人的投票人的平均薪水。</p>
+<pre><code class="language-python">from person import Person
+from personlist import PersonList
+
+
+class Candidate(Person):
+    __numCandidates = 0  # 候选者id 和 候选者总人数
+
+    # def __init__(self, name, age, salary, year, month, day):
+    #     Candidate.numCandidates += 1
+    #     Person.__init__(self, name, age, salary, year, month, day)
+    #     self.__name = name
+    #     self.__id = Candidate.numCandidates
+    #     self.__voterList = PersonList()  # voterlist对象
+
+    def __init__(self, *args, **kwargs):
+        # 创建一个容器，用于记录谁给参选者投了票
+        self.__voterList = PersonList()
+        super().__init__(*args, **kwargs)
+        Candidate.__numCandidates += 1
+
+
+    # def output(self):
+    #     print('候选人:', self, 'id:', self.__id)
+
+    def get_voterList(self):  # 获取私有属性voterList  用于存放选择候选者的支持者
+        return self.__voterList
+
+    # def get_id(self):  # 获取私有属性 候选者的id
+    #     return self.__id
+    #
+    # def get_name(self):
+    #     return self.__name
+
+    def add_voter(self, voter):  # 添加投票人
+        self.__voterList.add(voter)
+
+    def show_voters(self):  # 展示候选者的支持人信息
+        print(self.__voterList)
+
+    def get_voter_number(self):  # 获取的票数量
+        return self.__voterList.size()
+        # return len(self.__voterLisrt)
+
+    def get_average_voter_age(self):
+        sum = 0
+        for i in self.get_voterList():
+            sum += i.get_age()
+        if self.get_voter_number():
+            return sum / self.get_voter_number()
+        return 0
+
+    def get_average_voter_slary(self):
+        sum = 0
+        for i in self.get_voterList():
+            sum += i.get_salary()
+        if self.get_voter_number():
+            return sum / self.get_voter_number()
+        return 0
+
+    def reset_voters(self):
+        for i in range(self.__voterList.size()):  # 进行二次投票,清空支持候选者的列表
+            self.__voterList.pop()
+
+
+
+</code></pre>
+<h4>Part 5: 第四部分</h4>
+<p>PersonList类</p>
+<pre><code class="language-python">from person import Person
+
+
+class PersonList:
+    def __init__(self):
+        self.__list = []
+        self.__index = 0
+        self.__index1 = 0
+
+    def __len__(self):  # 默认覆盖len方法
+        return len(self.__list)
+
+    def __getitem__(self, index):
+        return self.__list[index]
+
+    def add(self, person: Person):  # 添加person
+        self.__list.append(person)
+
+    def size(self):  # 容器中的元素个数
+        return len(self.__list)
+
+    def remove(self, person):
+        self.__list.remove(person)
+
+    def pop(self, index=None):
+        if not index:
+            return self.__list.pop()
+        return self.__list.pop(index)
+
+    # def output(self):  # 输出打印容器中的所有的person对象
+    #     for p in self.__list:
+    #         p.output()
+
+    def reset(self):
+        self.__index1 = -1  # 重置index
+
+    def next_element(self):  # 负责循环迭代
+        if self.__index1 &gt;= self.size():
+            self.__index = -1
+        self.__index += 1
+        return self.__list[self.__index1]
+
+    def __iter__(self):
+        self.__index = 0  # 重置下标
+        return self
+
+    def __next__(self):
+        if self.__index &lt; len(self.__list):
+            item = self.__list[self.__index]
+            self.__index += 1
+            return item
+        else:
+            raise StopIteration
+
+    def __str__(self):
+        string = &quot;&quot;
+        for p in self.__list:
+            string += p.__str__() + '\n'
+        return string
+
+
+if __name__ == '__main__':
+    p1 = Person(&quot;John&quot;, 20, 6000, 2020, 1, 1)
+    p2 = Person(&quot;John&quot;, 20, 6000, 2020, 1, 1)
+
+    pl = PersonList()
+    pl.add(p1)
+    pl.add(p2)
+    print(pl)
+    # pl.output()
+    for i in pl:
+        print(i)
+
+</code></pre>
+<h4>Part 5: 第五部分</h4>
+<p>测试代码：</p>
+<pre><code class="language-python"># _*_coding:UTF-8 _*_
+from personlist import PersonList
+from candidate import Candidate
+from voter import Voter
+
+counter = 1  # 计数,第几次投票
+
+
+def start_voting(voters, candidates):
+    global counter
+    print(f&quot;...........................第{counter}次投票...........................&quot;)
+    counter += 1
+
+    for c in candidates:  # 遍历候选人的容器
+        c.reset_voters()  # 清理容器
+    for voter in voters:
+        voter.resert_vote()
+
+    # 让每个投票人随即投票并添加到候选者的列表
+    for voter in voters:
+       c = voter.select_cadidate(candidates)
+       voter.vote(c)        #进行投票操作
+
+    # 显示每个候选者人对应的投票人
+    for can in candidates:
+        print(&quot;投票给[%s]的人you:&quot;%can.get_name())
+        can.show_voters()
+
+    #判断
+    maxCan = candidates[0]
+    for i in range(1,len(candidates)):
+        if candidates[i].get_voter_number()&gt;maxCan.get_voter_number():
+            maxCan = candidates[i]
+
+    # 定义新容器存放,新一轮的候选者
+    newCandidates =PersonList()
+    for can in candidates:
+        if maxCan.get_voter_number()==can.get_voter_number():
+            newCandidates.add(can)
+
+    if newCandidates.size()&gt;=2:
+        start_voting(voters,newCandidates)
+    else:
+        print(&quot;最高票数的人是:%s,得票数为:%d&quot;%(maxCan.get_name(),maxCan.get_voter_number()))
+        print((f&quot;支持这的平均年龄{maxCan.get_average_voter_age()},平均薪水为:{maxCan.get_average_voter_slary()}&quot;))
+
+def main():
+
+    # 创建投票者队伍
+    voters = PersonList()
+    # 创建参选者队伍
+    candidates = PersonList()  # 此处考察面向对象的创建和使用
+    # 添加3个参选人：
+    candidates.add(Candidate(sex=True, age=18, name='Tom', salary=4654, year=2001, month=5, day=3))
+    candidates.add(Candidate(sex=True, age=19, name='Jack', salary=4654, year=2001, month=5, day=3))
+    candidates.add(Candidate(sex=True, age=20, name='Linda', salary=4654, year=2001, month=5, day=3))
+    # 添加5个投票者
+    voters.add(Voter(polingStation=&quot;NewYork1&quot;, sex=True, age=20, name='zhao1', salary=4654, year=2001, month=5, day=3))
+    voters.add(Voter(polingStation=&quot;NewYork2&quot;, sex=False, age=20, name='zhao2', salary=4654, year=2001, month=5, day=3))
+    voters.add(Voter(polingStation=&quot;NewYork3&quot;, sex=False, age=20, name='zhao3', salary=4654, year=2001, month=5, day=3))
+    voters.add(Voter(polingStation=&quot;NewYork4&quot;, sex=True, age=20, name='zhao4', salary=4654, year=2001, month=5, day=3))
+    voters.add(Voter(polingStation=&quot;NewYork5&quot;, sex=False, age=20, name='zhao5', salary=4654, year=2001, month=5, day=3))
+
+
+    start_voting(voters,candidates)
+
+if __name__ == '__main__':
+    main()
+</code></pre><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

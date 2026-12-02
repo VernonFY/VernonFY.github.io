@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>web攻防_小迪安全学习 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>web攻防_小迪安全学习</h1><div class="meta">2024-10-02<span class="tag">web攻防</span><span class="tag">asp</span></div><h1>web攻防_asp</h1>
+<h2>研究方向:WEB源码,开发语言,中间件平台,数据库类型,插件第三方软件</h2>
+<p>windows,iis, asp, access sqlserver</p>
+<h1>iis6.0中间件漏洞(Microsoft-IIS6.0)</h1>
+<h2>1.access 数据库一般后缀名 asp,asa,mdb(下载)</h2>
+<p>mdb文件一般在网址目录下</p>
+<p>思路:根据数据库的地址,尝试下载数据库文件,获取当前管理员密码信息</p>
+<h3>默认数据库配置路径</h3>
+<h4>1.本地搭建源码</h4>
+<h4>2.扫描路径</h4>
+<p>数据存放在asp中,可以对网站写入一句话木马文件,然后访问asp直接上线</p>
+<h2>2.iis目录扫描 短文件名探针iis_shortname</h2>
+<h2>3.iis6.0解析漏洞,配合上传漏洞</h2>
+<pre><code>上传图片马,配合解析漏洞
+
+目录名 a.asp;. ,目录下有一个图片马  上传后的文件名为 a.asp.xxxxjpg
+</code></pre>
+<h2>4.iis put</h2>
+<p>web服务拓展勾选了写入权限</p>
+<p>put 一句话到txt ,move到 shell.asp或者是 xxx,asp.txt配合解析漏洞</p>
+<h1>.net安全问题  aspx特性漏洞</h1>
+<p>windows + iis + aspx +sqlserver</p>
+<p>1.路径泄露</p>
+<p>2.反编译dll</p>
+<p>3.未授权访问</p>
+<h2>dll文件反编译指向(使用ILspy查看源码)</h2>
+<p>bin目录下多可执行文件</p>
+<h2>信息泄露</h2>
+<p>web.config中的设置<customErrors mode="off"> 泄露路径等信息</p>
+<h2>未授权访问</h2>
+<p>判断用户的身份:</p>
+<p>由于后台多个功能文件页面</p>
+<ol>
+<li>每个文件里面添加判断代码</li>
+<li>创建一个文件专门用来判断,其他文件进行调用</li>
+</ol>
+<p>找未授权访问:</p>
+<p>​   1.找那些文件未包含验证代码的</p>
+<p>​   2.验证代码文件有没有可以绕过</p><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nginx服务器 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>Nginx服务器</h1><div class="meta">2024-10-07</div><h1>Nginx服务器</h1>
+<h3>一、Nginx概述</h3>
+<h4>1、简介</h4>
+<h5>1.1 什么nginx</h5>
+<p>Nginx是一款轻量级的Web服务器/反向代理服务器 ，其特点是占有内存少，并发能力强。</p>
+<h5>2.2 nginx的作用</h5>
+<ul>
+<li>静态HTTP服务器（ 处理静态资源 - 动静分离）： </li>
+</ul>
+<p>首先，Nginx是一个HTTP服务器，可以将服务器上的静态文件（图片、CSS、JS文件等）通过HTTP协议展现给客户端。   将静态资源的处理交给Nginx服务器</p>
+<p>~~~markdown
+  # 一个项目中的资源可以为两大类：
+    1. 动态资源的请求 普通URL   -- uwsgi
+    2. 静态资源的请求 /static/  -- nginx
+  ~~~</p>
+<p>Nginx提供的动静分离是指把动态请求和静态请求分离开，合适的服务器处理合适的请求，使整个服务器系统的性能、效率更高。 </p>
+<p>uWSGI更适合做动态内容的执行，nginx更适合做静态内容的处理，客户端请求直接访问nginx服务器，留下静态部分处理，动态部分转发给uWSGI服务器，最终实现“动静分离”。</p>
+<ul>
+<li>反向代理服务器：  </li>
+</ul>
+<p>反向代理是指以代理服务器nginx来接受internet上的请求，然后将请求转发给内部网络上的其它服务器uWSGI，并将从uWSGI服务器上得到的结果返回给internet上请求连接的客户端，此时代理服务器对外就表现为一个反向代理服务器。  </p>
+<ul>
+<li>负载均衡 ：</li>
+</ul>
+<p>多在高并发情况下需要使用。其原理就是将数据流量分摊到多个服务器执行，减轻每台服务器的压力，多台服务器(集群)共同完成工作任务，从而提高了数据的吞吐量。 </p>
+<h4>2、安装步骤</h4>
+<ul>
+<li>
+<p>将tar包发送的linux</p>
+</li>
+<li>
+<p>解压 <code>tar -zxvf nginx-1.11.1.tar.gz</code> </p>
+</li>
+<li>
+<p>安装依赖 <code>yum install gcc zlib-devel pcre-devel</code>   </p>
+</li>
+<li>
+<p>cd到解压目录：<code>./configure</code>    #配置检测</p>
+</li>
+<li>
+<p>cd到解压目录：<code>make &amp;&amp; make install</code>  #编译并安装</p>
+</li>
+<li>
+<p>安装完成，安装路径为<code>/usr/local/nginx</code>   ,日志路径为 <code>/usr/local/nginx/logs</code> ,</p>
+</li>
+</ul>
+<p>可执行文件路径为 <code>/usr/local/nginx/sbin</code> ,配置文件路径为 <code>/usr/local/nginx/conf</code></p>
+<p>欢迎页面路径为 <code>/usr/local/nginx/html</code></p>
+<ul>
+<li>
+<p><code>ln -s /usr/local/nginx/sbin/nginx /usr/bin/nginx</code> 制作连接，便于执行<code>nginx</code>指令</p>
+</li>
+<li>
+<p><code>nginx  #启动</code> 
+  <code>nginx -s stop #关闭</code>
+  <code>nginx -s reload #重启</code></p>
+</li>
+</ul>
+<p><code>http://ip:80即可访问nginx欢迎页面</code></p>
+<h3>二、nginx与uWSGI</h3>
+<p>nginx配置--到配置路径中的<code>nginx.conf</code>      <code>/usr/local/nginx/conf/nginx.conf</code> </p>
+<pre><code class="language-nginx">upstream ems{
+    server 192.168.157.141:9001; # uWSGI's socket = 
+    #server 192.168.157.142:9001; #192.168.x.x:9001
+    #可以在添加其他的uWSGI的服务器
+}
+
+server {
+    listen 80;
+    server_name  192.168.157.142;   # nginx服务器的ip
+    charset utf-8;
+
+    location / {
+        uwsgi_pass ems; #和上面的upstream转接  
+        include  /usr/local/nginx/conf/uwsgi_params; # the uwsgi_params file you installed
+    }   
+    location /static { #http://ip:80/static/a/b/c/d.png  ==&gt; /usr/local/static/a/b/c/d.png  
+        alias /usr/local/static; # your Django project's static files - amend as required
+    }
+ ...
+｝
+</code></pre>
+<p>配置好后，重启nginx即可，可以使用Nginx服务器来访问项目</p>
+<p><strong>注意关闭防火墙！！</strong></p>
+<p>两台虚拟主机，一个运行nginx，其中保存project的静态资源；一个运行uwsgi，其中保存并部署project。</p>
+<h3>三、集群和负载均衡策略</h3>
+<p>搭建uWSGI集群，只需要多做几份uWSGI的配置文件，文件中设置不同的ip:port，指向相同的project，然后启动多个uWSGI即可。</p>
+<pre><code class="language-python">*默认:轮询
+        upstream django {
+            server 192.168.0.103:8989;   
+            server 192.168.0.104:8989;
+        }
+*iphash:基于ip的负载均衡.  
+        upstream django {
+            ip_hash;
+            server 192.168.0.103:8989;
+            server 192.168.0.104:8990;
+        }
+*权重轮询:
+        upstream django {
+            server 192.168.0.103:8989 weight=1;   
+            server 192.168.0.104:8990 weight=2;   
+        }
+*最小连接数：
+        upstream django {
+            least_conn;   
+            server 192.168.0.103:8989;
+            server 192.168.0.104:8990;
+        }
+</code></pre>
+<p>至此，一个uWSGI集群搭建完成，nginx作为反向代理服务器和web服务器接收请求，然后处理静态的部分，动态部分按照负载均衡策略转发给某一个uWSGI服务器。</p>
+<pre><code class="language-markdown"># 集群解决了什么问题：
+    1. 高并发
+    2. 高完整性（高可用性）   
+</code></pre>
+<p>至此python-web-project成功运行于 一个对高并发有更好支持，具有高可用性（high-available）的系统中</p>
+<pre><code class="language-markdown">企业级项目部署：
+    1. 买一台电脑，装上centos7系统，部署项目（上传项目，装Nginx/uwsgi）,但该电脑的ip是局部网ip， 老板也可以访问，但不能给用户用
+       直接把主网络插到这台电脑上，它就有一个外网ip，外网ip给用户可以吗？不可以  -- 动态ip
+       真想这么做，需要向三大运营商申请固定ip -- （监控）  
+
+    2. 租云服务器  BAT华为等 大机房 电脑   花钱买服务   4G 8核 8M   它会给你提供一个ip地址 用户名和密码 此时你就可以运程操作它了
+        secureCRT FileZilla
+      ip地址   ip+url访问   购买域名  www.baidu.com 绑定ip
+      工信部备案 -- 公安备案 
+</code></pre><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

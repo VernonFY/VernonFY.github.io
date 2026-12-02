@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>jQuery-实现简易购物车 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>jQuery-实现简易购物车</h1><div class="meta">2020-08-16<span class="tag">jQuery</span></div><p>实现简易购物车,删除,全选,合计</p>
+<!-- more -->
+
+<h1>jQery实现简易购物车</h1>
+<h3>实现效果图</h3>
+<p class="img-note">（图片：原外链图床 / 本地路径图片已移除）</p>
+
+<h2>HTML代码</h2>
+<pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+    &lt;meta charset=&quot;UTF-8&quot;&gt;
+    &lt;title&gt;购物车&lt;/title&gt;
+    &lt;script src=&quot;jquery-1.11.1.js&quot;&gt;&lt;/script&gt;
+
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;my_css.css&quot;&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div id=&quot;box&quot;&gt;
+    &lt;table id=&quot;t&quot;&gt;
+        &lt;thead&gt;
+        &lt;tr&gt;
+            &lt;th width=&quot;100px&quot;&gt;&lt;label&gt;
+                &lt;input type=&quot;checkbox&quot; class=&quot;check_all_check&quot;&gt; 全选&lt;/label&gt;&lt;/th&gt;
+            &lt;th&gt;商品&lt;/th&gt;
+            &lt;th width=&quot;100px&quot;&gt;单价&lt;/th&gt;
+            &lt;th&gt;数量&lt;/th&gt;
+            &lt;th width=&quot;100px&quot;&gt;小计&lt;/th&gt;
+            &lt;th width=&quot;100px&quot;&gt;操作&lt;/th&gt;
+        &lt;/tr&gt;
+        &lt;/thead&gt;
+
+        &lt;tr&gt;
+            &lt;td class=&quot;checkbox&quot;&gt;&lt;input type=&quot;checkbox&quot;&gt;&lt;/td&gt;
+            &lt;td class=&quot;goods&quot;&gt;&lt;img src=&quot;1.jpg&quot; alt=&quot;图片加载失败&quot;&gt;&lt;span&gt;Casio/卡西欧 EX-TR350&lt;/span&gt;&lt;/td&gt;
+            &lt;td class=&quot;price&quot;&gt;5999.88&lt;/td&gt;
+            &lt;td class=&quot;count&quot;&gt;&lt;span class=&quot;reduce&quot;&gt;&lt;/span&gt;
+                &lt;input type=&quot;button&quot; class=&quot;reduce&quot; value=&quot;-&quot;&gt;
+                &lt;input class=&quot;count-input&quot; type=&quot;text&quot; value=&quot;1&quot; size=&quot;1px&quot;&gt;
+                &lt;input type=&quot;button&quot; class=&quot;add&quot; value=&quot;+&quot;&gt;
+            &lt;/td&gt;
+            &lt;td class=&quot;subtotal&quot;&gt;5999.88&lt;/td&gt;
+            &lt;td class=&quot;operation&quot;&gt;&lt;a class=&quot;delete&quot; href=&quot;javascript:void(0)&quot;&gt;删除&lt;/a&gt;&lt;/td&gt;
+        &lt;/tr&gt;
+        &lt;tr&gt;
+            &lt;td class=&quot;checkbox&quot;&gt;&lt;input type=&quot;checkbox&quot;&gt;&lt;/td&gt;
+            &lt;td class=&quot;goods&quot;&gt;&lt;img src=&quot;2.jpg&quot; alt=&quot;图片加载失败&quot;&gt;&lt;span&gt;Canon/佳能 PowerShot SX50 HS&lt;/span&gt;&lt;/td&gt;
+            &lt;td class=&quot;price&quot;&gt;3888.50&lt;/td&gt;
+            &lt;td class=&quot;count&quot;&gt;&lt;span class=&quot;reduce&quot;&gt;&lt;/span&gt;
+                &lt;input type=&quot;button&quot; class=&quot;reduce&quot; value=&quot;-&quot;&gt;
+                &lt;input class=&quot;count-input&quot; type=&quot;text&quot; value=&quot;1&quot; size=&quot;1px&quot;&gt;
+                &lt;input type=&quot;button&quot; class=&quot;add&quot; value=&quot;+&quot;&gt;
+            &lt;/td&gt;
+            &lt;td class=&quot;subtotal&quot;&gt;3888.50&lt;/td&gt;
+            &lt;td class=&quot;operation&quot;&gt;&lt;a class=&quot;delete&quot; href=&quot;javascript:void(0)&quot;&gt;删除&lt;/a&gt;&lt;/td&gt;
+        &lt;/tr&gt;
+        &lt;tr&gt;
+            &lt;td class=&quot;checkbox&quot;&gt;&lt;input type=&quot;checkbox&quot;&gt;&lt;/td&gt;
+            &lt;td class=&quot;goods&quot;&gt;&lt;img src=&quot;3.jpg&quot; alt=&quot;图片加载失败&quot;&gt;&lt;span&gt;Sony/索尼 DSC-WX300&lt;/span&gt;&lt;/td&gt;
+            &lt;td class=&quot;price&quot;&gt;1428.50&lt;/td&gt;
+            &lt;td class=&quot;count&quot;&gt;&lt;span class=&quot;reduce&quot;&gt;&lt;/span&gt;
+                &lt;input type=&quot;button&quot; class=&quot;reduce&quot; value=&quot;-&quot;&gt;
+                &lt;input class=&quot;count-input&quot; type=&quot;text&quot; value=&quot;1&quot; size=&quot;1px&quot;&gt;
+                &lt;input type=&quot;button&quot; class=&quot;add&quot; value=&quot;+&quot;&gt;
+            &lt;/td&gt;
+            &lt;td class=&quot;subtotal&quot;&gt;1428.50&lt;/td&gt;
+            &lt;td class=&quot;operation&quot;&gt;&lt;a class=&quot;delete&quot; href=&quot;javascript:void(0)&quot;&gt;删除&lt;/a&gt;&lt;/td&gt;
+        &lt;/tr&gt;
+        &lt;tr&gt;
+            &lt;td class=&quot;checkbox&quot;&gt;&lt;input type=&quot;checkbox&quot;&gt;&lt;/td&gt;
+            &lt;td class=&quot;goods&quot;&gt;&lt;img src=&quot;4.jpg&quot; alt=&quot;图片加载失败&quot;&gt;&lt;span&gt;Fujifilm/富士 instax mini 25&lt;/span&gt;&lt;/td&gt;
+            &lt;td class=&quot;price&quot;&gt;640.60&lt;/td&gt;
+            &lt;td class=&quot;count&quot;&gt;&lt;span class=&quot;reduce&quot;&gt;&lt;/span&gt;
+                &lt;input type=&quot;button&quot; class=&quot;reduce&quot; value=&quot;-&quot;&gt;
+                &lt;input class=&quot;count-input&quot; type=&quot;text&quot; value=&quot;1&quot; size=&quot;1px&quot;&gt;
+                &lt;input type=&quot;button&quot; class=&quot;add&quot; value=&quot;+&quot;&gt;
+            &lt;/td&gt;
+            &lt;td class=&quot;subtotal&quot;&gt;640.60&lt;/td&gt;
+            &lt;td class=&quot;operation&quot;&gt;&lt;a class=&quot;delete&quot; href=&quot;javascript:void(0)&quot;&gt;删除&lt;/a&gt;&lt;/td&gt;
+        &lt;/tr&gt;
+        &lt;tr&gt;
+            &lt;td colspan=&quot;5&quot;&gt;
+                &lt;div id=&quot;foot&quot;&gt;
+                    &lt;label&gt;&lt;input type=&quot;checkbox&quot; class=&quot;check_all_check&quot;&gt; 全选&lt;/label&gt;
+                    &lt;a id=&quot;deleteAll&quot; href=&quot;javascript:void(0)&quot;&gt;删除&lt;/a&gt;
+                &lt;/div&gt;
+                &lt;div id=&quot;selected&quot;&gt;已选商品&lt;span id=&quot;selectedTotal&quot;&gt;0&lt;/span&gt;件&lt;span id=&quot;hidden&quot;&gt;︽&lt;/span&gt;&lt;/div&gt;
+                &lt;div&gt;合计：￥&lt;span id=&quot;priceTotal&quot;&gt;0&lt;/span&gt;&lt;/div&gt;
+            &lt;/td&gt;
+            &lt;td&gt;
+
+                &lt;div onclick=&quot;getTotal();&quot;&gt;结 算&lt;/div&gt;
+
+            &lt;/td&gt;
+        &lt;/tr&gt;
+    &lt;/table&gt;
+&lt;/div&gt;
+
+&lt;script src=&quot;my_js.js&quot;&gt;&lt;/script&gt;
+
+
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<pre><code class="language-css">table {
+    margin: 0 auto;
+    border: 1px #CADEFF solid;
+    text-align: center;
+    border-spacing: 0;
+}
+a {
+    color: #666;
+    text-decoration: none;
+}
+th {
+    background: #e2f2ff;
+}
+td {
+    text-align: center;
+    padding: 10px;
+    color: #444;
+}
+#box table th, #box table td {
+    border: 1px solid #CADEFF;
+    border-spacing: 0;
+}
+.goods span {
+    width: 180px;
+    margin-top: 30px;
+    text-align: left;
+    float: left;
+}
+img {
+    width: 100px;
+    height: 80px;
+    margin-right: 10px;
+    float: left;
+}
+#foot {
+    float: left;
+    margin-right: 300px;
+}
+#selected {
+    float: left;
+}
+.count .add, .count .reduce {
+    height: 25px;
+    width: 17px;
+    background: #f0f0f0;
+    text-align: center;
+    line-height: 25px;
+    color: #444;
+}
+.count input {
+    height: 25px;
+    line-height: 25px;
+    border: 1px solid #aaa;
+    color: #343434;
+    text-align: center;
+    background-color: #fff;
+}
+.price {
+    width: 130px;
+}
+.count {
+    width: 90px;
+}
+</code></pre>
+<h2>基于jQuery的js</h2>
+<pre><code class="language-javascript">//实现小计功能
+$(&quot;.reduce&quot;).click(function () {
+    var count1 = $(this).next().val();
+    var count2 = Number(count1) - 1;  //修改后的数量
+    if (count2 === 0) {
+        $(this).attr('disabled', 'disabled');
+        alert(&quot;商品个数不能为0&quot;);
+        $(this).parent().parent().remove();
+    }
+    $(this).next().val(count2); // 修改数量
+    var price = Number($(this).parent().prev().text()); //获取单个价格
+    var subtatal = Number($(this).parent().next().text()); //获取原始的默认价格
+    var subtatal1 = count2 * price; //计算后的价格
+    $(this).parent().next().text(subtatal1.toFixed(2));//修改价格
+    getP()
+});
+$(&quot;.add&quot;).click(function () {
+    var count1 = $(this).prev().val();
+    var count2 = Number(count1) + 1;  //修改后的数量
+    $(this).prev().val(count2);   //修改数量
+    var price = Number($(this).parent().prev().text()); //获取单个价格
+    var subtatal = Number($(this).parent().next().text()); //获取原始的默认价格
+    var subtatal1 = count2 * price; //计算后的价格
+    $(this).parent().next().text(subtatal1.toFixed(2)); //修改价格
+
+    getP()
+});
+//实现删除功能
+$(&quot;.delete&quot;).click(function () {
+    $(this).parent().parent().remove();
+    getP()
+});
+// 全选或不选
+$(&quot;.check_all_check&quot;).click(function () {
+    var checked = $(&quot;.checkbox&gt;input&quot;);     //获取所有的物品选择框
+    console.log(checked);
+    var sum = checked.size();             //记录选择框的大小
+    var attr1 = $(this).prop('checked');  //获取全选框的属性
+    checked.prop('checked', attr1);
+    getP()
+});
+//单选
+$(&quot;.checkbox&quot;).click(function () {
+    getP()
+});
+//选择删除功能
+$(&quot;#deleteAll&quot;).click(function () {
+    //选出已选择的需要删除的行
+    //遍历购物车的物品行数
+    var plist = $(&quot;.checkbox&gt;input&quot;); //获取购物车中的选择框
+    for (var i = 0; i &lt; plist.size(); i++) {
+        if ($(plist[i]).is(&quot;:checked&quot;)) {
+            $($(plist[i]).parent().parent()).remove()  //被选择的执行删除整行
+        }
+    }
+    getP()
+});
+//遍历 计算总价与小计
+function getP() {
+    var plist = $(&quot;.checkbox&gt;input&quot;); //获取chekbox的选择框,用来遍历
+    var count = 0;       //已选择数量
+    var number = 0;      //合计价格
+    for (var i = 0; i &lt; plist.size(); i++) {
+        // console.log($(plist[i]));
+        if ($(plist[i]).is(&quot;:checked&quot;)) {  //被选择
+            var subtotal = $($(plist[i]).parent().parent().children()[4]).text(); //获取单行的价格
+            var count1 = $($($(plist[i]).parent().parent().children()[3]).children('input')[1]).val(); //获取单行的数量
+            count += Number(count1);
+            number += Number(subtotal);
+        }
+    }
+    var selected = $(&quot;#selectedTotal&quot;);     //获取已选择
+    // console.log(selected);
+    selected.text(count);
+    var priceTotal = $(&quot;#priceTotal&quot;);   //获取已选择物品的价格
+    // console.log(priceTotal);
+    priceTotal.text(number.toFixed(2));
+}
+
+</code></pre><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>python 实现冒泡排序和选择排序 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>python 实现冒泡排序和选择排序</h1><div class="meta">2020-06-08<span class="tag">python</span></div><p>python 实现冒泡排序,选择排序,插入排序</p>
+<!-- more -->
+
+<h1>python 实现冒泡排序和选择排序</h1>
+<h2>冒泡排序：</h2>
+<ol>
+<li>比较相邻的元素。如果第一个比第二个大，就交换他们两个。</li>
+<li>对每一对相邻元素做同样的工作，从开始第一对到结尾的最后一对。在这一点，最后的元素应该会是最大的数。</li>
+<li>针对所有的元素重复以上的步骤，除了最后一个。</li>
+<li>持续每次对越来越少的元素重复上面的步骤，直到没有任何一对数字需要比较。</li>
+</ol>
+<pre><code class="language-python">import random
+
+a = []
+for i in range(10):
+    a.append(random.randint(0, 100))
+print('排序前：', a)
+
+# 从小到大
+for i in range(len(a)-1):
+    for j in range(len(a) - 1 - i):
+        if a[j] &gt; a[j + 1]:
+            a[j], a[j + 1] = a[j + 1], a[j]
+
+print('排序后：', a)
+
+
+# 从大到小
+for i in range(len(a)-1):
+    for j in range(len(a) - 1 - i):
+        if a[j] &lt; a[j + 1]:
+            a[j], a[j + 1] = a[j + 1], a[j]
+
+print('排序后：', a)
+</code></pre>
+<h2>选择排序：</h2>
+<p>对比数组中前一个元素跟后一个元素的大小，如果后面的元素比前面的元素小则用一个变量k来记住他的位置，接着第二次比较，前面“后一个元素”现变成了“前一个元素”，继续跟他的“后一个元素”进行比较如果后面的元素比他要小则用变量k记住它在数组中的位置(下标)，等到循环结束的时候，我们应该找到了最小的那个数的下标了，然后进行判断，如果这个元素的下标不是第一个元素的下标，就让第一个元素跟他交换一下值，这样就找到整个数组中最小的数了。然后找到数组中第二小的数，让他跟数组中第二个元素交换一下值，以此类推。</p>
+<pre><code class="language-python">import random
+
+a = []
+for i in range(10):
+    a.append(random.randint(0, 100))
+print('排序前：', a)
+
+
+for i in range(len(a)):
+    # 找一个最小值的下标
+    min = i
+    for j in range(i+1,len(a)):
+        if a[min] &gt; a[j]:
+            min = j
+    a[min], a[i] = a[i], a[min]
+
+print('排序后：',a)
+</code></pre>
+<h2>插入排序</h2>
+<ul>
+<li>思想：现在已经有一个有序的序列了，要求在这个已经的数据序列中，再插入一个数</li>
+<li>插入排序是将序列分为两部分，最开始的时候第一个数就是一个有序部分，剩下的部分为无序部分，每次取无序部分中的第一个数和无序部分进行比较，放入到有序部分中的合适的位置</li>
+<li>[65,27,59,64,58]</li>
+<li><code>[65]   [27,59,64,58]</code></li>
+<li><code>[65]  [27,59,64,58]</code>  -&gt; <code>[27,65]   [59,64,58]</code> -&gt; <code>[27,65]   [64,58]</code></li>
+</ul>
+<pre><code class="language-python">import random
+
+a = []
+for i in range(10):
+    a.append(random.randint(0, 100))
+print('排序前：', a)
+
+# 取无序部分的第一个元素，和有序部分进行比较，放在合适的位置
+# [65,27,59,64,58]
+# [20,27,59,65,65,,20]
+for i in range(len(a) - 1):
+    for j in range(i + 1, 0, -1):
+        if a[j] &lt; a[j - 1]:
+            a[j], a[j - 1] = a[j - 1], a[j]
+        else:
+            break
+
+print('排序后：', a)
+
+</code></pre><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

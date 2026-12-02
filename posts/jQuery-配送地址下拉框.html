@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>jQuery-配送地址下拉框 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>jQuery-配送地址下拉框</h1><div class="meta">2020-09-17<span class="tag">jQuery</span></div><p>jQuery-配送地址下拉框</p>
+<p>使用jQuery-配送地址下拉框</p>
+<!-- more -->
+
+<h3>jQuery-配送地址下拉框</h3>
+<pre><code class="language-javascript">{# 选择配送地址 #}
+$('#select').change(function () {
+    var a = $('#select option:selected');
+    if (a.val() !== &quot;&quot;) {
+        $('input[type=&quot;text&quot;]').attr('readonly','readonly');
+        $($('input[type=&quot;text&quot;]')[0]).val(a.attr('name'));
+        $($('input[type=&quot;text&quot;]')[1]).val(a.attr('address'));
+        $($('input[type=&quot;text&quot;]')[2]).val(a.attr('post_code'));
+        $($('input[type=&quot;text&quot;]')[3]).val(a.attr('addr_mobile'));
+        $($('input[type=&quot;text&quot;]')[4]).val(a.attr('cell_phone'));
+    }else {
+        $('input[type=&quot;text&quot;]').attr('readonly','');
+        for (var i=0; i &lt; $('input[type=&quot;text&quot;]').size();i++) {
+            $($('input[type=&quot;text&quot;]')[i]).val(&quot;&quot;)
+        }
+    }
+})
+</code></pre>
+<h3>html样式</h3>
+<pre><code class="language-html">&lt;div class=&quot;address&quot; id=&quot;dp_adress&quot;&gt;
+    &lt;span class=&quot;icon_adr&quot;&gt;&amp;nbsp;&lt;/span&gt;配送地址：
+    {% if address %}
+    &lt;div class=&quot;select_add&quot;&gt;
+        &lt;select name=&quot;&quot; id=&quot;select&quot; class=&quot;text fn-select-address&quot;&gt;
+            &lt;option value=&quot;&quot; class=&quot;select_add1&quot;&gt;请选择收货地址&lt;/option&gt;
+            {% for address1 in address %}
+            &lt;option class=&quot;select_add1&quot; value=&quot;{{ address1.id }}&quot; name=&quot;{{ address1.name }}&quot; address=&quot;{{ address1.address }}&quot; post_code=&quot;{{ address1.post_code }}&quot; cellphone=&quot;{{ address1.cellphone }}&quot; addr_mobile=&quot;{{ address1.addr_mobile }}&quot; class=&quot;address_select&quot;&gt;{{ address1.address }}&lt;/option&gt;
+            {% endfor %}
+        &lt;/select&gt;
+        {% else %}
+        &lt;div class=&quot;select_add&quot;&gt;
+            &lt;select name=&quot;&quot; id=&quot;select_add&quot; class=&quot;text fn-select-address&quot;&gt;
+                &lt;option value=&quot;请选择收货地址&quot;&gt;您还没有添加收货地址&lt;/option&gt;
+            &lt;/select&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+    {% endif %}
+
+    &lt;!--&lt;a href=&quot;#&quot; class=&quot;tip&quot;&gt;&lt;/a&gt;--&gt;
+    &lt;span class=&quot;tip_c&quot; style=&quot;display:none;&quot;&gt;针对不同配送地址，您的货物可能出现缺货或无货状态，敬请谅解。&lt;/span&gt;
+&lt;/div&gt;
+</code></pre><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

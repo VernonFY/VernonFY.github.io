@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clawer-51job爬取 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>Clawer-51job爬取</h1><div class="meta">2020-09-27<span class="tag">爬虫</span></div><p>简单的51job爬取五万条职位信息,正则匹配数据,以及json处理数据</p>
+<!-- more -->
+
+<h2>Clawer-51job爬取</h2>
+<p>简单的51job爬取五万条职位信息</p>
+<p>正则匹配数据</p>
+<pre><code class="language-python">import gzip,re
+from urllib import request
+num = 0
+for pn in range(1, 1462):
+    url = &quot;https://search.51job.com/list/000000,000000,0000,00,9,99,java,2,{}.html&quot;.format(pn)
+    headers = {
+        'user-agent': &quot;Mozilla/5.0 (Windows NT 6.1; WOW64; rv:6.0) Gecko/20101101 Firefox/6.0&quot;,
+        'referer': 'url'}
+    # 'user-agent': &quot;baiduSpider&quot;}
+    req = request.Request(url)
+    res = request.urlopen(req).read()
+    try:
+        res = gzip.decompress(res).decode('gbk')
+    except:
+        res = res.decode('gbk')
+    jpb_name_rule = '&quot;job_title&quot;:&quot;(.*?)&quot;'
+    jpb_conmoany_rule = '&quot;company_name&quot;:&quot;(.*?)&quot;'
+    jpb_salary_rule = '&quot;providesalary_text&quot;:&quot;(.*?)&quot;'
+    jpb_place_rule = '&quot;workarea_text&quot;:&quot;(.*?)&quot;'
+
+    job_names = re.findall(jpb_name_rule,res)
+    job_company = re.findall(jpb_conmoany_rule,res)
+    job_salary = re.findall(jpb_salary_rule,res)
+    job_place = re.findall(jpb_place_rule,res)
+
+    with open('51job.txt', 'a', encoding='utf-8') as w:
+        for job_name in job_names:
+            index = job_name.index(job_name)
+            w.write(job_name + &quot; &quot; + job_company[index] + &quot; &quot; + job_salary[index]+ &quot; &quot; + job_place[index] + &quot; &quot; + &quot;\n&quot;)
+            num += 1
+            if num == 50000:
+                break
+            print(num)
+
+</code></pre>
+<h3>json处理数据</h3>
+<pre><code class="language-python">import json
+import re
+from urllib import request
+
+for i in range(1, 6):
+    url = &quot;https://search.51job.com/list/010000,000000,0000,00,9,99,%25E9%2594%2580%25E5%2594%25AE,2,{}.html?lang=c&amp;postchannel=0000&amp;workyear=99&amp;cotype=99&amp;degreefrom=99&amp;jobterm=99&amp;companysize=99&amp;ord_field=0&amp;dibiaoid=0&amp;line=&amp;welfare=&quot;.format(
+        i)
+    res = request.urlopen(url).read().decode('gbk')
+    # 因为数据存放在script中,json数据 使用json.loads解序列化;json.dumps序列化
+    rule = '__SEARCH_RESULT__ = (.*?)&lt;/script&gt;'
+    job_dict = json.loads(re.findall(rule, res)[0])
+    for job in job_dict['engine_search_result']:
+        if not job['providesalary_text']:
+            job['providesalary_text'] = &quot;面议&quot;
+        print(job['job_name'], job['providesalary_text'])
+</code></pre><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

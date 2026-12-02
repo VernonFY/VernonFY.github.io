@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>docker一键安装部署 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>docker一键安装部署</h1><div class="meta">2024-03-15</div><h1>docker一键安装部署</h1>
+<h2>AWVS</h2>
+<pre><code>copydocker pull quay.io/hiepnv/acunetix:15.2 &amp;&amp; docker volume create acunetix_data &amp;&amp; docker run -d -p 3443:3443 --restart=unless-stopped --name=acunetix_web quay.io/hiepnv/acunetix
+用户名：admin@acu.com
+密码：Passw0rd!
+https://localhost:3443/#/login
+</code></pre>
+<h2>Nessus</h2>
+<pre><code>copydocker run -itd --name=ramisec_nessus -p 8834:8834 ramisec/nessus
+#更新
+docker exec -it ramisec_nessus /bin/bash /nessus/update.sh
+#更改密码
+docker exec -it ramisec_nessus bash
+# 进入这个目录
+cd  /opt/nessus/sbin
+# 列出登录用户
+nessuscli  lsuser
+# 修改指定用户的密码（以admin为例）
+nessuscli  chpasswd admin
+</code></pre>
+<h2>佩奇文库</h2>
+<pre><code>copydocker search peiqipeiqi
+docker pull peiqipeiqi/peiqi_wiki:220420
+docker run -t -d -p 65534:80 --name &quot;PeiQi_Wiki&quot; peiqipeiqi/peiqi_wiki:220420
+User/Pass: peiqi:peiqi (手动更新:进入Docker执行命令，/usr/share/nginx/html/synchronous.sh)
+</code></pre>
+<p>国内镜像
+Docker中国区官方镜像
+https://registry.docker-cn.com
+中国科学技术大学
+https://docker.mirrors.ustc.edu.cn
+ 网易</p>
+<p>http://hub-mirror.c.163.com
+腾讯
+https://mirror.ccs.tencentyun.com</p>
+<h3>反弹shell</h3>
+<pre><code>docker build -t reverse_shell_generator .
+docker run -d -p 80:80 reverse_shell_generator
+</code></pre>
+<p>mklink /J "C:\Program Files\Docker" "D:\software\Docker"
+mklink /J "C:\Users\Lenovo\AppData\Local\Docker" "D:\Users\Lenovo\AppData\Local\Docker"</p><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

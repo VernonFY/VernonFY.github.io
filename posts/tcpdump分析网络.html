@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tcpdump分析网络 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>tcpdump分析网络</h1><div class="meta">2024-10-28<span class="tag">tcpdump</span></div><h3>抓包</h3>
+<ol>
+<li><strong>安装 tcpdump</strong></li>
+</ol>
+<p>在大多数 Linux 发行版上，您可以使用包管理器安装 tcpdump。</p>
+<p><code>sudo apt-get install tcpdump</code></p>
+<p><code>sudo yum install tcpdump</code></p>
+<ol start="2">
+<li><strong>使用 tcpdump 抓包</strong></li>
+</ol>
+<p>要抓取所有接口的流量，可以使用以下命令：</p>
+<p><code>sudo tcpdump -i any -w capture.pcap</code></p>
+<ul>
+<li><code>-i any</code> 表示监听所有网络接口。</li>
+<li><code>-w capture.pcap</code> 表示将抓到的数据保存到 <code>capture.pcap</code> 文件中。</li>
+</ul>
+<p>如果只想抓取特定接口（例如 <code>eth0</code>），可以指定接口名称：</p>
+<p><code>sudo tcpdump -i eth0 -w capture.pcap</code></p>
+<p>要抓取特定端口的数据包（例如 HTTP 端口 80），可以使用过滤器：</p>
+<p><code>sudo tcpdump -i eth0 port 80 -w capture.pcap</code></p>
+<ol start="3">
+<li><strong>捕获指定数量的数据包</strong></li>
+</ol>
+<p>您可以使用 <code>-c</code> 选项来限制捕获的数据包数量：</p>
+<p><code>sudo tcpdump -i eth0 -c 100 -w capture.pcap</code></p>
+<ol start="4">
+<li><strong>实时查看抓包数据</strong></li>
+</ol>
+<p>如果希望在抓包过程中实时查看数据，可以不使用 <code>-w</code> 选项，而是直接在终端输出：</p>
+<p><code>sudo tcpdump -i eth0</code></p><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

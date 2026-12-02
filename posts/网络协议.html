@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>网络协议 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>网络协议</h1><div class="meta">2024-10-28<span class="tag">网络协议</span></div><h3><strong>网络协议介绍</strong></h3>
+<p>了解 OSI 七层模型、TCP/IP 四层模型、五层体系结构这三种不同的网络模型。</p>
+<p><img alt="1730089938007" src="assets/1730089938007.png" /></p>
+<h2>OSI网络结构的七层模型，各层的具体描述如下：</h2>
+<p>第七层：应用层     定义了用于在网络中进行通信和数据传输的接口 - 用户程式；提供标准服务，比如虚拟终端、文件以及任务的传输 和处理； 
+　　第六层：表示层     掩盖不同系统间的数据格式的不同性； 指定独立结构的数据传输格式； 数据的编码和解码；加密和解密；压缩和 解压缩 
+　　第五层：会话层     管理用户会话和对话； 控制用户间逻辑连接的建立和挂断；报告上一层发生的错误 
+　　第四层：传输层     管理网络中端到端的信息传送； 通过错误纠正和流控制机制提供可靠且有序的数据包传送； 提供面向无连接的数 据包的传送； 
+　　第三层：网络层     定义网络设备间如何传输数据； 根据唯一的网络设备地址路由数据包；提供流和拥塞控制以防止网络资源的损耗 
+　　第二层：数据链路层 定义操作通信连接的程序； 封装数据包为数据帧； 监测和纠正数据包传输错误 
+　　第一层：物理层      定义通过网络设备发送数据的物理方式； 作为网络媒介和设备间的接口；定义光学、电气以及机械特性。</p>
+<p>下面的图表试图显示不同的TCP/IP和其他的协议在最初OSI模型中的位置：</p>
+<table>
+<thead>
+<tr>
+<th>7</th>
+<th><strong>应用层</strong></th>
+<th>例如<a href="http://zh.wikipedia.org/wiki/HTTP">HTTP</a>、<a href="http://zh.wikipedia.org/wiki/SMTP">SMTP</a>、<a href="http://zh.wikipedia.org/wiki/SNMP">SNMP</a>、<a href="http://zh.wikipedia.org/wiki/FTP">FTP</a>、<a href="http://zh.wikipedia.org/wiki/Telnet">Telnet</a>、<a href="http://zh.wikipedia.org/wiki/SIP">SIP</a>、<a href="http://zh.wikipedia.org/wiki/SSH">SSH</a>、<a href="http://zh.wikipedia.org/wiki/NFS">NFS</a>、<a href="http://zh.wikipedia.org/wiki/RTSP">RTSP</a>、<a href="http://zh.wikipedia.org/wiki/XMPP">XMPP</a>、<a href="http://zh.wikipedia.org/wiki/Whois">Whois</a>、<a href="http://zh.wikipedia.org/w/index.php?title=ENRP&amp;action=edit&amp;redlink=1">ENRP</a></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>6</td>
+<td><strong>表示层</strong></td>
+<td>例如<a href="http://zh.wikipedia.org/w/index.php?title=External_Data_Representation&amp;action=edit&amp;redlink=1">XDR</a>、<a href="http://zh.wikipedia.org/w/index.php?title=Abstract_Syntax_Notation_1&amp;action=edit&amp;redlink=1">ASN.1</a>、<a href="http://zh.wikipedia.org/w/index.php?title=Server_message_block&amp;action=edit&amp;redlink=1">SMB</a>、<a href="http://zh.wikipedia.org/w/index.php?title=Apple_Filing_Protocol&amp;action=edit&amp;redlink=1">AFP</a>、<a href="http://zh.wikipedia.org/w/index.php?title=NetWare_Core_Protocol&amp;action=edit&amp;redlink=1">NCP</a></td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>会话层</strong></td>
+<td>例如<a href="http://zh.wikipedia.org/w/index.php?title=Aggregate_Server_Access_Protocol&amp;action=edit&amp;redlink=1">ASAP</a>、<a href="http://zh.wikipedia.org/wiki/Transport_Layer_Security">TLS</a>、<a href="http://zh.wikipedia.org/wiki/SSH">SSH</a>、ISO 8327 / CCITT X.225、<a href="http://zh.wikipedia.org/w/index.php?title=Remote_procedure_call&amp;action=edit&amp;redlink=1">RPC</a>、<a href="http://zh.wikipedia.org/w/index.php?title=NetBIOS&amp;action=edit&amp;redlink=1">NetBIOS</a>、<a href="http://zh.wikipedia.org/w/index.php?title=AppleTalk&amp;action=edit&amp;redlink=1">ASP</a>、<a href="http://zh.wikipedia.org/w/index.php?title=Winsock&amp;action=edit&amp;redlink=1">Winsock</a>、<a href="http://zh.wikipedia.org/wiki/Berkeley_sockets">BSD sockets</a></td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>传输层</strong></td>
+<td>例如<a href="http://zh.wikipedia.org/wiki/TCP">TCP</a>、<a href="http://zh.wikipedia.org/wiki/User_Datagram_Protocol">UDP</a>、<a href="http://zh.wikipedia.org/w/index.php?title=Real-time_Transport_Protocol&amp;action=edit&amp;redlink=1">RTP</a>、<a href="http://zh.wikipedia.org/w/index.php?title=Stream_Control_Transmission_Protocol&amp;action=edit&amp;redlink=1">SCTP</a>、<a href="http://zh.wikipedia.org/w/index.php?title=Sequenced_packet_exchange&amp;action=edit&amp;redlink=1">SPX</a>、<a href="http://zh.wikipedia.org/w/index.php?title=AppleTalk&amp;action=edit&amp;redlink=1">ATP</a>、<a href="http://zh.wikipedia.org/w/index.php?title=IL_Protocol&amp;action=edit&amp;redlink=1">IL</a></td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>网络层</strong></td>
+<td>例如<a href="http://zh.wikipedia.org/wiki/%E7%BD%91%E9%99%85%E5%8D%8F%E8%AE%AE">IP</a>、<a href="http://zh.wikipedia.org/wiki/ICMP">ICMP</a>、<a href="http://zh.wikipedia.org/wiki/IGMP">IGMP</a>、<a href="http://zh.wikipedia.org/wiki/IPX">IPX</a>、<a href="http://zh.wikipedia.org/wiki/BGP">BGP</a>、<a href="http://zh.wikipedia.org/wiki/OSPF">OSPF</a>、<a href="http://zh.wikipedia.org/wiki/RIP">RIP</a>、<a href="http://zh.wikipedia.org/wiki/IGRP">IGRP</a>、<a href="http://zh.wikipedia.org/wiki/EIGRP">EIGRP</a>、<a href="http://zh.wikipedia.org/wiki/ARP">ARP</a>、<a href="http://zh.wikipedia.org/wiki/RARP">RARP</a>、 <a href="http://zh.wikipedia.org/wiki/X.25">X.25</a></td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>数据链路层</strong></td>
+<td>例如<a href="http://zh.wikipedia.org/wiki/%E4%BB%A5%E5%A4%AA%E7%BD%91">以太网</a>、<a href="http://zh.wikipedia.org/wiki/%E4%BB%A4%E7%89%8C%E7%8E%AF">令牌环</a>、<a href="http://zh.wikipedia.org/wiki/HDLC">HDLC</a>、<a href="http://zh.wikipedia.org/wiki/%E5%B8%A7%E4%B8%AD%E7%BB%A7">帧中继</a>、<a href="http://zh.wikipedia.org/wiki/ISDN">ISDN</a>、<a href="http://zh.wikipedia.org/wiki/%E5%BC%82%E6%AD%A5%E4%BC%A0%E8%BE%93%E6%A8%A1%E5%BC%8F">ATM</a>、<a href="http://zh.wikipedia.org/wiki/IEEE_802.11">IEEE 802.11</a>、<a href="http://zh.wikipedia.org/wiki/FDDI">FDDI</a>、<a href="http://zh.wikipedia.org/wiki/PPP">PPP</a></td>
+</tr>
+<tr>
+<td>1</td>
+<td><strong>物理层</strong></td>
+<td>例如<a href="http://zh.wikipedia.org/w/index.php?title=%E7%BA%BF%E8%B7%AF&amp;action=edit&amp;redlink=1">线路</a>、<a href="http://zh.wikipedia.org/wiki/%E6%97%A0%E7%BA%BF%E7%94%B5">无线电</a>、<a href="http://zh.wikipedia.org/wiki/%E5%85%89%E7%BA%A4">光纤</a>、<a href="http://zh.wikipedia.org/wiki/%E4%BF%A1%E9%B8%BD">信鸽</a></td>
+</tr>
+</tbody>
+</table>
+<h2>RPC框架</h2>
+<h4>概念</h4>
+<ol>
+<li>RPC（Remote Procedure Call Protocol） 远程过程调用协议。</li>
+<li>RPC是一种通过网络从远程计算机程序上请求服务，不需要了解底层网络技术的协议。</li>
+<li>RPC主要作用就是不同的服务间方法调用就像本地调用一样便捷。</li>
+</ol>
+<h4>常用RPC技术或框架</h4>
+<ol>
+<li>应用级的服务框架：阿里的 Dubbo/Dubbox、Google gRPC、Spring Boot/Spring Cloud。</li>
+<li>远程通信协议：RMI、Socket、SOAP(HTTP XML)、REST(HTTP JSON)。</li>
+<li>通信框架：MINA 和 Netty</li>
+</ol><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

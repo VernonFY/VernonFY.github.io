@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>进程池和线程池爬取51job - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>进程池和线程池爬取51job</h1><div class="meta">2020-10-12<span class="tag">爬虫</span></div><p>python 进程池和线程池学习</p>
+<h2>进程池和线程池爬取51job</h2>
+<h3>进程池爬取</h3>
+<pre><code class="language-python">from multiprocessing import Pool  # 进程池
+import requests
+import json
+import re
+
+def run(page):
+    print(&quot;开始爬取&quot;)
+    for i in range(1, page):
+        url = &quot;https://search.51job.com/list/010000,000000,0000,00,9,99,%25E9%2594%2580%25E5%2594%25AE,2,{}.html?lang=c&amp;postchannel=0000&amp;workyear=99&amp;cotype=99&amp;degreefrom=99&amp;jobterm=99&amp;companysize=99&amp;ord_field=0&amp;dibiaoid=0&amp;line=&amp;welfare=&quot;.format(
+            i)
+        res = requests.get(url, headers={'user-agent': &quot;baiduspider&quot;}).text
+        rule = '__SEARCH_RESULT__ = (.*?)&lt;/script&gt;'
+        job_dict = json.loads(re.findall(rule, res)[0])
+        for job in job_dict['engine_search_result']:
+            if not job['providesalary_text']:
+                job['providesalary_text'] = &quot;面议&quot;
+            print(job['job_name'], job['providesalary_text'])
+
+
+if __name__ == '__main__':
+    pool = Pool(10)
+    for i in range(100):
+        pool.apply_async(run, (i,))
+    pool.close()
+    pool.join()
+    print(&quot;爬取结束&quot;)
+</code></pre>
+<h3>线程池爬取</h3>
+<pre><code class="language-python">import requests
+import json
+import re
+from concurrent.futures import ThreadPoolExecutor
+def run(url):
+    print(&quot;开始爬取&quot;)
+    res = requests.get(url, headers={'user-agent': &quot;baiduspider&quot;}).text
+    rule = '__SEARCH_RESULT__ = (.*?)&lt;/script&gt;'
+    job_dict = json.loads(re.findall(rule, res)[0])
+    for job in job_dict['engine_search_result']:
+        if not job['providesalary_text']:
+            job['providesalary_text'] = &quot;面议&quot;
+        print(job['job_name'], job['providesalary_text'])
+
+
+if __name__ == '__main__':
+    pool = ThreadPoolExecutor(max_workers=10)
+    for i in range(1, 1000):
+        url = &quot;https://search.51job.com/list/010000,000000,0000,00,9,99,%25E9%2594%2580%25E5%2594%25AE,2,{}.html?lang=c&amp;postchannel=0000&amp;workyear=99&amp;cotype=99&amp;degreefrom=99&amp;jobterm=99&amp;companysize=99&amp;ord_field=0&amp;dibiaoid=0&amp;line=&amp;welfare=&quot;.format(
+            i)
+        pool.submit(run, url)
+</code></pre>
+<h4>注意</h4>
+<p>​       <strong>1、多线程适合IO密集型程序</strong></p>
+<p><strong>2、多进程适合CPU密集运算型程序</strong></p>
+<h4>协程：</h4>
+<p>通俗的讲就是比线程还要小的线程，所以才叫微线程。</p>
+<ol>
+<li>协程,也叫微线程,纤程
+        协程是抽象的--&gt;没有协程对象</li>
+<li>协程的作用在于协调程序的执行
+        如果程序运行过程中出现问题,可以切换到另一个执行线路上.</li>
+<li>协程实现的关键点是:挂起
+        yield</li>
+</ol>
+<pre><code class="language-markdown">优点：
+　　　　1、使用高并发、高扩展、低性能的；一个CPU支持上万的协程都不是问题。所以很适合用于高并发处理。
+　　　　2、无需线程的上下文切换开销（乍一看，什么意思呢？我们都知道python实际上是就是单线程，那都是怎么实现高并发操作呢，就是CPU高速的切换，每个任务都干一点，最后看上去是一起完事儿的，肉眼感觉就是多线程、多进程）
+
+缺点：
+　　　　1、无法利用CPU的多核优点，这个好理解，进程里面包含线程，而协程就是细分后的线程，也就是说一个进程里面首先是线程其后才是协程，那肯定是用不了多核了，不过可以多进程配合，使用CPU的密集运算，平时我们用不到。
+</code></pre><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

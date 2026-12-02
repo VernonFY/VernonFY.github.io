@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>redis和python - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>redis和python</h1><div class="meta">2020-11-20<span class="tag">Redis</span></div><p>Redis数据库的学习笔记</p>
+<h1>Python-Redis</h1>
+<h3>一、安装模块</h3>
+<p>在虚拟环境中安装以下几个模块：</p>
+<ul>
+<li><code>pip install redis</code> #安装redis模块</li>
+<li><code>pip install redis-py-cluster</code> #支持python连接redis集群</li>
+<li><code>pip install django-redis==4.8.0</code> #支持django</li>
+</ul>
+<h3>二、连接Redis</h3>
+<h4>1、连接</h4>
+<pre><code class="language-python">from redis import Redis
+red = Redis(host='192.168.134.124',port=8000)    # 连接redis数据库
+</code></pre>
+<pre><code class="language-python">red.set(&quot;name&quot;,&quot;Mr_lee&quot;)
+red.set(&quot;age&quot;,18)
+
+age = red.get(&quot;age&quot;)
+print(age)
+
+red.lpush(&quot;hobby&quot;,&quot;football&quot;,&quot;basketball&quot;)
+hobby = red.lrange(&quot;hobby&quot;,0,-1)
+print(hobby)
+</code></pre>
+<h4>2、Json序列化存储</h4>
+<blockquote>
+<p>读取MySQL数据库中的数据，转存到Redis数据库中</p>
+</blockquote>
+<pre><code>序列化过程：获取Model数据 -&gt; 序列化为json字符串 -&gt; set存储到redis数据库
+</code></pre>
+<pre><code class="language-python">import json
+from redis import Redis
+from datetime import datetime
+
+red = Redis(host='192.168.134.124',port=8000)    # 连接redis数据库
+
+def mydefault(u):
+    if isinstance(u,User):
+        return {&quot;name&quot;:u.name,'age':u.age,'salary':u.salary,'birthday':u.birthday.strftime('%Y-%m-%d')}
+
+users = list(User.objects.all())                 # 查询mysql数据库中的user-&gt;QuerySet，并转为list
+user_dump = json.dumps(users,default=mydefault)  # 将model数据 转为 json字符串
+
+print(user_dump)
+red.set('userlist',user_dump)      # 将json字符串以key-value的形式存储到redis中
+</code></pre>
+<h4>3、反序列化</h4>
+<pre><code>反序列化过程：获取redis数据库中的数据get -&gt; json字符串 -&gt; 提取字符串中的数据（反序列化）  -&gt; Model对象
+</code></pre>
+<pre><code class="language-python">def parsedefault(dic):   # u为list中的一个个dict
+    return User(name=dic['name'],age=dic['age'],salary=dic['salary'],birthday=dic['birthday'])
+
+res = red.get(&quot;userlist&quot;)  # 返回bytes 需转为str   b&quot;xxx&quot;.decode(&quot;utf-8&quot;) -&gt; str
+results = json.loads(res.decode(&quot;utf-8&quot;),object_hook=parsedefault)
+print(results)
+</code></pre>
+<h3>三、Python-Redis集群</h3>
+<pre><code class="language-python">from rediscluster import RedisCluster
+
+cluster_nodes = [
+    {'host': '192.168.134.124', 'port': 7001},
+    {'host': '192.168.134.124', 'port': 7002},
+    {'host': '192.168.134.124', 'port': 7003},
+    {'host': '192.168.134.124', 'port': 7004},
+    {'host': '192.168.134.124', 'port': 7005},
+    {'host': '192.168.134.124', 'port': 7006},
+]
+
+cluster = StrictRedisCluster(startup_nodes=cluster_nodes)
+cluster.set('name','Mr_lee')  # key 0-16383 
+</code></pre>
+<h3>四、Django-Redis缓存</h3>
+<h4>1、缓存的概念</h4>
+<p>在实际Web开发中，经常需要在客户端和服务器端进行数据传输：</p>
+<ul>
+<li>
+<p>客户端发送请求，服务器端接收请求，返回数据</p>
+</li>
+<li>
+<p>而在返回数据之前，我们要对数据库进行查询操作，找到正确的请求内容</p>
+</li>
+<li>如果要查找的数据量比较大，每次请求的耗时将会是一个非常可怕的事情。</li>
+<li>这个时候，我们就需要对某些无需实时更新的内容进行缓存处理，把要返回的内容存放在缓存中，收到数据请求后直接把缓存中的数据返回，如果缓存不存在，则查询数据库，并且把内容添加进缓存中，以便下次请求使用。</li>
+</ul>
+<p>简单来说：<strong>缓存就是把一些查询频繁且改动较少的数据，放入一个内存区域临时存储，进而在一定程度上改善查询的性能。</strong></p>
+<h4>2、缓存流程</h4>
+<p>初次查询，依然找到磁盘数据库，然后会将查询结果返回并纳入缓存；</p>
+<p>之后的每次相同的查询都可以直接从缓存取数据，则可以达到 “较少与磁盘数据库通信次数” 的目的。</p>
+<p>如果缓存失效，则再次回到数据库查询，并存入缓存。重复上述过程</p>
+<p><code>数据存储在Mysql中，查询到数据后，返回给客户端，同时将数据存储入redis数据库中（redis就是内存数据库）</code></p>
+<h4>3、Redis缓存配置</h4>
+<h5>3.1 安装django-redis</h5>
+<p><code>pip install django-redis</code></p>
+<h5>3.2 设置缓存</h5>
+<p>在Django项目的settings.py中添加如下设置：</p>
+<pre><code class="language-python">CACHES = {
+      &quot;default&quot;: {
+         &quot;BACKEND&quot;: &quot;django_redis.cache.RedisCache&quot;, #Redis缓存入口，其中使用DefaultClient操作缓存
+         &quot;LOCATION&quot;: &quot;redis://192.168.134.124:8000/3&quot;, #ip:port/db_index
+         &quot;OPTIONS&quot;: {
+           &quot;CLIENT_CLASS&quot;: &quot;django_redis.client.DefaultClient&quot; #操作缓存的对象
+         }
+      }
+}
+</code></pre>
+<h4>4、view缓存</h4>
+<p>实际要缓存的应该是查询到的数据，但是数据最终会通过模板文件html来显示</p>
+<p>view缓存是将整个的模板文件加入到缓存中</p>
+<pre><code class="language-python">@cache_page(timeout=10,key_prefix=&quot;cacheRedis&quot;)    # timeout 缓存时效(秒)
+def index(request):
+    users = User.objects.all()
+    return render(request,'redis_app/index.html',{&quot;users&quot;:users})
+</code></pre>
+<p>加在会渲染模板的视图函数上，会将整个模板的渲染结果存入缓存</p>
+<h4>5、template缓存</h4>
+<p>在模板中使用缓存，可以充分考虑缓存的颗粒度，细分颗粒度，可以保存只缓存部分HTML片段，而不是整个模板文件。</p>
+<pre><code class="language-python">&lt;!DOCTYPE html&gt;
+{% load cache %}            # 加载cache
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+    &lt;meta charset=&quot;UTF-8&quot;&gt;
+    &lt;title&gt;Title&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+    {% cache 100 cache_1 %}    # 要缓存的区域--开始   缓存时间100s
+
+        {% for u in users %}
+             {{ u.name }}
+        {% endfor %}
+
+    {% endcache %}               # 要缓存的区域--结束
+
+    &lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<h4>6、缓存删除</h4>
+<p>当数据库的数据发生改动时，需要删除缓存</p>
+<pre><code class="language-python">from django.core.cache import cache
+---------------------------------------------------------------------
+keys = cache.keys(&quot;*abc*&quot;)#获取包含abc的所有key
+
+for key in keys: #遍历key
+    cache.delete(key) #删除某个key
+-----------------------------------------------------------------------
+cache.delete_many(keys) #删除多个key
+---------------------------------------------------------------  
+cache.delete_pattern(&quot;*abc*&quot;) #删除包含abc的所有key
+---------------------------------------------------------------  
+cache.clear() #清空当前db的所有key
+</code></pre>
+<h4>7、Session存储</h4>
+<p>将session存入缓存，可以提高session数据的交互效率</p>
+<pre><code class="language-python">#django.contrib.sessions.backends.cached_db -- 缓存和数据库中并存
+SESSION_ENGINE='django.contrib.sessions.backends.cache' #存于缓存
+</code></pre><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

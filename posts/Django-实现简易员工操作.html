@@ -1,0 +1,1055 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Django-实现简易员工操作 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>Django-实现简易员工操作</h1><div class="meta">2020-08-23<span class="tag">Django</span></div><p><strong>Django</strong>实现用户<strong>登陆,注册</strong>,以及session会话<strong>强制登陆</strong>,以及对<strong>员工</strong>的信息的<strong>增加,删除,修改</strong>操作</p>
+<!-- more -->
+
+<h1>Django实现简易的员工操作</h1>
+<p><strong>Django</strong>实现用户<strong>登陆,注册</strong>,以及session会话<strong>强制登陆</strong>,以及对<strong>员工</strong>的信息的<strong>增加,删除,修改</strong>操作</p>
+<h2>结构</h2>
+<p class="img-note">（图片：原外链图床 / 本地路径图片已移除）</p>
+
+<h3>model模型</h3>
+<p>创建APP,挂载APP,创建用户表和员工表</p>
+<pre><code class="language-python">from django.db import models
+
+# Create your models here.
+class User(models.Model):
+    username = models.CharField(max_length=20)
+    name =models.CharField(max_length=20,default=None,null=True)
+    userpwd = models.CharField(max_length=20)
+    sex = models.CharField(max_length=20)
+
+class Staff(models.Model):
+    name = models.CharField(max_length=20)
+    salary = models.IntegerField()
+    age = models.IntegerField()
+
+</code></pre>
+<p>执行python manage.py makemigrations ,以及 python manage migrations</p>
+<h2>views.py视图</h2>
+<pre><code class="language-python">from django.http import HttpResponse
+from django.shortcuts import render, redirect
+from work.models import User, Staff
+
+# 主页面
+def emplist(request):
+    # 判断是否存在session,不存在强制返回登陆界面
+    res = request.session.get('is_login')
+    if res:
+        return redirect(&quot;work:emplist_logic&quot;)  # 存在session,返回员工页面
+    return redirect('work:login')  # 不存在session,强制返回为登陆页面
+
+# 登陆页面
+def login(request):
+    # 判断密码是否正确,正确设置session为True
+    username = request.POST.get('name')
+    userpwd = request.POST.get('pwd')
+    res = User.objects.filter(username=username, userpwd=userpwd)
+    if res:
+        request.session['is_login'] = True  # 密码正确,设置session
+        return redirect(&quot;work:emplist&quot;)  # 重定向到员工页面
+    else:
+        return render(request, &quot;work/login.html&quot;)  # 密码错误.返回登陆页面重新登陆
+
+# 注册页面
+def regist(request):
+    return render(request, &quot;work/regist.html&quot;)
+# 添加员工页面
+def addEmp(request):
+    return render(request, &quot;work/addEmp.html&quot;)
+# 修改员工页面
+def updateEmp(request):
+    # 填写获取的该员工信息
+    id = request.GET.get('id')
+    staff = Staff.objects.get(pk=id)
+    return render(request, &quot;work/updateEmp.html&quot;, {&quot;staff&quot;: staff})
+
+# 登陆逻辑
+def login_logic(request):
+    username = request.POST.get(&quot;name&quot;)
+    userpwd = request.POST.get(&quot;pwd&quot;)
+    res = User.objects.filter(username=username, userpwd=userpwd)
+    if res:
+        request.session['is_login'] = True  # 登陆正确设置及session会话
+        return redirect(&quot;work:emplist&quot;)  # 重定向到员工页面
+    return render(request, &quot;work/login.html&quot;)  # 密码错误,返回登陆页面重新登陆
+
+# 注册逻辑
+def regist_logic(request):
+    username = request.POST.get(&quot;username&quot;)
+    name = request.POST.get(&quot;name&quot;)
+    userpwd = request.POST.get(&quot;pwd&quot;)
+    sex = request.POST.get(&quot;sex&quot;)
+    res = User.objects.filter(username=username)  # 获取数据库是否拥有用户名
+    if res:
+        return HttpResponse(&quot;用户已存在&quot;)
+    User.objects.create(username=username, name=name, userpwd=userpwd, sex=sex)
+    return redirect(&quot;work:login&quot;)
+
+# 添加员工逻辑
+def addEmp_logic(request):
+    name = request.POST.get('name')
+    salary = request.POST.get('salary')
+    age = request.POST.get('age')
+    Staff.objects.create(name=name, salary=salary, age=age)
+    return redirect(&quot;work:emplist_logic&quot;)
+
+# 修改数据逻辑
+def updateEmp_logic(request):
+    # 根据修改页面的该员工的id
+    id = request.GET.get('id')
+    print(id)
+    staff = Staff.objects.get(pk=id)
+    # 获取到提交的修改数据
+    name = request.POST.get('name')
+    salary = request.POST.get('salary')
+    age = request.POST.get('age')
+    # 进行员工的信息修改
+    staff.name = name
+    staff.salary = salary
+    staff.age = age
+    staff.save()
+    return redirect(&quot;work:emplist&quot;)
+
+# 删除员工
+def delete_logic(request):
+    id = request.GET.get('id')
+    staff = Staff.objects.filter(pk=id)
+    staff.delete()
+    return redirect('work:emplist')
+
+# 主页逻辑
+def emplist_logic(request):
+    staff = Staff.objects.all()
+    print(len(staff))
+    return render(request, 'work/emplist.html', {&quot;staff&quot;: staff})
+
+</code></pre>
+<h2>urls.py</h2>
+<pre><code class="language-python"># _*_coding:UTF-8 _*_
+from django.urls import path, 
+from work import views
+
+app_name = &quot;work&quot;  #app名称
+urlpatterns = [
+    path('emplist/', views.emplist,name=&quot;emplist&quot;),
+    path('login/', views.login,name=&quot;login&quot;),
+    path('regist/', views.regist,name=&quot;regist&quot;),
+    path('login_logic/', views.login_logic,name=&quot;login_logic&quot;),
+    path('regist_logic/', views.regist_logic,name=&quot;regist_logic&quot;),
+    path('addemp/', views.addEmp,name=&quot;addemp&quot;),
+    path('updateemp/', views.updateEmp,name=&quot;updateemp&quot;),
+    path('addemp_logic/', views.addEmp_logic,name=&quot;addemp_logic&quot;),
+    path('updateemp_logic/', views.updateEmp_logic,name=&quot;updateemp_logic&quot;),
+    path('delete_logic/', views.delete_logic,name=&quot;delete_logic&quot;),
+    path('emplist_logic/', views.emplist_logic,name=&quot;emplist_logic&quot;),
+
+]
+</code></pre>
+<h2>static静态样式</h2>
+<h3>css</h3>
+<pre><code class="language-css">body
+{
+    margin: 0;
+    font-size: 62.5%;
+    font-family: Verdana, Arial, Helvetica, sans-serif;
+    padding: 15px 0;
+    background: #eeeeee;
+}
+
+#wrap {
+    width: 820px;
+    margin: 0 auto;
+    background: url(../img/all/bg.gif) top repeat-y #FFFFFF;
+}
+
+#top_content {
+    padding: 0 10px;
+}
+
+#topheader {
+        padding: 25px 15px 15px 15px;
+        margin: 0 auto 0 auto;
+        background: url(../img/all/top_left.gif) top left repeat-x #85C329;
+}
+
+#rightheader {
+    float: right;
+    width: 375px;
+    height: 40px;
+    color: #FFFFFF;
+    text-align: right;
+}
+#rightheader p {
+    padding: 35px 15px 0 0;
+    margin: 0;
+    text-align: right;
+}
+#rightheader p span {
+    font-weight: bold;
+}
+#rightheader a:link, #rightheader a:visited {
+    color: #FFFFFF;
+    text-decoration: underline;
+}
+
+#title {
+    padding: 0;
+    margin: 0;
+    font-size: 2.5em;
+    color: #FFFFFF;
+}
+#title span {
+    font-size: 0.5em;
+    font-style: italic;
+}
+#title a:link, #title a:visited {
+    color: #FFFFFF;
+    text-decoration: none;
+}
+#title a:hover {
+    color: #E1F3C7;
+}
+
+#navigation {
+    background: #74A8F5;
+    border-top: 1px solid #ffffff;
+    height: 25px;
+    clear: both
+}
+#navigation ul {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+    font-size: 1.1em;
+    height: 25px;
+}
+#navigation ul li {
+    display: inline;
+}
+#navigation ul li a {
+    color: #FFFFFF;
+    display: block;
+    text-decoration: none;
+    float: left;
+    line-height: 25px;
+    padding: 0 16px;
+    border-right: 1px solid #ffffff;
+}
+#navigation ul li a:hover {
+    background: #5494F3;
+}
+
+#content {
+    padding: 0 15px;
+    margin: 0 auto 0 auto;
+    background: url(../img/all/content_bg.gif) repeat-x left top #ffffff;
+    color: #666666;
+}
+
+#content p#whereami {
+    padding: 20px 0 15px 0;
+    margin: 0;
+}
+#whereami a:link, #whereami a:visited {
+    color: #73A822;
+    text-decoration: underline;
+}
+
+#content h1, #content h2,
+#content h3, #content h4 , #content h5 {
+    color: #74A8F5;
+}
+#content h1 {
+    font-family: &quot;Trebuchet MS&quot;, Arial, Helvetica;
+    padding: 0;
+    margin: 0 0 15px 0;
+    font-size: 2em;
+}
+#content h2 {
+    font-family: &quot;Trebuchet MS&quot;, Arial, Helvetica;
+    padding: 0;
+    margin: 0 0 15px 0;
+    font-size: 1.5em;
+}
+
+#top_body, #content_body {
+    padding: 0 25px;
+}
+
+#footer {
+    background: url(../img/all/footer.gif) no-repeat center bottom ;
+    color: #FFFFFF;
+    padding: 0 10px 13px 10px;
+}
+#footer p {
+    padding: 0;
+    margin: 0;
+}
+#footer p a:link, #footer p a:visited {
+    color: #FFFFFF;
+    font-style: italic;
+    text-decoration: none;
+}
+#footer #footer_bg {
+    background: url(../img/all/footer_bg.gif) repeat-x left bottom #85C329;
+    padding: 15px 15px 25px 15px;
+    border-top: 1px solid #7BB425;
+}
+
+#footer #design {
+    display: block;
+    width: 150px;
+    height: 30px;
+    float: right;
+    line-height: 20px;
+    padding: 0 5px;
+    text-align: right;
+    color: #E1F3C7;
+}
+#footer #design a {
+    color: #FFFFFF;
+    text-decoration: underline;
+}
+
+.table {
+    margin-bottom: 15px;
+    width: 100%;
+    border-collapse: collapse;
+}
+.table_header td {
+    background: url(../img/all/tableheader-bg.gif) no-repeat left top;
+    padding: 5px 10px;
+    color: rgb(70,122,167);
+    border-top: 1px solid #CBD6DE;
+    border-bottom: 1px solid #ADBECB;
+    font-size: 1.1em;
+    font-weight: bold;
+}
+.table_header td a:link, .table_header td a:visited {
+    text-decoration: underline;
+    color: rgb(70,122,167);
+}
+.table_header td a:hover {
+    text-decoration: underline;
+    color: #73A822;
+}
+.table_header td {
+    border: 1px solid #CBD6DE;
+}
+
+.row1 td, .row2 td, .row_hover td, .paging_row td {
+    padding: 5px 10px;
+    color: #666666;
+    border: 1px solid #CBD6DE;
+}
+.row1 td {
+    background: #ffffff;
+}
+.row2 td {
+    background: #eeeeee;
+}
+.row_hover td {
+    background: #FBFACE;
+    color: #000000;
+}
+
+.hidden {
+    display: none;
+}
+
+.little {
+    font-size: 10px;
+}
+
+.clear {
+    clear: both;
+}
+
+.img_left {
+    float: left;
+    padding: 1px;
+    border: 1px solid #cccccc;
+    margin: 0 10px 10px 0;
+    width: 110px;
+    height:150px;
+}
+
+/* #content ul basic style for unordered lists
+------------------------------------------------*/
+#content ul {
+    font-size: 1.1em;
+    line-height: 1.8em;
+    margin: 0 0 15px 0;
+    padding: 0;
+    list-style-type: none;
+}
+
+/* #content p paragraphs
+-----------------------------*/
+#content p {
+    font-size: 1.2em;
+    margin: 0;
+    padding: 0 0 15px 0;
+}
+
+/* #content p a links in paragraphs
+------------------------------------*/
+#content p a:link, #content p a:visited,
+.table a:link, .table a:visited,
+.link a {
+    color: #73A822;
+    text-decoration: none;
+}
+#content p a:hover, .table a:hover, .link a:hover {
+    text-decoration: underline;
+}
+
+/* #content ul.green (73A822)
+--------------------------------*/
+#content ul.green li {
+    padding: 0 0 0 20px;
+    margin: 0;
+    background: url(../img/all/bullet_green.gif) no-repeat 1px 3px;
+    font-size: 1.1em;
+}
+#content ul.green li a:link, #content ul.green li a:visited {
+    color: #73A822;
+    text-decoration: none;
+}
+#content ul.green li a:hover {
+    color: #73A822;
+    text-decoration: underline;
+}
+
+/* #content ul.black (73A822)
+--------------------------------*/
+#content ul.black li {
+    padding: 0 0 0 20px;
+    margin: 0;
+    background: url(../img/all/bullet_grey.gif) no-repeat 1px 3px;
+    font-size: 1.1em;
+}
+#content ul.black li a:link, #content ul.black li a:visited {
+    color: #666666;
+    text-decoration: none;
+}
+#content ul.black li a:hover {
+    color: #999999;
+    text-decoration: underline;
+}
+
+/* #content ol
+--------------------------------*/
+#content ol {
+    padding: 0 0 0 25px;
+    margin: 0 0 15px 0;
+    line-height: 1.8em;
+}
+
+#content ol li {
+    font-size: 1.1em;
+}
+#content ol li a:link, #content ol li a:visited {
+    color: #73A822;
+    text-decoration: none;
+}
+#content ol li a:hover {
+    color: #73A822;
+    text-decoration: underline;
+}
+
+/* #content p.paging 
+---------------------------------*/
+#content p.paging {
+padding: 5px;
+border: 1px solid #CBD6DE;
+text-align: center;
+margin-bottom: 15px;
+background: #eeeeee;
+}
+
+/* .small_input smaller text in inputs/combos
+-----------------------------------------------*/
+.small_input {
+    font-size: 10px;
+}
+
+/* .form_table style for table used in forms
+---------------------------------------------*/
+.form_table {
+    margin-bottom: 15px;
+    font-size: 1.1em;
+}
+.form_table p {
+    margin: 0;
+    padding: 0;
+}
+.form_table td {
+    padding: 5px 10px;
+}
+
+/* .checkbox_nomargins clear all margins from a checkbox
+---------------------------------------------------------*/
+.checkbox_nomargins {
+    /*margin:0;width:13px;height:13px;overflow:hidden;
+    font-size: 10px;*/
+    margin: 0;
+    padding: 0;
+}
+
+/* .button some buttons style - inspired from wordpress
+------------------------------*/
+input.button {
+    margin: 0;
+    padding: 2px;
+    border: 3px double #999999;
+    border-left-color: #ccc;
+    border-top-color: #ccc;
+    background: url(../img/all/button.gif) repeat-x left top;
+    font-size: 11px;
+    font-family: Verdana, Arial, Helvetica, sans-serif;
+}
+
+/* form style for forms
+-------------------------*/
+form {
+    padding: 0;
+    margin: 0;
+}
+
+/* input.inputgri - some style for inputs
+--------------------------------------------*/
+input.inputgri, select.inputgri, textarea.inputgri {
+    background: #eeeeee;
+    font-size: 14px;
+    border: 1px solid #cccccc;
+    padding: 3px;
+}
+input.inputgri:focus, select.inputgri:focus , textarea.inputgri:focus {
+    background: #ffffff;
+    border: 1px solid #686868;
+}
+
+/* .notice - messages to user
+--------------------------------*/
+.notice {
+    background: #CAEA99;
+    border: 1px solid #70A522;
+    padding: 15px 15px 15px 15px;
+    margin-bottom: 15px;
+    font-size: 1.2em;
+    color: #333333;
+}
+.notice_error {
+    background: #FEDCDA;
+    border: 1px solid  #CE090E;
+    padding: 15px 15px 15px 15px;
+    margin-bottom: 15px;
+    font-size: 1.2em;
+    color: #333333;
+}
+#notice a {
+    color: #333333;
+    text-decoration: underline;
+}
+
+/* Other links 
+----------------*/
+.other_links {
+    background: #eeeeee;
+    border-top: 1px solid #cccccc;
+    padding: 5px;
+    margin: 0 0 15px 0;
+}
+#content .other_links h2 {
+    color: #999999;
+    padding: 0 0 0 3px;
+    margin: 0;
+}
+#content .other_links ul {
+    padding: 0;
+    margin: 0;
+}
+#content .other_links ul li {
+    padding: 0 0 0 20px;
+    background: url(../img/all/bullet_grey.gif) no-repeat left center;
+}
+#content .other_links a, #content .other_links a:visited {
+    color: #999999;
+    text-decoration: underline;
+}
+#content .other_links a:hover {
+    color: #666666;
+}
+
+/* code */
+code {
+    font-size: 1.2em;
+    color: #73A822;
+}
+</code></pre>
+<h2>HTML</h2>
+<h4>emplist.html</h4>
+<pre><code class="language-html">&lt;!DOCTYPE html PUBLIC &quot;-//W3C//DTD HTML 4.01 Transitional//EN&quot; &quot;http://www.w3.org/TR/html4/loose.dtd&quot;&gt;
+&lt;html&gt;
+    &lt;head&gt;
+        &lt;title&gt;emplist&lt;/title&gt;
+        &lt;meta http-equiv=&quot;Content-Type&quot; content=&quot;text/html; charset=UTF-8&quot;&gt;
+        &lt;link rel=&quot;stylesheet&quot; type=&quot;text/css&quot; href=&quot;/static/work/css/style.css&quot; /&gt;
+    &lt;/head&gt;
+    &lt;body&gt;
+        &lt;div id=&quot;wrap&quot;&gt;
+            &lt;div id=&quot;top_content&quot;&gt; 
+                &lt;div id=&quot;header&quot;&gt;
+                    &lt;div id=&quot;rightheader&quot;&gt;
+                        &lt;p&gt;
+                            2009/11/20
+                            &lt;br /&gt;
+                        &lt;/p&gt;
+                    &lt;/div&gt;
+                    &lt;div id=&quot;topheader&quot;&gt;
+                        &lt;h1 id=&quot;title&quot;&gt;
+                            &lt;a href=&quot;#&quot;&gt;main&lt;/a&gt;
+                        &lt;/h1&gt;
+                    &lt;/div&gt;
+                    &lt;div id=&quot;navigation&quot;&gt;
+                    &lt;/div&gt;
+                &lt;/div&gt;
+                &lt;div id=&quot;content&quot;&gt;
+                    &lt;p id=&quot;whereami&quot;&gt;
+                    &lt;/p&gt;
+                    &lt;h1&gt;
+                        Welcome!
+                    &lt;/h1&gt;
+                    &lt;table class=&quot;table&quot;&gt;
+                        &lt;tr class=&quot;table_header&quot;&gt;
+                            &lt;td&gt;
+                                ID
+                            &lt;/td&gt;
+                            &lt;td&gt;
+                                Name
+                            &lt;/td&gt;
+                            &lt;td&gt;
+                                Salary
+                            &lt;/td&gt;
+                            &lt;td&gt;
+                                Age
+                            &lt;/td&gt;
+                            &lt;td&gt;
+                                Operation
+                            &lt;/td&gt;
+                        &lt;/tr&gt;
+                        {% for i in staff %}
+                            {% if forloop.counter|divisibleby:2 %}
+                            &lt;tr class=&quot;row1&quot; style=&quot;background-color: #ffffff&quot;&gt;
+                                &lt;td&gt;
+                                    {{ forloop.counter }}
+                                &lt;/td&gt;
+                                &lt;td&gt;
+                                    {{ i.name }}
+                                &lt;/td&gt;
+                                &lt;td&gt;
+                                    {{ i.salary }}
+                                &lt;/td&gt;
+                                &lt;td&gt;
+                                    {{ i.age }}
+                                &lt;/td&gt;
+                                &lt;td&gt;
+                                    &lt;a href=&quot;{% url &quot;work:delete_logic&quot; %}?id={{ i.id }}&quot;&gt;delete emp&lt;/a&gt;&amp;nbsp;&lt;a href=&quot;{% url &quot;work:updateemp&quot; %}?id={{ i.id }}&quot;&gt;update emp&lt;/a&gt;
+                                &lt;/td&gt;
+                            &lt;/tr&gt;
+                            {% else %}
+                            &lt;tr class=&quot;row2&quot; style=&quot;background-color: #eeeeee&quot;&gt;
+                                &lt;td&gt;
+                                    {{ forloop.counter }}
+                                &lt;/td&gt;
+                                &lt;td&gt;
+                                    {{ i.name }}
+                                &lt;/td&gt;
+                                &lt;td&gt;
+                                    {{ i.salary }}
+                                &lt;/td&gt;
+                                &lt;td&gt;
+                                    {{ i.age }}
+                                &lt;/td&gt;
+                                &lt;td&gt;
+                                    &lt;a href=&quot;{% url &quot;work:delete_logic&quot; %}?id={{ i.id }}&quot;&gt;delete emp&lt;/a&gt;&amp;nbsp;&lt;a href=&quot;{% url &quot;work:updateemp&quot; %}?id={{ i.id }}&quot;&gt;update emp&lt;/a&gt;
+                                &lt;/td&gt;
+                            &lt;/tr&gt;
+                            {% endif %}
+                        {% endfor %}
+
+                    &lt;/table&gt;
+                    &lt;p&gt;
+                        &lt;input type=&quot;button&quot; class=&quot;button&quot; value=&quot;Add Employee&quot; onclick=&quot;location='{% url &quot;work:addemp&quot; %}'&quot;/&gt;
+                    &lt;/p&gt;
+
+
+
+
+                &lt;/div&gt;
+            &lt;/div&gt;
+            &lt;div id=&quot;footer&quot;&gt;
+                &lt;div id=&quot;footer_bg&quot;&gt;
+                ABC@126.com
+                &lt;/div&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+    &lt;/body&gt;
+&lt;/html&gt;
+
+</code></pre>
+<h4>login.html</h4>
+<pre><code class="language-html">&lt;!DOCTYPE html PUBLIC &quot;-//W3C//DTD HTML 4.01 Transitional//EN&quot; &quot;http://www.w3.org/TR/html4/loose.dtd&quot;&gt;
+&lt;html&gt;
+    &lt;head&gt;
+        &lt;title&gt;login&lt;/title&gt;
+        &lt;meta http-equiv=&quot;Content-Type&quot; content=&quot;text/html; charset=UTF-8&quot;&gt;
+        &lt;link rel=&quot;stylesheet&quot; type=&quot;text/css&quot;
+            href=&quot;/static/work/css/style.css&quot; /&gt;
+    &lt;/head&gt;
+
+    &lt;body&gt;
+        &lt;div id=&quot;wrap&quot;&gt;
+            &lt;div id=&quot;top_content&quot;&gt;
+                    &lt;div id=&quot;header&quot;&gt;
+                        &lt;div id=&quot;rightheader&quot;&gt;
+                            &lt;p&gt;
+                                2009/11/20
+                                &lt;br /&gt;
+                            &lt;/p&gt;
+                        &lt;/div&gt;
+                        &lt;div id=&quot;topheader&quot;&gt;
+                            &lt;h1 id=&quot;title&quot;&gt;
+                                &lt;a href=&quot;#&quot;&gt;main&lt;/a&gt;
+                            &lt;/h1&gt;
+                        &lt;/div&gt;
+                        &lt;div id=&quot;navigation&quot;&gt;
+                        &lt;/div&gt;
+                    &lt;/div&gt;
+                &lt;div id=&quot;content&quot;&gt;
+                    &lt;p id=&quot;whereami&quot;&gt;
+                    &lt;/p&gt;
+                    &lt;h1&gt;
+                        login
+                    &lt;/h1&gt;
+                    &lt;form action=&quot;{% url &quot;work:login_logic&quot; %}&quot; method=&quot;post&quot;&gt;
+                        {% csrf_token %}
+                        &lt;table cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;
+                            class=&quot;form_table&quot;&gt;
+                            &lt;tr&gt;
+                                &lt;td valign=&quot;middle&quot; align=&quot;right&quot;&gt;
+                                    username:
+                                &lt;/td&gt;
+                                &lt;td valign=&quot;middle&quot; align=&quot;left&quot;&gt;
+                                    &lt;input type=&quot;text&quot; class=&quot;inputgri&quot; name=&quot;name&quot; /&gt;
+                                &lt;/td&gt;
+                            &lt;/tr&gt;
+                            &lt;tr&gt;
+                                &lt;td valign=&quot;middle&quot; align=&quot;right&quot;&gt;
+                                    password:
+                                &lt;/td&gt;
+                                &lt;td valign=&quot;middle&quot; align=&quot;left&quot;&gt;
+                                    &lt;input type=&quot;password&quot; class=&quot;inputgri&quot; name=&quot;pwd&quot; /&gt;
+                                &lt;/td&gt;
+                            &lt;/tr&gt;
+                        &lt;/table&gt;
+                        &lt;p&gt;
+                            &lt;input type=&quot;submit&quot; class=&quot;button&quot; value=&quot;Submit &amp;raquo;&quot; /&gt;
+                        &lt;/p&gt;
+                    &lt;/form&gt;
+                &lt;/div&gt;
+            &lt;/div&gt;
+            &lt;div id=&quot;footer&quot;&gt;
+                &lt;div id=&quot;footer_bg&quot;&gt;
+                    ABC@126.com
+                &lt;/div&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+    &lt;/body&gt;
+&lt;/html&gt;
+
+</code></pre>
+<h4>register.html</h4>
+<pre><code class="language-html">&lt;!DOCTYPE html PUBLIC &quot;-//W3C//DTD HTML 4.01 Transitional//EN&quot; &quot;http://www.w3.org/TR/html4/loose.dtd&quot;&gt;
+&lt;html&gt;
+    &lt;head&gt;
+        &lt;title&gt;regist&lt;/title&gt;
+        &lt;meta http-equiv=&quot;Content-Type&quot; content=&quot;text/html; charset=UTF-8&quot;&gt;
+        &lt;link rel=&quot;stylesheet&quot; type=&quot;text/css&quot; href=&quot;/static/work/css/style.css&quot; /&gt;
+    &lt;/head&gt;
+    &lt;body&gt;
+        &lt;div id=&quot;wrap&quot;&gt;
+            &lt;div id=&quot;top_content&quot;&gt;
+                    &lt;div id=&quot;header&quot;&gt;
+                        &lt;div id=&quot;rightheader&quot;&gt;
+                            &lt;p&gt;
+                                2009/11/20
+                                &lt;br /&gt;
+                            &lt;/p&gt;
+                        &lt;/div&gt;
+                        &lt;div id=&quot;topheader&quot;&gt;
+                            &lt;h1 id=&quot;title&quot;&gt;
+                                &lt;a href=&quot;#&quot;&gt;main&lt;/a&gt;
+                            &lt;/h1&gt;
+                        &lt;/div&gt;
+                        &lt;div id=&quot;navigation&quot;&gt;
+                        &lt;/div&gt;
+                    &lt;/div&gt;
+                &lt;div id=&quot;content&quot;&gt;
+                    &lt;p id=&quot;whereami&quot;&gt;
+                    &lt;/p&gt;
+                    &lt;h1&gt;
+                        注册
+                    &lt;/h1&gt;
+                    &lt;form action=&quot;{% url &quot;work:regist_logic&quot; %}&quot; method=&quot;post&quot;&gt;
+                        {% csrf_token %}
+                        &lt;table cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;
+                            class=&quot;form_table&quot;&gt;
+                            &lt;tr&gt;
+                                &lt;td valign=&quot;middle&quot; align=&quot;right&quot;&gt;
+                                    用户名:
+                                &lt;/td&gt;
+                                &lt;td valign=&quot;middle&quot; align=&quot;left&quot;&gt;
+                                    &lt;input type=&quot;text&quot; class=&quot;inputgri&quot; name=&quot;username&quot; /&gt;
+                                &lt;/td&gt;
+                            &lt;/tr&gt;
+                            &lt;tr&gt;
+                                &lt;td valign=&quot;middle&quot; align=&quot;right&quot;&gt;
+                                    真实姓名:
+                                &lt;/td&gt;
+                                &lt;td valign=&quot;middle&quot; align=&quot;left&quot;&gt;
+                                    &lt;input type=&quot;text&quot; class=&quot;inputgri&quot; name=&quot;name&quot; /&gt;
+                                &lt;/td&gt;
+                            &lt;/tr&gt;
+                            &lt;tr&gt;
+                                &lt;td valign=&quot;middle&quot; align=&quot;right&quot;&gt;
+                                    密码:
+                                &lt;/td&gt;
+                                &lt;td valign=&quot;middle&quot; align=&quot;left&quot;&gt;
+                                    &lt;input type=&quot;password&quot; class=&quot;inputgri&quot; name=&quot;pwd&quot; /&gt;
+                                &lt;/td&gt;
+                            &lt;/tr&gt;
+                            &lt;tr&gt;
+                                &lt;td valign=&quot;middle&quot; align=&quot;right&quot;&gt;
+                                    性别:
+                                &lt;/td&gt;
+                                &lt;td valign=&quot;middle&quot; align=&quot;left&quot;&gt;
+                                    男
+                                    &lt;input type=&quot;radio&quot; class=&quot;inputgri&quot; name=&quot;sex&quot; value=&quot;m&quot; checked=&quot;checked&quot;/&gt;
+                                    女
+                                    &lt;input type=&quot;radio&quot; class=&quot;inputgri&quot; name=&quot;sex&quot; value=&quot;f&quot;/&gt;
+                                &lt;/td&gt;
+                            &lt;/tr&gt;
+
+                            &lt;tr&gt;
+{#                              &lt;td valign=&quot;middle&quot; align=&quot;right&quot;&gt;#}
+{#                                  验证码:#}
+{#                                  &lt;img id=&quot;num&quot; src=&quot;image&quot; /&gt;#}
+{#                                  &lt;a href=&quot;javascript:;&quot; onclick=&quot;document.getElementById('num').src = 'image?'+(new Date()).getTime()&quot;&gt;换一张&lt;/a&gt;#}
+{#                              &lt;/td&gt;#}
+                                &lt;td valign=&quot;middle&quot; align=&quot;left&quot;&gt;
+                                    &lt;input type=&quot;text&quot; class=&quot;inputgri&quot; name=&quot;number&quot; /&gt;
+                                &lt;/td&gt;
+                            &lt;/tr&gt;
+                        &lt;/table&gt;
+                        &lt;p&gt;
+                            &lt;input type=&quot;submit&quot; class=&quot;button&quot; value=&quot;Submit &amp;raquo;&quot; /&gt;
+                        &lt;/p&gt;
+                    &lt;/form&gt;
+                &lt;/div&gt;
+            &lt;/div&gt;
+            &lt;div id=&quot;footer&quot;&gt;
+                &lt;div id=&quot;footer_bg&quot;&gt;
+                ABC@126.com
+                &lt;/div&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+    &lt;/body&gt;
+&lt;/html&gt;
+
+</code></pre>
+<h4>updateEmp.html</h4>
+<pre><code class="language-html">&lt;!DOCTYPE html PUBLIC &quot;-//W3C//DTD HTML 4.01 Transitional//EN&quot; &quot;http://www.w3.org/TR/html4/loose.dtd&quot;&gt;
+&lt;html&gt;
+    &lt;head&gt;
+        &lt;title&gt;update Emp&lt;/title&gt;
+        &lt;meta http-equiv=&quot;Content-Type&quot; content=&quot;text/html; charset=UTF-8&quot;&gt;
+        &lt;link rel=&quot;stylesheet&quot; type=&quot;text/css&quot;
+            href=&quot;/static/work/css/style.css&quot; /&gt;
+    &lt;/head&gt;
+
+    &lt;body&gt;
+        &lt;div id=&quot;wrap&quot;&gt;
+            &lt;div id=&quot;top_content&quot;&gt;
+                    &lt;div id=&quot;header&quot;&gt;
+                        &lt;div id=&quot;rightheader&quot;&gt;
+                            &lt;p&gt;
+                                2009/11/20
+                                &lt;br /&gt;
+                            &lt;/p&gt;
+                        &lt;/div&gt;
+                        &lt;div id=&quot;topheader&quot;&gt;
+                            &lt;h1 id=&quot;title&quot;&gt;
+                                &lt;a href=&quot;#&quot;&gt;Main&lt;/a&gt;
+                            &lt;/h1&gt;
+                        &lt;/div&gt;
+                        &lt;div id=&quot;navigation&quot;&gt;
+                        &lt;/div&gt;
+                    &lt;/div&gt;
+                &lt;div id=&quot;content&quot;&gt;
+                    &lt;p id=&quot;whereami&quot;&gt;
+                    &lt;/p&gt;
+                    &lt;h1&gt;
+                        update Emp info:
+                    &lt;/h1&gt;
+                    &lt;form action=&quot;{% url &quot;work:updateemp_logic&quot; %}?id={{ staff.id }}&quot; method=&quot;post&quot;&gt;
+                        {% csrf_token %}
+                        &lt;table cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;
+                            class=&quot;form_table&quot;&gt;
+                            &lt;tr&gt;
+                                &lt;td valign=&quot;middle&quot; align=&quot;right&quot;&gt;
+                                    id:
+                                &lt;/td&gt;
+                                &lt;td valign=&quot;middle&quot; align=&quot;left&quot; &gt;
+                                    {{ staff.id}}
+                                &lt;/td&gt;
+                            &lt;/tr&gt;
+                            &lt;tr&gt;
+                                &lt;td valign=&quot;middle&quot; align=&quot;right&quot;&gt;
+                                    name:
+                                &lt;/td&gt;
+                                &lt;td valign=&quot;middle&quot; align=&quot;left&quot;&gt;
+                                    &lt;input type=&quot;text&quot; class=&quot;inputgri&quot; name=&quot;name&quot; value=&quot;{{ staff.name }}&quot;/&gt;
+                                &lt;/td&gt;
+                            &lt;/tr&gt;
+                            &lt;tr&gt;
+                                &lt;td valign=&quot;middle&quot; align=&quot;right&quot;&gt;
+                                    salary:
+                                &lt;/td&gt;
+                                &lt;td valign=&quot;middle&quot; align=&quot;left&quot;&gt;
+                                    &lt;input type=&quot;text&quot; class=&quot;inputgri&quot; name=&quot;salary&quot; value=&quot;{{ staff.salary }}&quot;/&gt;
+                                &lt;/td&gt;
+                            &lt;/tr&gt;
+                            &lt;tr&gt;
+                                &lt;td valign=&quot;middle&quot; align=&quot;right&quot;&gt;
+                                    age:
+                                &lt;/td&gt;
+                                &lt;td valign=&quot;middle&quot; align=&quot;left&quot;&gt;
+                                    &lt;input type=&quot;text&quot; class=&quot;inputgri&quot; name=&quot;age&quot; value=&quot;{{ staff.age }}&quot;/&gt;
+                                &lt;/td&gt;
+                            &lt;/tr&gt;
+                        &lt;/table&gt;
+                        &lt;p&gt;
+                            &lt;input type=&quot;submit&quot; class=&quot;button&quot; value=&quot;Confirm&quot; /&gt;
+                        &lt;/p&gt;
+                    &lt;/form&gt;
+                &lt;/div&gt;
+            &lt;/div&gt;
+            &lt;div id=&quot;footer&quot;&gt;
+                &lt;div id=&quot;footer_bg&quot;&gt;
+                    ABC@126.com
+                &lt;/div&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+    &lt;/body&gt;
+&lt;/html&gt;
+
+</code></pre>
+<h4>addEmp.html</h4>
+<pre><code class="language-html">&lt;!DOCTYPE html PUBLIC &quot;-//W3C//DTD HTML 4.01 Transitional//EN&quot; &quot;http://www.w3.org/TR/html4/loose.dtd&quot;&gt;
+&lt;html&gt;
+    &lt;head&gt;
+        &lt;title&gt;add Emp&lt;/title&gt;
+        &lt;meta http-equiv=&quot;Content-Type&quot; content=&quot;text/html; charset=UTF-8&quot;&gt;
+        &lt;link rel=&quot;stylesheet&quot; type=&quot;text/css&quot;
+            href=&quot;/static/work/css/style.css&quot; /&gt;
+    &lt;/head&gt;
+
+    &lt;body&gt;
+        &lt;div id=&quot;wrap&quot;&gt;
+            &lt;div id=&quot;top_content&quot;&gt;
+                    &lt;div id=&quot;header&quot;&gt;
+                        &lt;div id=&quot;rightheader&quot;&gt;
+                            &lt;p&gt;
+                                2009/11/20
+                                &lt;br /&gt;
+                            &lt;/p&gt;
+                        &lt;/div&gt;
+                        &lt;div id=&quot;topheader&quot;&gt;
+                            &lt;h1 id=&quot;title&quot;&gt;
+                                &lt;a href=&quot;#&quot;&gt;Main&lt;/a&gt;
+                            &lt;/h1&gt;
+                        &lt;/div&gt;
+                        &lt;div id=&quot;navigation&quot;&gt;
+                        &lt;/div&gt;
+                    &lt;/div&gt;
+                &lt;div id=&quot;content&quot;&gt;
+                    &lt;p id=&quot;whereami&quot;&gt;
+                    &lt;/p&gt;
+                    &lt;h1&gt;
+                        add Emp info:
+                    &lt;/h1&gt;
+                    &lt;form action=&quot;{% url &quot;work:addemp_logic&quot; %}&quot; method=&quot;post&quot;&gt;
+                        {% csrf_token %}
+                        &lt;table cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;
+                            class=&quot;form_table&quot;&gt;
+                            &lt;tr&gt;
+                                &lt;td valign=&quot;middle&quot; align=&quot;right&quot;&gt;
+                                    name:
+                                &lt;/td&gt;
+                                &lt;td valign=&quot;middle&quot; align=&quot;left&quot;&gt;
+                                    &lt;input type=&quot;text&quot; class=&quot;inputgri&quot; name=&quot;name&quot; /&gt;
+                                &lt;/td&gt;
+                            &lt;/tr&gt;
+                            &lt;tr&gt;
+                                &lt;td valign=&quot;middle&quot; align=&quot;right&quot;&gt;
+                                    salary:
+                                &lt;/td&gt;
+                                &lt;td valign=&quot;middle&quot; align=&quot;left&quot;&gt;
+                                    &lt;input type=&quot;text&quot; class=&quot;inputgri&quot; name=&quot;salary&quot; /&gt;
+                                &lt;/td&gt;
+                            &lt;/tr&gt;
+                            &lt;tr&gt;
+                                &lt;td valign=&quot;middle&quot; align=&quot;right&quot;&gt;
+                                    age:
+                                &lt;/td&gt;
+                                &lt;td valign=&quot;middle&quot; align=&quot;left&quot;&gt;
+                                    &lt;input type=&quot;text&quot; class=&quot;inputgri&quot; name=&quot;age&quot; /&gt;
+                                &lt;/td&gt;
+                            &lt;/tr&gt;
+                        &lt;/table&gt;
+                        &lt;p&gt;
+                            &lt;input type=&quot;submit&quot; class=&quot;button&quot; value=&quot;Confirm&quot; /&gt;
+                        &lt;/p&gt;
+                    &lt;/form&gt;
+                &lt;/div&gt;
+            &lt;/div&gt;
+            &lt;div id=&quot;footer&quot;&gt;
+                &lt;div id=&quot;footer_bg&quot;&gt;
+                    ABC@126.com
+                &lt;/div&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+    &lt;/body&gt;
+&lt;/html&gt;
+
+</code></pre><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

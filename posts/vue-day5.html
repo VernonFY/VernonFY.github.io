@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vue-day5 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>vue-day5</h1><div class="meta">2024-10-07</div><h1>vue-day5</h1>
+<h2>1. Vuex</h2>
+<blockquote>
+<p>Vuex 是一个专为 Vue.js 应用程序开发的<code>状态管理模式</code>。它采用集中式存储管理应用的所有组件的状态，并以相应的规则保证状态以一种可预测的方式发生变化。 </p>
+</blockquote>
+<h3>1.1vuex简介</h3>
+<blockquote>
+<p>问题一: 传参的方法对于多层嵌套的组件将会非常繁琐，并且对于兄弟组件间的状态传递无能为力。对于问问问题二: 我们经常会采用父子组件直接引用或者通过事件来变更和同步状态的多份拷贝。以上的这些模式非常脆弱，通常会导致无法维护的代码。 </p>
+</blockquote>
+<p><img alt="1603679040046" src="day6/assets/1603679040046.png" /></p>
+<h3>1.2 vuex的使用</h3>
+<blockquote>
+<p>vuex在使用时主要关注两个属性: 分别是<code>状态state</code>与<code>动作mutations</code>。状态机在定义完成后还需要注册到vue的实例中取。</p>
+<p><code>状态state</code>: state是用来储存组件间所有想要共享的数据,不要把所有的数据都放入state.组件中的大部分数据都是组件本身使用,这些数据依旧放置在组件的data中.</p>
+<p><code>动作mutations</code>: 用来声明状态机可以接受的变化,本身是以个函数,所以可以在一个动作中取操作多个状态.</p>
+</blockquote>
+<pre><code class="language-vue">&lt;script&gt;
+    let first = {
+        template: `
+          &lt;div&gt;
+          这是一个组件
+          &lt;button @click=&quot;add&quot;&gt;点击数字增加&lt;/button&gt;
+          &lt;/div&gt;
+        `,
+        methods: {
+            add() {
+                // 在函数中向状态机提交一个变化  动作
+                this.$store.commit(&quot;num_add&quot;);
+            },
+        }
+    }
+
+    let second = {
+        template: `
+        &lt;div&gt;这是第二个组件
+            &lt;span&gt;点击组件1的按钮,让组件2中的数字发生变化---&gt;{{$store.state.number}}&lt;/span&gt;
+        &lt;/div&gt;
+        `
+    }
+
+    // 创建状态机  初始化状态state以及行为mutations
+    let myStore = new Vuex.Store({
+        // 状态:  被共享的数据
+        state: {
+            // 需要共享的数据
+            number: 3,
+        },
+        // 状态机的动作, 所有组件提交的动作都可以在此被接受
+        mutations: {
+            // 接收组件1提交的动作
+            num_add: function (state) {
+                // 在动作中可以对共享的数据做限制
+                if (state.number &lt; 10) {
+                    state.number++;
+                }
+            }
+        }
+    })
+
+    new Vue({
+        el: &quot;#app&quot;,
+        data: {},
+        components: {
+            first: first,
+            second: second
+        },
+        // 需要将定义好的状态机注入到vue实例中
+        store: myStore,
+    })
+&lt;/script&gt;
+</code></pre>
+<pre><code class="language-markdown"># 总结
+1. 导入依赖
+2. 创建状态机  初始化state与mutations
+3. 将状态机注入到vue实例中
+4. 当从状态机中取值时, 需要使用$store.state.参数名  js中使用this.$store.state.参数名
+5. 动作是可以传递参数的,  this.$store.comiit(&quot;动作名称&quot;, &quot;参数&quot;)
+        注意: 参数只能传递一个  但是可以将多个参数封装后进行传递
+</code></pre>
+<h3>1.3 getters的使用</h3>
+<blockquote>
+<p>当状态机中<code>state</code>的数据发生改变时, 可以通过<code>getters</code>来对state中发生变化的数据做对应的操作</p>
+</blockquote>
+<pre><code class="language-vue">&lt;script&gt;
+
+    let first = {
+        template: `
+          &lt;div&gt;这是第一个组件
+          &lt;button @click=&quot;add&quot;&gt;按钮&lt;/button&gt;
+          &lt;/div&gt;
+        `, methods: {
+            add() {
+                // 向状态机提交一个动作
+                this.$store.commit(&quot;add_count&quot;);
+            }
+        }
+    }
+
+    let second = {
+        template: `
+            &lt;div&gt;
+            &lt;span&gt;这是第二个组件-----&gt;{{$store.state.count}}&lt;/span&gt;
+            &lt;br&gt;
+            &lt;span&gt;获取count的相反数: {{$store.getters.change_count}}&lt;/span&gt;
+&lt;/div&gt;
+        `
+    }
+
+    let myStore = new Vuex.Store({
+        state: {
+            count: 1,
+        },
+        mutations: {
+            add_count: function (state) {
+                state.count++;
+            }
+        },
+        // getters与state的关系  类似于data  computed
+        getters: {
+            // 返回count的相反数
+            change_count(state) {
+                return 0 - state.count;
+            },
+        }
+    })
+
+    new Vue({
+        el: &quot;#app&quot;,
+        data: {},
+        components: {
+            first: first,
+            second: second,
+        },
+        store: myStore,
+    })
+&lt;/script&gt;
+</code></pre>
+<h2>2. 脚手架中使用vuex</h2>
+<blockquote>
+<p>脚手架中安装vuex: <code>npm install vuex@3.0.1</code></p>
+<p>在src目录下新建store/index.js</p>
+</blockquote>
+<ul>
+<li>store/idnex.js</li>
+</ul>
+<pre><code class="language-js">// 导包 vue  vuex
+import Vue from 'vue'
+import Vuex from 'vuex'
+
+// 将vuex注入到vue实例中
+Vue.use(Vuex)
+
+
+// 将定义好的vuex导出
+export default new Vuex.Store({
+    state: {},
+    mutations: {},
+    getters: {},
+})
+
+</code></pre>
+<ul>
+<li>src/main.js</li>
+</ul>
+<pre><code class="language-js">// The Vue build version to load with the `import` command
+// (runtime-only or standalone) has been set in webpack.base.conf with an alias.
+import Vue from 'vue'
+import App from './App'
+import router from './router'
+import store from &quot;./store&quot;
+
+Vue.config.productionTip = false
+
+/* eslint-disable no-new */
+new Vue({
+    el: '#app',
+    router,
+    components: {App},
+    template: '&lt;App/&gt;',
+    // 注入到vue实例中
+    store
+})
+
+
+</code></pre>
+<h2>3. element-ui</h2>
+<blockquote>
+<p>Element，一套为开发者、设计师和产品经理准备的基于 Vue 2.0 的桌面端组件库 </p>
+</blockquote>
+<p><a href="https://element.eleme.cn/#/zh-CN">官网: https://element.eleme.cn/#/zh-CN</a></p>
+<h3>2.1 环境安装</h3>
+<blockquote>
+<p>npm install element-ui</p>
+</blockquote>
+<pre><code class="language-js">......
+// 导入element-ui 以及样式
+import ElementUI from 'element-ui'
+import &quot;element-ui/lib/theme-chalk/index.css&quot;
+
+// 全局注册
+Vue.use(ElementUI)
+</code></pre>
+<h3>2.2 element-ui的使用</h3>
+<pre><code class="language-vue">&lt;el-button @click=&quot;add&quot;&gt;按钮&lt;/el-button&gt;
+&lt;el-button type=&quot;primary&quot; @click=&quot;add&quot; disabled&gt;按钮&lt;/el-button&gt;
+&lt;el-button type=&quot;success&quot; @click=&quot;add&quot;&gt;按钮&lt;/el-button&gt;
+&lt;el-button type=&quot;warning&quot; @click=&quot;add&quot; icon=&quot;el-icon-edit-outline&quot;&gt;修改&lt;/el-button&gt;
+&lt;el-button type=&quot;danger&quot; @click=&quot;add&quot; icon=&quot;el-icon-delete-solid&quot;&gt; 删除&lt;/el-button&gt;
+&lt;el-button type=&quot;info&quot; @click=&quot;add&quot;&gt;按钮&lt;/el-button&gt;
+</code></pre>
+<h1>作业</h1>
+<pre><code class="language-markdown">1. 掌握vuex的使用
+2. 使用element-ui替换表格(可选)
+3. 整理的vue的知识点  知识图书
+</code></pre><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

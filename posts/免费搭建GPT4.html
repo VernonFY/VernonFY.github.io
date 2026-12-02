@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>免费搭建GPT4 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>免费搭建GPT4</h1><div class="meta">2024-06-28<span class="tag">gpt4</span></div><h3>免费搭建GPT4</h3>
+<p>1.首先,前往 <a href="https://www.val.town/">https://www.val.town/</a> 注册一个账号,然后新建一个HTTP窗口。 </p>
+<p>2.接着,将我提供的代码粘贴到窗口中: 这段代码利用了Val Town平台和OpenAI的SDK,可以让我们轻松调用GPT4 API。你不用太关心具体实现,照着粘贴就行。 </p>
+<pre><code>import { OpenAI } from &quot;https://esm.town/v/std/openai&quot;;
+
+export default async function(req: Request): Promise&lt;Response&gt; {
+  if (req.method === &quot;OPTIONS&quot;) {
+    return new Response(null, {
+      headers: {
+        &quot;Access-Control-Allow-Origin&quot;: &quot;*&quot;,
+        &quot;Access-Control-Allow-Headers&quot;: &quot;*&quot;,
+      },
+      status: 204,
+    });
+  }
+  const openai = new OpenAI();
+
+  try {
+    var body = await req.json();
+  } catch (e) {
+    var search = (new URL(req.url)).searchParams;
+    body = {
+      &quot;messages&quot;: [{ &quot;role&quot;: &quot;user&quot;, &quot;content&quot;: search.get(&quot;q&quot;) || &quot;hello&quot; }],
+      &quot;temperature&quot;: 0.5,
+      &quot;presence_penalty&quot;: 0,
+      &quot;frequency_penalty&quot;: 0,
+      &quot;top_p&quot;: 1,
+      stream: true,
+      model: &quot;gpt-4-turbo&quot;,
+    };
+  }
+
+  const stream = await openai.chat.completions.create(body);
+
+  if (!body.stream) {
+    return new Response(JSON.stringify(body), {
+      headers: {
+        &quot;Access-Control-Allow-Origin&quot;: &quot;*&quot;,
+        &quot;Access-Control-Allow-Headers&quot;: &quot;*&quot;,
+        &quot;Content-Type&quot;: &quot;application/json; charset=UTF-8&quot;,
+      },
+    });
+  }
+  /*
+  const { readable, writable } = new TransformStream();
+  const my_stream_writer = writable.getWriter();
+  var encoder = new TextEncoder();
+  (async () =&gt; {
+    for await (const chunk of stream) {
+      my_stream_writer.write(encoder.encode(chunk.choices[0]?.delta?.content || &quot;&quot;));
+    }
+    my_stream_writer.close();
+  })();*/
+
+  const { readable, writable } = new TransformStream();
+  const my_stream_writer = writable.getWriter();
+  var reader = stream.toReadableStream().getReader();
+  var totalText = &quot;&quot;;
+  const decoder = new TextDecoder(&quot;utf-8&quot;, { stream: true });
+  var encoder = new TextEncoder();
+  (async () =&gt; {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalText += decoder.decode(value, { stream: true });
+      var msgs = totalText.split(&quot;\n&quot;);
+      totalText = msgs.pop();
+      for (let i in msgs) {
+        my_stream_writer.write(encoder.encode(`data: ${msgs[i]}\n\n`));
+      }
+      await new Promise((r) =&gt; {
+        setTimeout(r, 20);
+      });
+    }
+    my_stream_writer.close();
+  })();
+
+  return new Response(readable, {
+    headers: {
+      &quot;Access-Control-Allow-Origin&quot;: &quot;*&quot;,
+      &quot;Access-Control-Allow-Headers&quot;: &quot;*&quot;,
+      &quot;Content-Type&quot;: &quot;text/event-stream; charset=UTF-8&quot;,
+    },
+  });
+}
+</code></pre>
+<p>粘贴完代码后,点击Preview按钮,如果没有报错,恭喜你就成功了!😄 复制生成的URL,这就是你的GPT4 API地址。 </p><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

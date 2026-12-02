@@ -1,0 +1,845 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTML - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>HTML</h1><div class="meta">2024-10-07</div><h1>HTML</h1>
+<h3><strong>一、HTML简介</strong></h3>
+<p>HTML 俗称网页，就是我们打开浏览器访问任何一个网站所看到的都是由 HTML 页面提供的（或者与 HTML 技术相关的内容提供）。</p>
+<p>HTML 全称为 HyperText Markup Language，被译为<strong>超文本标记语言</strong>。所谓的超文本就是不仅只有文本内容，包括链接、音频和视频等内容。所谓标记语言，简单来说就是元素。也就是说，HTML 提供一系列的元素来构成一个页面中最基础的内容。</p>
+<p>HTML 是一种描述 Web 文档结构和语义的语言，它由元素组成，每个元素可以有一些属性或文本。</p>
+<p><strong>当你保存 HTML 文件时，既可以使用 .htm 也可以使用 .html 文件后缀。</strong></p>
+<h3>二、第一张网页</h3>
+<p>一个页面有且只有一个根标签是html，<html> 元素一般包含 <head> 和 <body> 两个元素，也就是 HTML 的头部和主体内容。</p>
+<pre><code class="language-html">&lt;html&gt;
+    &lt;head&gt;
+        &lt;title&gt;网页的标题&lt;/title&gt;
+    &lt;/head&gt;
+    &lt;body&gt;
+        &lt;!-- 这是一个文本框 --&gt;
+        &lt;input type=&quot;text&quot;&gt;&lt;/input&gt;
+    &lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<ul>
+<li><strong>HTML标签：</strong>由尖括号包围：<html>  <head>  <body></li>
+<li><strong>成对出现：</strong> <html></html>   <body></body>    <code>&lt;p&gt;&lt;/p&gt;</code>  ,即开标签和闭标签.</li>
+<li><strong>属性：</strong> 定义在开标签中，如input标签中的type属性</li>
+<li><strong>简写：</strong> 开闭标签之间的内容是标签体，如果标签体为空，则可以简写：<input type="text"/></li>
+<li><strong>注释：</strong> <!-- 注释内容 -->是注释标签</li>
+<li><strong><em>HTML文档在浏览器中被解释运行,展示的不是源码而是渲染之后的效果</em></strong></li>
+</ul>
+<h3>三、HTML头部</h3>
+<p>&lt; head &gt; 元素包含了当前 HTML 页面的所有头部元素，在 &lt; head &gt; 元素内必须定义 &lt; title &gt; 元素，还可以定义 &lt; script &gt;、&lt; link &gt; 等元素。</p>
+<p>这些 HTML 的头部元素定义了当前页面的标题、编码、使用的脚本或样式等信息。</p>
+<h4>1、title元素</h4>
+<p><strong>&lt; title &gt;元素定义了当前HTML页面的标题</strong></p>
+<pre><code class="language-html">&lt;title&gt;百度一下，你就知道&lt;/title&gt;
+</code></pre>
+<p><img alt="1530668619163" src="HTML.assets/1530668619163.png" /></p>
+<h4>2、meta元素</h4>
+<p><meta> 元素提供了 HTML 页面的元数据（Metadata），元数据是存储数据的信息。</p>
+<p><strong>通常用于设置页面的编码、描述、关键词、作者等信息。</strong></p>
+<p><meta> 元素不会显示在页面中，但会被浏览器解析。</p>
+<h5>2.1 定义网页内容的编码格式</h5>
+<pre><code class="language-html">&lt;meta charset=&quot;utf-8&quot;&gt;
+</code></pre>
+<h5>2.2 定义HTML页面关键字，用于搜索引擎</h5>
+<pre><code class="language-html">&lt;meta name=&quot;keywords&quot; content=&quot;HTML,CSS,XML,JavaScript&quot;&gt;
+</code></pre>
+<h5>2.3 定义HTML页面描述</h5>
+<pre><code class="language-html">&lt;meta name=&quot;description&quot; content=&quot;百知教育IT培训,java培训,PHP培训,UI培训,H5培训,linux培训,大数据培训,Python人工智能,IT行业培训领跑者,高薪就业 &quot;&gt;
+</code></pre>
+<h5>2.4 定义HTML页面作者</h5>
+<pre><code class="language-html">&lt;meta name=&quot;author&quot; content=&quot;百知教育&quot;&gt;
+</code></pre>
+<h3>四、HTML主体</h3>
+<h4>1、body元素</h4>
+<body> 标签定义文档的主体。
+
+<body> 元素包含文档的所有内容（比如文本、超链接、图像、表格和列表等等）。body元素中包含的内容（子标签）是用户可以看到的。
+
+一个 HTML 文件只能存在一个 <body> 标签。 
+
+
+
+#### 2、HTML元素基本构成
+
+##### 2.1  元素类型
+
+HTML 是标记语言，所谓**标记就是指页面中的元素（元素也可以叫做标签）**。一个完整的 HTML 页面都是由众多不同的元素组成的。
+
+
+
+**闭合元素**：必须包含开始元素和结束元素，如果没有结束元素会产生意料之外的错误。 
+
+
+<pre><code class="language-html">&lt;title&gt;百知教育Python人工智能培训&lt;/title&gt;
+&lt;p&gt;这是一个段落标签&lt;/p&gt;                     &lt;!--该标签的作用是表示一个段落，会有换行--&gt; 
+</code></pre>
+
+
+**空元素**：也可以叫做单元素，只需要开始元素，而不需要结束元素。
+
+
+<pre><code class="language-html">&lt;meta name=&quot;description&quot; content=&quot;渥瑞达Web前端培训&quot;&gt;
+
+&lt;br/&gt;            &lt;!-- 换行 -- &gt;   
+</code></pre>
+
+
+​    
+
+##### 2.2 HTML属性
+
+属性是设置在HTML元素中的，用于**为元素添加附加信息**。属性一般都是定义在开始元素中，并且是以“名称/值”对出现
+
+
+<pre><code class="language-html"> &lt;input type=&quot;text&quot; /&gt;   &lt;!-- 这是一个文本框 --&gt;
+
+ &lt;input type=&quot;button&quot; value=&quot;点我&quot; /&gt;   &lt;!-- 这是一个按钮 --&gt;
+</code></pre>
+
+
+
+
+### 五、HTML文本
+
+#### 1、标题元素
+
+HTML 提供了 6 个标题元素，由大到小依次为 `<h1> 到 <h6>`
+
+
+<pre><code class="language-html">&lt;h1&gt;这是一级标题&lt;/h1&gt;
+
+&lt;h2&gt;这是二级标题&lt;/h2&gt;
+
+&lt;h3&gt;这是三级标题&lt;/h3&gt;
+
+&lt;h4&gt;这是四级标题&lt;/h4&gt;
+
+&lt;h5&gt;这是五级标题&lt;/h5&gt;
+
+&lt;h6&gt;这是六级标题&lt;/h6&gt;
+</code></pre>
+
+
+![1530670234313](HTML.assets/1530670234313.png)
+
+
+
+#### 2、段落
+
+<p>元素定义段落</p>  : **浏览器会自动地在段落的前后添加空行**
+
+
+<pre><code class="language-html">&lt;p&gt;
+
+    这是一个段落.                
+
+&lt;/p&gt;
+
+&lt;p&gt;这是另一个段落.&lt;/p&gt;
+</code></pre>
+
+
+**注意：  在html中手动换行无效** 
+
+
+
+#### 3、换行
+
+<p> 元素定义的段落内容是不会自动换行的，如果换行需要使用 br 元素
+
+
+<pre><code class="language-html">&lt;body&gt;
+    生活赋予我们一种巨大的和无限高贵的礼品，这就是青春：充满着力量，充满着期待志愿，充满着求知和斗争的志向，充满着希望信心和青春。
+    &lt;br&gt;
+    人所缺乏的不是才干而是志向，不是成功的能力而是勤劳的意志。
+&lt;/body&gt;
+</code></pre>
+
+
+![1530670731312](HTML.assets/1530670731312.png)
+
+
+
+#### 4、水平线
+
+<hr>在浏览器中显示一条水平线（分隔线）效果。
+
+属性：size=“10”      color="red"   width="100px 或者  50%"    align="left/right/center"
+
+​           10像素高        颜色                             宽度                                  对齐方式
+
+
+<pre><code class="language-html">&lt;body&gt;
+    生活赋予我们一种巨大的和无限高贵的礼品，这就是青春：充满着力量，充满着期待志愿，充满着求知和斗争的志向，充满着希望信心和青春。
+    &lt;br&gt;
+    &lt;hr size=&quot;1&quot; width=&quot;100%&quot; color=&quot;red&quot;/&gt;
+    人所缺乏的不是才干而是志向，不是成功的能力而是勤劳的意志。
+&lt;/body&gt;
+</code></pre>
+
+
+![1530671029915](HTML.assets/1530671029915.png)
+
+
+
+#### 5、文本修饰
+
+##### 5.1 粗体字
+
+
+<pre><code class="language-html">这是一段正常未加粗的文本内容.
+&lt;br&gt;
+&lt;b&gt;这是一段加粗之后的文本内容.&lt;/b&gt;
+&lt;br&gt;
+&lt;strong&gt;粗体--着重强调&lt;/strong&gt;
+</code></pre>
+
+
+![1530672074778](HTML.assets/1530672074778.png)
+
+##### 5.2 斜体字
+
+
+<pre><code class="language-html">&lt;i&gt;这是一段斜体的文本内容.&lt;/i&gt;
+</code></pre>
+
+
+##### 5.3 下划线
+
+
+<pre><code class="language-html">&lt;body&gt;
+    证明人：&lt;u&gt;百知教育&lt;/u&gt;
+&lt;/body&gt;
+</code></pre>
+
+
+![1530671768110](HTML.assets/1530671768110.png)
+
+##### 5.4 删除线
+
+
+<pre><code class="language-html">&lt;body&gt;
+    &lt;del&gt;这是一段要被删除的文字&lt;/del&gt;
+&lt;/body&gt;
+</code></pre>
+
+
+![1530671905293](HTML.assets/1530671905293.png)
+
+##### 5.5 下标文字
+
+
+<pre><code>&lt;body&gt;
+    H&lt;sub&gt;2&lt;/sub&gt;O
+&lt;/body&gt;
+</code></pre>
+
+
+
+
+![1530672009385](HTML.assets/1530672009385.png)
+
+##### 5.6 上标文字
+
+<body>
+    3<sup>2</sup> = 9
+</body>
+
+![1530672138124](HTML.assets/1530672138124.png)
+
+##### 5.7 小号字
+
+
+<pre><code class="language-html">正常文字
+&lt;small&gt;小号文字&lt;/small&gt;
+</code></pre>
+
+![1530672191397](HTML.assets/1530672191397.png)
+
+##### 5.8 大号字
+
+
+<pre><code class="language-html">&lt;body&gt;
+    &lt;small&gt;小号文字&lt;/small&gt;
+    正常文字
+    &lt;big&gt;大号文字&lt;/big&gt;
+&lt;/body&gt;
+</code></pre>
+
+
+![1530672254286](HTML.assets/1530672254286.png)
+
+
+
+### 六、图像与链接
+
+#### 1、图像元素
+
+<img> 元素引入外部图像，<img> 元素是空元素。
+
+##### 1.1 src属性
+
+​   **src** 属性（必需），表示引入图像的 URL 地址。
+
+
+<pre><code class="language-html">&lt;img src=&quot;images/img.png&quot;&gt;
+</code></pre>
+
+
+图像可以是本地地址，也可以是网络地址。
+
+
+<pre><code class="language-html">&lt;img src=&quot;https://himg.bdimg.com/sys/portrait/item/c8764d725f6c6963656e6365g872fc876872f.jpg&quot;&gt;
+</code></pre>
+
+
+##### 1.2 图像大小
+
+**width** 和 **height** 属性用于设置图像显示的宽度和高度。
+
+
+<pre><code class="language-html">&lt;img src=&quot;img.png&quot; width=&quot;350&quot; height=&quot;233&quot; /&gt;
+</code></pre>
+
+
+##### 1.3 图像定位(了解)
+
+**align** 属性用于设置图像显示的位置。
+
+- left：水平方向居左。
+- right：水平方向居右。
+- top：垂直方向居上。
+- bottom：垂直方向居下。
+- middle：居中。
+
+
+<pre><code class="language-html">&lt;img src=&quot;img.png&quot; width=&quot;350&quot; height=&quot;233&quot; align=&quot;right&quot; /&gt;
+</code></pre>
+
+
+##### 1.4 alt属性
+
+
+<pre><code class="language-html">&lt;img src=&quot;abcdef.png&quot; alt=&quot;无法加载图片&quot;/&gt;
+</code></pre>
+
+
+![1530673186561](HTML.assets/1530673186561.png)
+
+
+
+#### 2、超链接
+
+##### 2.1 用法
+
+**href 属性**（必需），表示指定跳转的 URL 地址
+
+
+<pre><code class="language-html">&lt;a href=&quot;http://www.baizhiedu.com&quot;&gt;百知教育&lt;/a&gt;
+</code></pre>
+
+
+
+
+##### 2.2 打开方式： target 属性
+
+<a> 元素的 target 属性用于设置链接的打开方式。
+
+- _blank：在新窗口打开链接。
+- _self：在当前窗口打开链接。
+
+
+<pre><code class="language-html">&lt;a href=&quot;http://www.baizhiedu.com&quot; target=&quot;_blank&quot;&gt;百知教育&lt;/a&gt;
+</code></pre>
+
+
+
+
+##### 2.3 锚点
+
+
+<pre><code class="language-html">&lt;body&gt;
+    &lt;a name=&quot;postion&quot;&gt;&lt;/a&gt;       &lt;!-- 定义锚点 --&gt;
+    &lt;!-- 页面其它内容
+        ...
+        ...
+        ...
+     --&gt;
+    &lt;a href=&quot;#postion&quot;&gt;定位到postion的位置&lt;/a&gt;  &lt;!-- 链接到锚点 --&gt;
+&lt;/body&gt;
+</code></pre>
+
+
+
+
+##### 2.4 回到顶部的空链接
+
+
+<pre><code class="language-html">&lt;body&gt;
+    &lt;!-- 页面其它内容
+        ...
+        ...
+        ...
+     --&gt;
+    &lt;a href=&quot;#&quot;&gt;回到顶部&lt;/a&gt;   &lt;!-- 回到顶部 --&gt;
+&lt;/body&gt;
+</code></pre>
+
+
+
+
+### 七、列表
+
+#### 1、无序列表
+
+##### 1.1 定义无序列表
+
+<ul> 元素定义无序列表，用于列出页面上没有特定次序的条目。
+
+
+<pre><code class="language-html">&lt;ul&gt;    
+    &lt;li&gt;北京市&lt;/li&gt;    
+    &lt;li&gt;上海市&lt;/li&gt;    
+    &lt;li&gt;重庆市&lt;/li&gt;
+&lt;/ul&gt;
+</code></pre>
+
+
+![1530684550787](HTML.assets/1530684550787.png)
+
+
+
+##### 1.2 type属性
+
+定义列表的项目符号的类型
+
+- disc：实心圆，默认值。
+- circle：空心圆。
+- square：实心矩形。
+
+
+<pre><code class="language-html">&lt;ul type=&quot;circle&quot;&gt;  
+        &lt;li&gt;北京市&lt;/li&gt;    
+        &lt;li&gt;上海市&lt;/li&gt;    
+        &lt;li&gt;重庆市&lt;/li&gt;
+&lt;/ul&gt;
+</code></pre>
+
+
+![1530684771419](HTML+CSS_pic/1530684771419.png)
+
+#### 2、有序列表
+
+##### 2.1 定义有序列表
+
+
+<pre><code class="language-html">&lt;ol&gt;    
+        &lt;li&gt;北京市&lt;/li&gt;    
+        &lt;li&gt;上海市&lt;/li&gt;    
+        &lt;li&gt;重庆市&lt;/li&gt;
+&lt;/ol&gt;
+</code></pre>
+
+
+![1530684878880](HTML.assets/1530684878880.png)
+
+
+
+##### 2.2 type属性
+
+- 1：数字值，默认值。
+- a 或 A：小写或大写字母。
+- i 或 I：小写或大写罗马数字。
+
+
+<pre><code class="language-html">&lt;ol type=&quot;a&quot;&gt;   
+    &lt;li&gt;北京市&lt;/li&gt;    
+    &lt;li&gt;上海市&lt;/li&gt;    
+    &lt;li&gt;重庆市&lt;/li&gt;
+&lt;/ol&gt;
+</code></pre>
+
+![1530685009075](HTML.assets/1530685009075.png)
+
+#### 3、自定义列表
+
+
+
+### 八、表格
+
+#### 1、表格使用
+
+表格由 < table > 标签来定义。每个表格均有若干行（由 <tr> 标签定义），每行被分割为若干单元格（由 <td>  标签定义）。
+
+
+<pre><code class="language-html">&lt;table&gt;
+    &lt;tr&gt;
+        &lt;td&gt;第1行，第1列&lt;/td&gt;
+        &lt;td&gt;第1行，第2列&lt;/td&gt;
+    &lt;/tr&gt;
+    &lt;tr&gt;
+        &lt;td&gt;第2行，第1列&lt;/td&gt;
+        &lt;td&gt;第2行，第2列&lt;/td&gt;
+    &lt;/tr&gt;
+&lt;/table&gt;
+</code></pre>
+
+
+![1530685462072](HTML.assets/1530685462072.png)
+
+#### 2、表格属性
+
+| 属性名称        | 描述                                     |
+| --------------- | ---------------------------------------- |
+| width 和 height | 设置表格的宽度和高度                     |
+| align           | 设置表格的对齐方式                       |
+| border          | 设置表格的边框宽度                       |
+| bgcolor         | 设置表格的背景颜色                       |
+| cellpadding     | 设置内边距（单元格边框与内容之间的距离） |
+| cellspacing     | 设置外边距（单元格之间的距离）           |
+| bordercolor     | 边框颜色                                 |
+
+
+<pre><code class="language-html">&lt;table border=&quot;1&quot; cellspacing=&quot;0&quot; bgcolor=&quot;gray&quot; bordercolor=&quot;red&quot; width=&quot;300px&quot; height=&quot;100px&quot; align=&quot;left&quot;&gt;
+    &lt;tr&gt;
+        &lt;td&gt;第1行，第1列&lt;/td&gt;
+        &lt;td&gt;第1行，第2列&lt;/td&gt;
+    &lt;/tr&gt;
+    &lt;tr&gt;
+        &lt;td&gt;第2行，第1列&lt;/td&gt;
+        &lt;td&gt;第2行，第2列&lt;/td&gt;
+    &lt;/tr&gt;
+&lt;/table&gt;
+</code></pre>
+
+![1530685943196](HTML.assets/1530685943196.png)
+
+#### 3、tr元素
+
+| 属性名称 | 值                          | 描述         |
+| -------- | --------------------------- | ------------ |
+| align    | right、left、center         | 左右对齐方式 |
+| valign   | top 、middle 、bottom       | 垂直对齐方式 |
+| bgcolor  | rgb(xxx,xxx,xxx)、colorName | 背景颜色     |
+
+
+<pre><code class="language-html">&lt;table border=&quot;1&quot; cellspacing=&quot;0&quot; width=&quot;500px&quot; height=&quot;100px&quot;&gt;
+    &lt;tr align=&quot;center&quot;&gt;
+        &lt;td&gt;第1行，第1列&lt;/td&gt;
+        &lt;td&gt;第1行，第2列&lt;/td&gt;
+    &lt;/tr&gt;
+    &lt;tr align=&quot;right&quot; valign=&quot;top&quot; bgcolor=&quot;blue&quot;&gt;
+        &lt;td&gt;第2行，第1列&lt;/td&gt;
+        &lt;td&gt;第2行，第2列&lt;/td&gt;
+    &lt;/tr&gt;
+&lt;/table&gt;
+</code></pre>
+
+
+![1530695272576](HTML.assets/1530695272576.png)
+
+
+
+#### 4、td元素
+
+<td> 元素是定义表格的数据单元格。
+
+| 属性名称         | 值                  | 描述                       |
+| ---------------- | ------------------- | -------------------------- |
+| align            | right、center、left | 设置水平对齐方式           |
+| valign           | top、middle、bottom | 设置垂直对齐方式           |
+| width和height    | pixels 、%          | 设置单元格的宽和高         |
+| colspan和rowspan | number              | 设置单元格的跨列和跨行数量 |
+| bgcolor          | rbg()、colorName    | 单元格背景色               |
+
+
+<pre><code class="language-html">&lt;table border=&quot;1&quot; cellspacing=&quot;0&quot; width=&quot;500px&quot; height=&quot;100px&quot;&gt;
+    &lt;tr&gt;
+        &lt;td align=&quot;center&quot;&gt;第1行，第1列&lt;/td&gt;
+        &lt;td valign=&quot;top&quot;&gt;第1行，第2列&lt;/td&gt;
+    &lt;/tr&gt;
+    &lt;tr&gt;
+        &lt;td width=&quot;300px&quot;&gt;第2行，第1列&lt;/td&gt;
+        &lt;td bgcolor='red'&gt;第2行，第2列&lt;/td&gt;
+    &lt;/tr&gt;
+&lt;/table&gt;
+</code></pre>
+
+
+![1530697152946](HTML.assets/1530697152946.png)
+
+
+
+**合并行和列**
+
+
+<pre><code class="language-html">&lt;table border=&quot;1&quot; cellspacing=&quot;0&quot; width=&quot;500px&quot; height=&quot;200px&quot;&gt;
+    &lt;tr&gt;
+        &lt;td&gt;第1行，第1列&lt;/td&gt;
+        &lt;td&gt;第1行，第2列&lt;/td&gt;
+    &lt;/tr&gt;
+    &lt;tr&gt;
+        &lt;td colspan=&quot;2&quot;&gt;第2行，第1列&lt;/td&gt;     
+    &lt;/tr&gt;
+    &lt;tr&gt;
+        &lt;td&gt;第3行，第1列&lt;/td&gt;
+        &lt;td rowspan=&quot;2&quot;&gt;第3行，第2列&lt;/td&gt;
+    &lt;/tr&gt;
+    &lt;tr&gt;
+        &lt;td&gt;第4行，第1列&lt;/td&gt;
+    &lt;/tr&gt;
+&lt;/table&gt;
+</code></pre>
+
+![1530697074613](HTML.assets/1530697074613.png)
+
+
+
+#### 5、表格标题caption
+
+<caption> 元素用于定义表格的标题，必须紧随 <table> 元素之后，且只能对每个表格定义一个标题。
+
+
+<pre><code class="language-html">&lt;table border=&quot;1&quot; cellspacing=&quot;0&quot; width=&quot;500px&quot; height=&quot;100px&quot;&gt;
+    &lt;caption&gt;表格标题&lt;/caption&gt;
+    &lt;tr&gt;
+        &lt;td&gt;第1行，第1列&lt;/td&gt;
+        &lt;td&gt;第1行，第2列&lt;/td&gt;
+    &lt;/tr&gt;
+    &lt;tr&gt;
+        &lt;td&gt;第2行，第1列&lt;/td&gt;
+        &lt;td&gt;第2行，第2列&lt;/td&gt;
+    &lt;/tr&gt;
+&lt;/table&gt;
+</code></pre>
+
+
+![1530697414224](HTML.assets/1530697414224.png)
+
+
+
+#### 6、表头thead、tbody表主体、tfoot表脚注 
+
+<thead> 标签定义表格的表头。 
+
+
+<pre><code class="language-html">&lt;table border=&quot;1&quot; cellspacing=&quot;0&quot; width=&quot;500px&quot; height=&quot;100px&quot;&gt;
+    &lt;caption&gt;信息&lt;/caption&gt;
+    &lt;thead&gt;
+        &lt;tr&gt;
+            &lt;th&gt;姓名&lt;/th&gt; &lt;!-- 定义表头单元格 会加粗显示 --&gt;  
+            &lt;th&gt;性别&lt;/th&gt;
+        &lt;/tr&gt;
+    &lt;/thead&gt;
+    &lt;tr&gt;
+        &lt;td&gt;Tom&lt;/td&gt;
+        &lt;td&gt;boy&lt;/td&gt;
+    &lt;/tr&gt;
+    &lt;tr&gt;
+        &lt;td&gt;Linda&lt;/td&gt;
+        &lt;td&gt;girl&lt;/td&gt;
+    &lt;/tr&gt;
+&lt;/table&gt;
+</code></pre>
+
+
+tfoot 元素应该与 [thead](http://www.w3school.com.cn/tags/tag_thead.asp) 和 [tbody](http://www.w3school.com.cn/tags/tag_tbody.asp) 元素结合起来使用。 （比较少用）
+
+
+
+### 九、表单
+
+#### 1、form 元素
+
+表单用<form>标签描述，表单内部可以有多个子标签，用来完成用户信息的收集，并发送请求给服务器。
+
+属性：action=“xxx”  method="get/post" 
+
+​              请求地址            请求方式
+
+
+<pre><code class="language-html">http://www.baidu.com?uname=abc&amp;passwd=123
+&lt;form action=&quot;http://www.baidu.com&quot; method=&quot;get&quot;&gt;
+    username:&lt;input type=&quot;text&quot; name=&quot;uname&quot; id=&quot;uname115&quot;/&gt;&lt;br/&gt;  # abc
+    password:&lt;input type=&quot;text&quot; name=&quot;passwd&quot; id=&quot;pwd115&quot;/&gt;&lt;br/&gt;   # 123
+    &lt;input type=&quot;submit&quot; value=&quot;提交&quot; id=&quot;sub115&quot;/&gt;
+&lt;/form&gt;
+</code></pre>
+
+
+
+
+#### 2、表单元素
+
+<input> 元素有很多不同类型，根据不同的 *type* 属性来决定。 
+
+
+<pre><code class="language-html">用户名：&lt;input type=&quot;text&quot; name=&quot;txt&quot; /&gt;  &lt;!-- text表示文本框--&gt;
+</code></pre>
+
+
+![1530757524606](HTML.assets/1530757524606.png)
+
+- **type属性：**
+
+| 类型名称 | 描述       |
+| -------- | ---------- |
+| text     | 文本输入框 |
+| password | 密码框     |
+| radio    | 单选按钮   |
+| checkbox | 复选框     |
+| button   | 按钮       |
+| submit   | 提交按钮   |
+| reset    | 重置按钮   |
+| file     | 文件域     |
+
+- **name属性** ：标签的普通的属性，相当于别名，是每个输入控件的重要属性==请求参数名。
+
+- **id属性** ： 标签的唯一标识名，不能重复。
+
+- **value属性** ：标签的普通属性，是重要属性==请求参数值。
+
+
+##### 2.1 文本框
+
+
+<pre><code class="language-html">用户名：&lt;input type=&quot;text&quot; name=&quot;txt&quot; /&gt;  &lt;!-- text表示文本框--&gt;
+</code></pre>
+
+
+![1530758139189](HTML.assets/1530758139189.png)
+
+
+<pre><code class="language-html">用户名：&lt;input type=&quot;text&quot; name=&quot;pwd&quot; value=&quot;Mr_lee&quot; maxlength=&quot;10&quot; readonly=&quot;readonly&quot; /&gt;
+</code></pre>
+
+
+<!-- value：值  maxlength：最大长度  readonly：只读-->
+
+##### 2.2 密码框
+
+
+<pre><code class="language-html">密码：&lt;input type=&quot;password&quot; name=&quot;pwd&quot; value=&quot;123456&quot; /&gt;
+</code></pre>
+
+
+![1530758213655](HTML.assets/1530758213655.png)
+
+##### 2.3 单选按钮
+
+
+<pre><code class="language-html">&lt;!-- name：值必须一样，value：表示提交表单时的值 checked:默认选中--&gt;
+&lt;input type=&quot;radio&quot; name=&quot;sex&quot; value=&quot;1&quot;&gt;男       
+&lt;input type=&quot;radio&quot; name=&quot;sex&quot; value=&quot;0&quot; checked=&quot;checked&quot;&gt;女
+</code></pre>
+
+
+![1530758647865](HTML.assets/1530758647865.png)
+
+##### 2.4 复选框
+
+
+<pre><code class="language-html">&lt;input type=&quot;checkbox&quot; name=&quot;course&quot; value=&quot;Mysql&quot;&gt;Mysql
+&lt;input type=&quot;checkbox&quot; name=&quot;course&quot; value=&quot;HTML&quot;&gt;HTML
+&lt;input type=&quot;checkbox&quot; name=&quot;course&quot; value=&quot;Linux&quot;&gt;Linux
+&lt;input type=&quot;checkbox&quot; name=&quot;course&quot; value=&quot;Django&quot;&gt;Django
+</code></pre>
+
+
+![1530758924865](HTML.assets/1530758924865.png)
+
+##### 2.5 按钮
+
+
+<pre><code class="language-html">&lt;input type=&quot;button&quot; name=&quot;btn&quot; value=&quot;点我&quot;&gt;
+</code></pre>
+
+
+![1530759170832](HTML.assets/1530759170832.png)
+
+##### 2.6 提交按钮
+
+
+<pre><code class="language-html">&lt;input type=&quot;submit&quot; name=&quot;sub_btn&quot; value=&quot;提交&quot;&gt;
+</code></pre>
+
+
+![1530759206331](HTML.assets/1530759206331.png)
+
+##### 2.7 重置按钮
+
+
+<pre><code class="language-html">&lt;input type=&quot;reset&quot; name=&quot;set_btn&quot; value=&quot;重置&quot;&gt;
+</code></pre>
+
+
+![1530759252821](HTML.assets/1530759252821.png)
+
+2.8 文件域
+
+
+<pre><code class="language-html">&lt;input type=&quot;file&quot;&gt;
+</code></pre>
+
+
+![1530759404657](HTML.assets/1530759404657.png)
+
+##### 2.9 文本域
+
+
+<pre><code class="language-html">&lt;textarea name=&quot;txtInfo&quot; rows=&quot;4&quot; cols=&quot;20&quot;&gt;&lt;/textarea&gt;
+</code></pre>
+
+
+![1530759866508](HTML.assets/1530759866508.png)
+
+
+
+#### 3、下拉选框
+
+
+<pre><code class="language-html">选择课程：
+&lt;select name=&quot;course&quot;&gt;
+    &lt;option value=&quot;1&quot;&gt;Java&lt;/option&gt;
+    &lt;option value=&quot;2&quot; selected=&quot;selected&quot;&gt;C++&lt;/option&gt;
+    &lt;option value=&quot;3&quot;&gt;PHP&lt;/option&gt;
+&lt;/select&gt;
+</code></pre>
+
+
+![1530759604602](HTML.assets/1530759604602.png)
+
+#### 4、表单综合实例
+
+![1530759682014](HTML.assets/1530759682014.png)
+
+
+
+### 十、特殊符号
+
+| 显示结果 | 描述              | 实体名称 |
+| -------- | ----------------- | -------- |
+|          | 空格              | &nbsp;   |
+| <        | 小于号            | &lt;     |
+| >        | 大于号            | &gt;     |
+| ©        | 版权（copyright） | &copy;   |
+| ®        | 注册商标          | &reg;    |
+| ™        | 商标              | &trade;  |<p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

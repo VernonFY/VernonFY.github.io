@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>jQuery-前端正则化校验 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>jQuery-前端正则化校验</h1><div class="meta">2020-09-14<span class="tag">jQuery</span></div><p>邮箱,手机号,密码强度 <strong>正则校验</strong></p>
+<p>比较常用的正则校验</p>
+<!-- more -->
+
+<h2>jQuery-前端正则化校验</h2>
+<h3>失焦校验验证用户名是否为邮箱或手机号</h3>
+<pre><code>&lt;script src=&quot;/static/js/jquery.1.4.2-min.js&quot;&gt;&lt;/script&gt;
+</code></pre>
+<pre><code class="language-javascript">{#table下的所有的收入框失焦验证信息#}
+$('#txt_username').blur(function () {
+    var re_phone = /^1[34578]\d{9}$/;
+    var re_email = /^[a-zA-Z0-9_-]+@([a-zA-Z0-9_-])+\.[A-Za-z]{2,3}/;
+    //根据判断结果相应改变效果
+    if (re_phone.test($(&quot;#txt_username&quot;).val()) || re_email.test($(&quot;#txt_username&quot;).val())) {
+        $(&quot;#spn_username_ok&quot;).css('display','inline-block');
+        $(&quot;#spn_username_ok&quot;).attr('class','icon_yes');
+        $(&quot;#spn_username_ok&quot;).html('');
+    }else { 
+        $(&quot;#spn_username_ok&quot;).css('display','inline-block');
+        $(&quot;#spn_username_ok&quot;).attr('class','');
+        $(&quot;#spn_username_ok&quot;).html('请检查手机号或邮箱的格式！');
+    }
+});
+</code></pre>
+<h3>失焦校验密码强弱程度</h3>
+<pre><code class="language-javascript">{# 密码强弱 #}
+        $('#txt_password').blur(function () {
+            var re_week = /^.*(?=.{6,})(?=.*\d).*$|^.*(?=.{6,})(?=.*[A-Za-z]).*$/;
+            var re_medium = /^.*(?=.{6,})(?=.*\d)(?=.*[A-Za-z]).*$/;
+            var re_strong = /^.*(?=.{6,})(?=.*\d)(?=.*[A-Za-z])(?=.*[!@#$%^&amp;*?]).*$/;
+            var pwd = $(&quot;#txt_password&quot;).val();
+            if (pwd.length &lt; 6){
+                $(&quot;#spn_epassword_ok&quot;).css('display','none');
+                $(&quot;#spn_epassword_ok&quot;).attr('class','icon_wrong');
+                $(&quot;#spnPwdStrong2&quot;).css('display','none');
+                $(&quot;#spnPwdStrong1&quot;).css('display','none');
+                $(&quot;#spnPwdStrong3&quot;).css('display','none');
+                $(&quot;#J_tipPassword&quot;).html(&quot;密码长度小于6位&quot;)
+                return false
+            } else if (re_strong.test(pwd)) {
+                $(&quot;#spnPwdStrong3&quot;).css('display', 'inline-block');
+                $(&quot;#spnPwdStrong2&quot;).css('display','none');
+                $(&quot;#spnPwdStrong1&quot;).css('display','none');
+                $(&quot;#J_tipPassword&quot;).html('');
+                $(&quot;#spn_epassword_ok&quot;).css('display', 'inline-block');
+                $(&quot;#spn_epassword_ok&quot;).attr('class', 'icon_yes');
+                return true
+            }else if (re_medium.test(pwd)) {
+                $(&quot;#spnPwdStrong2&quot;).css('display','inline-block');
+                $(&quot;#spnPwdStrong1&quot;).css('display','none');
+                $(&quot;#spnPwdStrong3&quot;).css('display','none');
+                $(&quot;#J_tipPassword&quot;).html('');
+                $(&quot;#spn_epassword_ok&quot;).css('display','inline-block');
+                $(&quot;#spn_epassword_ok&quot;).attr('class','icon_yes');
+                return true
+            }else if (re_week.test(pwd)){
+                $(&quot;#spnPwdStrong1&quot;).css('display','inline-block');
+                $(&quot;#spnPwdStrong2&quot;).css('display','none');
+                $(&quot;#spnPwdStrong3&quot;).css('display','none');
+                $(&quot;#J_tipPassword&quot;).html('');
+                $(&quot;#spn_epassword_ok&quot;).css('display','inline-block');
+                $(&quot;#spn_epassword_ok&quot;).attr('class','icon_yes');
+                return true
+            }
+        });
+</code></pre>
+<h3>比较常用的正则校验</h3>
+<pre><code class="language-javascript">//校验普通电话、传真号码：可以“+”开头，除数字外，可含有“-” 
+var patrn = /^[+]{0,1}(d){1,4}[ ]?([-]?((d)|[ ]){1,12})+$/;
+//校验邮政编码 
+var patrn = /^[a-zA-Z0-9 ]{3,12}$/;
+//校验是否IP地址 
+var patrn = /^[0-9.]{1,20}$/;
+//校验密码强弱
+var re_week = /^.*(?=.{6,})(?=.*\d).*$|^.*(?=.{6,})(?=.*[A-Za-z]).*$/;
+var re_medium = /^.*(?=.{6,})(?=.*\d)(?=.*[A-Za-z]).*$/;
+var re_strong = /^.*(?=.{6,})(?=.*\d)(?=.*[A-Za-z])(?=.*[!@#$%^&amp;*?]).*$/;
+//校验电话
+var re_phone = /^1[34578]\d{9}$/;
+//校验email
+var re_email = /^[a-zA-Z0-9_-]+@([a-zA-Z0-9_-])+\.[A-Za-z]{2,3}/;
+
+
+</code></pre>
+<pre><code class="language-markdown">Email地址：^\w+([-+.]\w+)*@\w+([-.]\w+)*\.\w+([-.]\w+)*$
+域名：[a-zA-Z0-9][-a-zA-Z0-9]{0,62}(\.[a-zA-Z0-9][-a-zA-Z0-9]{0,62})+\.?
+InternetURL：[a-zA-z]+://[^\s]* 或 ^http://([\w-]+\.)+[\w-]+(/[\w-./?%&amp;=]*)?$
+手机号码：^(13[0-9]|14[5|7]|15[0|1|2|3|4|5|6|7|8|9]|18[0|1|2|3|5|6|7|8|9])\d{8}$
+电话号码(&quot;XXX-XXXXXXX&quot;、&quot;XXXX-XXXXXXXX&quot;、&quot;XXX-XXXXXXX&quot;、&quot;XXX-XXXXXXXX&quot;、&quot;XXXXXXX&quot;和&quot;XXXXXXXX)：^(\(\d{3,4}-)|\d{3.4}-)?\d{7,8}$
+国内电话号码(0511-4405222、021-87888822)：\d{3}-\d{8}|\d{4}-\d{7}
+电话号码正则表达式（支持手机号码，3-4位区号，7-8位直播号码，1－4位分机号）: ((\d{11})|^((\d{7,8})|(\d{4}|\d{3})-(\d{7,8})|(\d{4}|\d{3})-(\d{7,8})-(\d{4}|\d{3}|\d{2}|\d{1})|(\d{7,8})-(\d{4}|\d{3}|\d{2}|\d{1}))$)
+身份证号(15位、18位数字)，最后一位是校验位，可能为数字或字符X：(^\d{15}$)|(^\d{18}$)|(^\d{17}(\d|X|x)$)
+帐号是否合法(字母开头，允许5-16字节，允许字母数字下划线)：^[a-zA-Z][a-zA-Z0-9_]{4,15}$
+密码(以字母开头，长度在6~18之间，只能包含字母、数字和下划线)：^[a-zA-Z]\w{5,17}$
+强密码(必须包含大小写字母和数字的组合，不能使用特殊字符，长度在 8-10 之间)：^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])[a-zA-Z0-9]{8,10}$
+强密码(必须包含大小写字母和数字的组合，可以使用特殊字符，长度在8-10之间)：^(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,10}$
+日期格式：^\d{4}-\d{1,2}-\d{1,2}
+一年的12个月(01～09和1～12)：^(0?[1-9]|1[0-2])$
+一个月的31天(01～09和1～31)：^((0?[1-9])|((1|2)[0-9])|30|31)$
+</code></pre><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

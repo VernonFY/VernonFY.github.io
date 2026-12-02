@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MySQL_02 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>MySQL_02</h1><div class="meta">2024-10-07</div><h1>MySQL_02</h1>
+<h3>一、表连接</h3>
+<h4>1、概述</h4>
+<p>两张表或多张表联合查询，共同提供数据，最终得出结果。 用户表和订单表    员工表和部门表</p>
+<p>本章节我们将向大家介绍如何使用 MySQL 的 JOIN 在两个或多个表中查询数据。 </p>
+<h4>2、表连接使用</h4>
+<h5>2.1 连接方式</h5>
+<ul>
+<li>内连接  <code>inner join</code>          数据必须一一对应  不会出现null数据</li>
+<li>外连接</li>
+<li>左外连接    <code>left outer join</code>            左表优先   左表数据全显  右表无数据显示null</li>
+<li>右外连接    <code>right outer join</code>          右表优先   右表数据全显  左表无数据显示null</li>
+<li>自连接   多用于类别表 ，不区分连接方式，只不过是 连接的双方是同一张表而已</li>
+</ul>
+<h5>2.2 内连接</h5>
+<p>语法：</p>
+<pre><code class="language-sql">select ... from 表1 as 别名1 inner join 表2 as 别名2 on 别名1.列名 = 别名2.列名    
+-- on表示连接条件 --
+</code></pre>
+<p>使用示例：</p>
+<ul>
+<li>查询员工的信息和所在部门的名称</li>
+</ul>
+<pre><code class="language-mysql">select  t1.*,t2.title from t_employee as t1 inner join t_department as t2 on t1.dept_id = t2.id;
+</code></pre>
+<p>内连接的 ‘<strong>inner</strong>’ 可省略为 '<strong>join</strong>'</p>
+<p>技巧：在表连接时，为各个表，定义别名，防止列名命名冲突</p>
+<h5>2.3 表连接执行过程</h5>
+<ul>
+<li>
+<p>如果是 A inner join B则A为主表，B为从表</p>
+</li>
+<li>
+<p>主表中的任何一条数据，都要试图和B中的每一行取连接，是否能够真正连接，取决于on是否被满足</p>
+</li>
+<li>
+<p>on条件满足后，主从双方将自己对应的行，放入最终的大表中</p>
+</li>
+</ul>
+<p><img alt="table_join" src="MySQL_02.assets/table_join-1566820017709.png" /> </p>
+<h5>2.4 外连接</h5>
+<ul>
+<li>如上将 ‘<strong>inner join</strong>’ 换成 ‘<strong>right outer join</strong>’ 换成‘<strong>left outer join</strong>’ 即是右外连接 或 左外连接。</li>
+<li>其中外连接的 ‘<strong>outer</strong>’  可以省略为  ‘<strong>left/ritht join</strong>’ </li>
+</ul>
+<h5>2.5 外连接与内连接的区别</h5>
+<ul>
+<li>外连接：左外连接的左表（主表），右外连接的右表（主表） 数据全显，如果没有对方数据，用null填充。</li>
+<li>内连接：只有存在匹配数据的数据才会显示在最终结果中。</li>
+</ul>
+<h5>2.6 自连接</h5>
+<p>自连接即自己连接自己，多用于类别表中 </p>
+<p><img alt="1550039357541" src="Mysql_02.assets/1550039357541.png" /> </p>
+<pre><code class="language-mysql">select 
+    t1.id,t1.level,t1.title,t2.title,t2.level
+from 
+    t_cate  t1
+JOIN
+    t_cate t2
+ON
+    t1.id=t2.parent_id
+</code></pre>
+<h5>2.7 多表连接</h5>
+<p>示例：员工、部门、地区</p>
+<ul>
+<li>查询所有员工的信息及所在部门的信息和部门所在的地区的信息</li>
+</ul>
+<pre><code class="language-mysql">SELECT
+    emp.*,dept.*,loc.*
+FROM    
+    t_employee emp
+left JOIN
+    t_department dept
+on 
+    emp.dept_id = dept.id
+right JOIN
+    t_location loc
+on 
+    loc.id = dept.loc_id;
+</code></pre>
+<h3>二、建表操作</h3>
+<h4>1、数据类型</h4>
+<ul>
+<li>数字类型   </li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>类型名称</th>
+<th>大小</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>tinyint</td>
+<td>1字节</td>
+<td>极小整数值</td>
+</tr>
+<tr>
+<td>smallint</td>
+<td>2字节 -32768 32767</td>
+<td>小整数值</td>
+</tr>
+<tr>
+<td>mediumint</td>
+<td>3字节</td>
+<td>大整数值</td>
+</tr>
+<tr>
+<td>int或integer</td>
+<td>4字节    -2147483648   2147483647</td>
+<td>大整数值</td>
+</tr>
+<tr>
+<td>bigint</td>
+<td>8字节</td>
+<td>极大整数值</td>
+</tr>
+<tr>
+<td>float</td>
+<td>4字节</td>
+<td>单精度 浮点数值</td>
+</tr>
+<tr>
+<td>double</td>
+<td>8字节</td>
+<td>双精度 浮点数值</td>
+</tr>
+<tr>
+<td>decimal</td>
+<td>decimal(m,n) 无固定大小   decimal(8,3)</td>
+<td>小数值</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>字符类型  </li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>类型名称</th>
+<th>大小</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>char</td>
+<td>0-255字节</td>
+<td>定长字符串 char(10) 固定占用10字节</td>
+</tr>
+<tr>
+<td>varchar</td>
+<td>0-65535字节</td>
+<td>变长字符串 varchar(20)  表示最大长度</td>
+</tr>
+<tr>
+<td>tinyblob</td>
+<td>0-255字节</td>
+<td>不超过255个字符的二进制字符串</td>
+</tr>
+<tr>
+<td>tinytext</td>
+<td>0-255字节</td>
+<td>短文本字符串</td>
+</tr>
+<tr>
+<td>blob</td>
+<td>0-65535字节</td>
+<td>二进制形式的长文本数据</td>
+</tr>
+<tr>
+<td>text</td>
+<td>0-65535字节</td>
+<td>长文本数据</td>
+</tr>
+<tr>
+<td>mediumblob</td>
+<td>0-16777215字节</td>
+<td>二进制形式的中等长度文本数据</td>
+</tr>
+<tr>
+<td>mediumtext</td>
+<td>0-16777215字节</td>
+<td>中等长度文本数据</td>
+</tr>
+<tr>
+<td>longblob</td>
+<td>0-4294967295字节</td>
+<td>二进制形式的极大文本数据</td>
+</tr>
+<tr>
+<td>longtext</td>
+<td>0-4294967295字节</td>
+<td>极大文本数据</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>日期和时间类型</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>类型名称</th>
+<th>格式</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DATE</td>
+<td>YYYY-MM-DD</td>
+<td>日期</td>
+</tr>
+<tr>
+<td>TIME</td>
+<td>HH:MM:SS</td>
+<td>时间</td>
+</tr>
+<tr>
+<td>DATETIME</td>
+<td>YYYY-MM-DD HH:MM:SS</td>
+<td>混合日期和时间</td>
+</tr>
+<tr>
+<td>TIMESTAMP</td>
+<td>YYYY-MM-DD HH:MM:SS</td>
+<td>混合日期和时间，时间戳</td>
+</tr>
+</tbody>
+</table>
+<h4>2、列约束</h4>
+<p>用于对表中的列作出修饰：</p>
+<ul>
+<li>primary key  主键 -- 唯一标记数据库表中的一条记录  不能重复 + 非空 </li>
+<li>not null 非空</li>
+<li>null  可空 （默认是可空）</li>
+<li>unique  唯一</li>
+</ul>
+<pre><code class="language-mysql">create table userlist (
+    id int primary key auto_increment,
+    name varchar(20) not null unique,
+    ...
+)
+</code></pre>
+<h4>3、列选项</h4>
+<ul>
+<li>auto_increment 自增长，一般用在主键维护上，默认从1开始</li>
+<li>default 列的默认值，插入数据时列的缺省值</li>
+</ul>
+<pre><code class="language-mysql">create table userlist (
+    id int primary key,auto_increment,
+    name varchar(20) default 'jingjing',
+    age tinyint default 18,
+    ...
+)
+</code></pre>
+<h4>4、表选项</h4>
+<ul>
+<li>
+<p>engine    引擎选择--一般使用innodb</p>
+</li>
+<li>
+<p>default charset   表中的数据的编码格式 </p>
+</li>
+</ul>
+<p><code>1、建库最好选择字符集为utf8  建表时将会继承库的字符集</code></p>
+<p><code>2、如果建库时没有选择字符集，则建表必须设置字符集，否则会出现中文乱码</code></p>
+<p><code>3、建议将my.ini配置文件中的字符集更改为utf8 则数据库将会继承配置中的字符集</code></p>
+<ul>
+<li>auto_increment   自增长列的起始值</li>
+</ul>
+<pre><code class="language-mysql">create table user9(
+    id int auto_increment primary key,
+    name varchar(20) NOT NULL DEFAULT 'Mr_lee',
+    nick varchar(15) UNIQUE,
+    birth timestamp
+)ENGINE = InnoDB default charset = utf8 auto_increment = 9;
+
+create table user10(
+    id int auto_increment  ,
+    name varchar(20) NOT NULL DEFAULT 'Mr_lee',
+    nick varchar(15),
+    birth timestamp,
+    primary key(id), #表级约束
+    unique(nick)     #表级约束
+)ENGINE = InnoDB default charset = utf8 auto_increment = 9;
+</code></pre>
+<h4>5、联合约束</h4>
+<pre><code class="language-mysql">create table t_user(
+    id int auto_increment,
+    name varchar(20),
+    age tinyint,
+    nick varchar(20),
+    primary key(id,name),  # id 和 name的组合作为联合主键
+    unique(age,nick)       # age 和 nick 的组合不能重复
+)ENGINE = InnoDB default charset = utf8;
+</code></pre>
+<p><strong>删除表：drop table 表名;</strong></p>
+<h3>三、操作表中的数据</h3>
+<h4>1、插入数据</h4>
+<p>语法：</p>
+<pre><code class="language-mysql">INSERT INTO table_name ( field1, field2,...fieldN )
+                VALUES ( value1, value2,...valueN );
+</code></pre>
+<p>插入数据：</p>
+<pre><code class="language-mysql">insert into user9 (id,name,nick,birthday) values (1,'Mr_lee','zz','2000-01-01')
+</code></pre>
+<p><strong>注意：values前后两个括号中的值 数量要一致</strong></p>
+<ul>
+<li>主键是自动增长，mysql自动填充值,不建议认为指定id的值！！！</li>
+</ul>
+<pre><code class="language-mysql">insert into user9 (name,nick,birthday) values ('Mr_lee','zz22','2000-01-01')
+</code></pre>
+<ul>
+<li>一次插入多条数据</li>
+</ul>
+<pre><code class="language-mysql">insert into user9 (name,nick,birthday) values ('Mr_lee','zz22','2000-01-01'),
+                                            ('Mr_lee','zz33','2000-01-01'),
+                                            ('Mr_lee','zz44','2000-01-01')
+</code></pre>
+<ul>
+<li>省略列名插入，要求values中必须是完整的列对应的值</li>
+</ul>
+<pre><code class="language-mysql"> insert into user9 values (1,'Mr_lee','zz','2000-01-01')
+</code></pre>
+<h4>2、更新数据</h4>
+<p>语法：</p>
+<pre><code class="language-mysql">UPDATE table_name set field1=new_value1,field2=new_value2 ...  where ...
+</code></pre>
+<p><strong>注意</strong>：更新数据时务必指定where条件，否则将会影响所有行的值。</p>
+<ul>
+<li>更新id为1的用户的姓名为Mr_lee</li>
+</ul>
+<pre><code class="language-mysql">update user9 set name='Mr_lee' where id=1;
+</code></pre>
+<ul>
+<li>更新所有人的姓名（慎用）</li>
+</ul>
+<pre><code class="language-mysql">update user9 set name='Mr_lee' ;
+</code></pre>
+<h4>3、删除数据</h4>
+<p>语法：</p>
+<pre><code class="language-mysql">delete from table_name where ..;
+</code></pre>
+<ul>
+<li>删除所有数据 - 慎用</li>
+</ul>
+<pre><code class="language-mysql">delete from user9;
+</code></pre>
+<ul>
+<li>删除birthday是2018/12/12的用户</li>
+</ul>
+<pre><code class="language-mysql">delete from user9 where birthday = '2018/12/12'
+</code></pre><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

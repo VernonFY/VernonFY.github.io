@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSS样式表 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>CSS样式表</h1><div class="meta">2024-10-07</div><h1>CSS样式表</h1>
+<h3>一、概述</h3>
+<h4>1、CSS是什么 ？</h4>
+<p>层叠样式表，定制html元素的显示样式，美化页面，对于前端页面的搭建十分重要</p>
+<h4>2、为什么要使用CSS</h4>
+<p>（1）CSS 指层叠样式表 (Cascading Style Sheets)
+（2）样式定义如何显示 HTML 元素
+（3）样式通常存储在样式表中
+（4）把样式添加到 HTML 中，是为了解决内容与表现分离的问题
+（5）外部样式表可以极大提高工作效率
+（6）外部样式表通常存储在 CSS 文件中
+（7）多个样式定义可层叠为一个</p>
+<p>HTML 标签原本被设计为用于定义文档内容。通过使用 <code>&lt;h1&gt;</code>、<code>&lt;p&gt;</code>、<code>&lt;table&gt;</code> 这样的标签，HTML 的初衷是表达“这是标题”、“这是段落”、“这是表格”之类的信息。同时文档布局由浏览器来完成，而不使用任何的格式化标签。</p>
+<h4>3、学习目标</h4>
+<p>熟悉，熟练使用常用的css样式属性，具备基本的页面美化能力。</p>
+<h3>二、初识CSS</h3>
+<h4>1、第一个CSS样式</h4>
+<pre><code class="language-html">&lt;head&gt;
+    &lt;title&gt;CSS样式表&lt;/title&gt;
+    &lt;style type=&quot;text/css&quot;&gt;
+        p{
+            color: white;         /* 字体颜色 */
+            font-size: 25px;      /* 字体大小 */
+            background-color: gray; /* 背景颜色 */
+            width: 650px;           /* 宽度 */ 
+        }
+    &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;p&gt;才能的火花，常常在勤奋的磨石上迸发。&lt;/p&gt;
+&lt;/body&gt;
+</code></pre>
+<h4>2、如何插入样式表</h4>
+<p>当读到一个样式表时，浏览器会根据它来格式化 HTML 文档。在HTML文档中插入样式表的方法有三种：</p>
+<ul>
+<li>外部样式表</li>
+</ul>
+<p><code>html
+  &lt;link href="css/index.css" rel="stylesheet" type="text/css" /&gt;</code></p>
+<ul>
+<li>内部样式表（位于 <code>&lt;head&gt;</code> 标签内部）</li>
+</ul>
+<p>```
+<br />
+<style type="text/css">
+
+  </style></p>
+<p>```</p>
+<ul>
+<li>内联样式（在 HTML 元素内部）</li>
+</ul>
+<p>```html
+<br />
+<p style="color: white;">
+    学习HTML好简单
+  </p></p>
+<p>```</p>
+<p><strong>样式表的优先级： 内联 &gt; 内部 &gt; 外部 &gt; 缺省</strong></p>
+<h4>3、基本语法</h4>
+<p>CSS 语法由三部分构成：选择器、属性和值：</p>
+<pre><code class="language-css">body{  background-color:red; }
+</code></pre>
+<p><strong>注意：多个样式之间用分号；隔开。</strong></p>
+<h3>三、选择器种类</h3>
+<h4>1、元素选择器</h4>
+<pre><code class="language-css">p{ color:white; background-color:gray;}
+</code></pre>
+<p><strong>补充： div和span元素</strong></p>
+<ul>
+<li><strong>div 是一个块级元素</strong>  : <code>&lt;div&gt;</code>标签可以把文档分割为独立的、不同的部分。它可以用作严格的组织工具，并且不使用任何格式与其关联。</li>
+</ul>
+<pre><code class="language-html">&lt;div&gt;
+     才能的火花，常常在勤奋的磨石上迸发。  
+&lt;/div&gt;
+&lt;div&gt;
+     只要愿意学习，就一定能够学会。
+&lt;/div&gt;
+</code></pre>
+<ul>
+<li>span 标签被用来组合文档中的<strong>行内元素</strong>。 </li>
+</ul>
+<pre><code class="language-html">&lt;div&gt;
+     只要愿意&lt;span style=&quot;color: red;font-weight: bold;&quot;&gt;学习&lt;/span&gt;，就一定能够学会。
+&lt;/div&gt;
+</code></pre>
+<h4>2、类选择器</h4>
+<p>类选择器可以为标有特定 class 的 HTML 元素指定特定的样式。可以用于区分不同的HTML元素。</p>
+<p><strong>类选择器以 "." 来定义</strong></p>
+<p><strong>HTML：</strong></p>
+<pre><code class="language-html">&lt;div class=&quot;div_1&quot;&gt;
+     才能的火花，常常在勤奋的磨石上迸发。 
+&lt;/div&gt;
+&lt;div class=&quot;div_2&quot;&gt;
+     只要愿意学习，就一定能够学会。
+&lt;/div&gt;
+&lt;div class=&quot;div_3 div_4&quot;&gt;         &lt;!-- 两个值 --&gt;
+     学的越多，自身的价值就越高。
+&lt;/div&gt;
+</code></pre>
+<p><strong>CSS:</strong></p>
+<pre><code class="language-CSS">&lt;style type=&quot;text/css&quot;&gt;
+    .div_1 {color: red;}
+    .div_2 {color: blue;}
+    .div_3 {color: green;}
+&lt;/style&gt;
+</code></pre>
+<h4><strong>3、id选择器</strong></h4>
+<p>id 选择器可以为标有特定 id 的 HTML 元素指定特定的样式。</p>
+<p><strong>id 选择器以 "#" 来定义</strong>。</p>
+<p><strong>HTML：</strong></p>
+<pre><code class="language-html">&lt;div id=&quot;div_1&quot;&gt;
+     才能的火花，常常在勤奋的磨石上迸发。 
+&lt;/div&gt;
+&lt;div id=&quot;div_2&quot;&gt;
+     只要愿意学习，就一定能够学会。
+&lt;/div&gt;
+</code></pre>
+<p><strong>CSS：</strong></p>
+<pre><code class="language-html">&lt;style type=&quot;text/css&quot;&gt;
+    #div_1 { color: red; }
+    #div_2 { color: blue; }
+&lt;/style&gt;
+</code></pre>
+<p><strong>id选择器与类选择器的区别：</strong></p>
+<h4><strong>4、派生</strong>选择器</h4>
+<p>派生选择器允许你根据文档的上下文关系来确定某个标签的样式。比如你希望div下的p标签的字体为蓝色：</p>
+<p><strong>HTML：</strong></p>
+<pre><code class="language-html">&lt;div&gt;
+    &lt;p&gt;才能的火花，常常在勤奋的磨石上迸发。&lt;/p&gt; 
+&lt;/div&gt;
+&lt;p&gt;
+    只要愿意学习，就一定能够学会。
+&lt;/p&gt;
+</code></pre>
+<p><strong>CSS：</strong></p>
+<pre><code class="language-css">div p{ color: blue; }
+</code></pre>
+<p><code>后代选择器-子代选择器</code></p>
+<h4>5、选择器继承</h4>
+<p>根据 CSS，子元素从父元素继承属性：</p>
+<p><strong>HTML：</strong></p>
+<pre><code class="language-html">&lt;div&gt;
+    &lt;p&gt;才能的火花，常常在勤奋的磨石上迸发。&lt;/p&gt; 
+    &lt;b&gt;只要愿意学习，就一定能够学会。&lt;/b&gt;
+&lt;/div&gt;
+</code></pre>
+<p><strong>CSS：</strong></p>
+<pre><code class="language-css">div { color: blue;}
+</code></pre>
+<h4>6、选择器联合使用</h4>
+<p>同时对多个元素设置同一个样式：</p>
+<pre><code class="language-css">h1,h2,h3,h4,h5,h6 {
+    color: green;
+  }
+</code></pre>
+<!--对所有的标题元素进行了分组。所有的标题元素都是绿色的。-->
+
+<p><code>div.div_1 div标签且类属性为div_1</code></p>
+<h4>7、伪类选择器</h4>
+<pre><code class="language-markdown"> /*未访问状态的样式*/
+        span:link{
+            color: chartreuse;
+        }
+        /*访问结束之后的样式*/
+        span:visited{
+            color: brown;
+        }
+        /*鼠标悬浮在上面的时候*/
+        span:hover{
+            color: blue;
+        }
+        /*鼠标点击时的样式*/
+        span:active{
+            color: aqua;
+        }
+        /*输入框(文本类型的输入框)被聚焦的时候的样式*/
+        input:focus{
+            background-color: gray;
+        }
+</code></pre>
+<h3>四、背景样式</h3>
+<h4>1、背景颜色</h4>
+<p>可以使用 <strong>background-color</strong> 属性为元素设置背景色。</p>
+<p><strong>HTML：</strong></p>
+<pre><code class="language-html">&lt;div&gt;
+     才能的火花，常常在勤奋的磨石上迸发
+&lt;/div&gt;
+</code></pre>
+<p><strong>CSS：</strong></p>
+<pre><code class="language-css">div{background-color: gray; color: white;}
+</code></pre>
+<h4>2、背景图像</h4>
+<h5>2.1 设置背景图像</h5>
+<p>要把图像放入背景，需要使用 <strong>background-image</strong> 属性。</p>
+<pre><code class="language-css">body{ background-image: url('lyf.jpg') }
+</code></pre>
+<!--默认平铺-->
+
+<h5>2.2 背景重复</h5>
+<p><strong>background-repeat</strong> 属性设置是否及如何重复背景图像。</p>
+<ul>
+<li>repeat：重复</li>
+<li>no-repeat：不重复</li>
+<li>repeat-x：水平方向重复</li>
+<li>repeat-y：垂直方向重复</li>
+</ul>
+<pre><code class="language-css">div{ background-image: url('lyf.jpg'); background-repeat: no-repeat; }
+</code></pre>
+<h5>2.3 背景定位</h5>
+<p>以利用 <strong>background-position</strong> 属性改变图像在背景中的位置。</p>
+<ul>
+<li>top left </li>
+<li>top center </li>
+<li>top center  </li>
+<li>center left  </li>
+<li>center center  </li>
+<li>center right </li>
+<li>bottom left </li>
+<li>bottom center  </li>
+<li>bottom right </li>
+</ul>
+<pre><code class="language-css">div
+{ 
+    background-image: url('ym.jpg'); 
+    background-repeat: no-repeat; 
+    background-position: center;
+    height: 600px;
+    width: 600px;
+    background-color: lightgray;
+}
+</code></pre>
+<p>也可以使用百分比来设置图像的位置：</p>
+<pre><code class="language-css">background-position: 0% 10%;
+</code></pre>
+<p>或者使用像素值来设置：</p>
+<pre><code class="language-css">background-position: 50px 50px;
+</code></pre>
+<h5>2.4 防止背景图像随着页面滚动</h5>
+<pre><code class="language-css">background-attachment: fixed;
+</code></pre>
+<h3>五、文本样式</h3>
+<p>CSS 文本属性可定义文本的外观。</p>
+<p>通过文本属性，可以改变文本的颜色、字符间距，对齐文 本，装饰文本，对文本进行缩进，等等。</p>
+<h4>1、文字颜色</h4>
+<p>使用属性<strong>color</strong>来指定文字颜色，其属性取值是CSS颜色。 </p>
+<p><strong>CSS颜色表（RBG分别代表红绿蓝）</strong></p>
+<table>
+<thead>
+<tr>
+<th>表示形式表示形式</th>
+<th>说明</th>
+<th>举例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>颜色名称</td>
+<td>通过英文单词指定颜色</td>
+<td>red、green、blue</td>
+</tr>
+<tr>
+<td>HEX</td>
+<td>通过#RRGGBB或者#RGB的形式用十六进制表示颜色</td>
+<td>ff0000（同#f00）、#00ff00（同#0f0）、#0000ff（同#00f）</td>
+</tr>
+<tr>
+<td>RGB</td>
+<td>通过rgb(r,g,b)的形式用三个不大于255的数字表示颜色</td>
+<td>rgb(255,0,0),rgb(0,255,0),rgb(0,0,255)</td>
+</tr>
+<tr>
+<td>RGBA</td>
+<td>RGB形式的扩展，第四个数字取值范围0~1表示透明度，0表示完全透明</td>
+<td>rgba(0,0,0,0.6)表示半透明黑色</td>
+</tr>
+</tbody>
+</table>
+<h4>2、文本缩进</h4>
+<p>CSS 提供了 <strong>text-indent</strong> 属性，该属性可以方便地实现文本缩进。</p>
+<p>缩进可以使用下面三种值：</p>
+<ul>
+<li>em  长度单位，一般而言 1em = 16px</li>
+<li>px    像素</li>
+<li>%      百分比</li>
+</ul>
+<pre><code class="language-css">div{ text-indent: 5em;  background-color: lightgray;}
+</code></pre>
+<h4>3、水平对齐</h4>
+<p><strong>text-align</strong> 是一个基本的属性，它会影响一个元素中的文本行互相之间的对齐方式。</p>
+<ul>
+<li>left       左对齐</li>
+<li>center  居中</li>
+<li>right     右对齐</li>
+</ul>
+<p><strong>HTML：</strong></p>
+<pre><code class="language-html">&lt;ol&gt;
+     &lt;li class=&quot;li_1&quot;&gt;才能的火花，常常在勤奋的磨石上迸发&lt;/li&gt;
+     &lt;li class=&quot;li_2&quot;&gt;才能的火花，常常在勤奋的磨石上迸发&lt;/li&gt;
+     &lt;li class=&quot;li_3&quot;&gt;才能的火花，常常在勤奋的磨石上迸发&lt;/li&gt;
+&lt;/ol&gt;
+</code></pre>
+<p><strong>CSS：</strong></p>
+<pre><code class="language-css">li.li_1 { text-align: left; }
+li.li_2 { text-align: center; }
+li.li_3 { text-align: right ; }
+</code></pre>
+<h4>4、文本装饰</h4>
+<p>text-decoration 属性规定添加到文本的修饰，如加下划线、上划线、删除线等。</p>
+<ul>
+<li>none           无装饰</li>
+<li>underline   下划线</li>
+<li>overline       上划线</li>
+<li>line-through   删除线</li>
+</ul>
+<p><strong>去除链接中的下划线和颜色：</strong></p>
+<p><strong>HTML：</strong></p>
+<pre><code class="language-html">&lt;a href=&quot;http://www.baidu.com&quot;&gt;百度一下，你就知道&lt;/a&gt;
+</code></pre>
+<p><strong>CSS：</strong></p>
+<pre><code class="language-css">a { text-decoration: none; color: black;}
+</code></pre>
+<p><strong>添加下划线、删除线、上划线：</strong></p>
+<p><strong>HTML：</strong></p>
+<pre><code class="language-html">&lt;p&gt;
+    &lt;span class=&quot;s1&quot;&gt;才能的火花，常常在勤奋的磨石上迸发&lt;/span&gt;
+    &lt;span class=&quot;s2&quot;&gt;才能的火花，常常在勤奋的磨石上迸发&lt;/span&gt;
+    &lt;span class=&quot;s3&quot;&gt;才能的火花，常常在勤奋的磨石上迸发&lt;/span&gt;
+&lt;/p&gt;
+</code></pre>
+<p><strong>CSS：</strong></p>
+<pre><code class="language-css">p .s1{ text-decoration: underline; }
+p .s2{ text-decoration: line-through; }
+p .s3{ text-decoration: overline; }
+</code></pre>
+<h4>5、行间距</h4>
+<pre><code class="language-html">&lt;p&gt;
+    佛说， 前世五百年的回眸，才换得今生的擦肩而过，那么今生，我又要付出多少期盼，才能换得与你的再一次邂逅？&lt;br&gt;
+    光阴辗转，兜兜转转，却走不出与你遇见的千回百转，将一笺心语，绽放于相思的轮回里，任花开花落，等你，在红尘深处。&lt;br&gt;
+    心事如莲，有谁能懂？独处一隅，饮尽孤独，只为在最美的年华里，遇见懂得的那个人，即便，这一场等待，注定是一场关于缘分的修行。
+&lt;/p&gt;
+</code></pre>
+<pre><code class="language-css">p{line-height: 130px;}
+</code></pre>
+<h3>六、字体样式</h3>
+<h4>1、指定字体</h4>
+<p>指定字体: <strong>font-family</strong></p>
+<pre><code class="language-css">p {font-family: sans-serif;}
+</code></pre>
+<h4>2、字体尺寸</h4>
+<p><strong>font-size</strong>设置字体的尺寸：</p>
+<pre><code class="language-css">p{ font-size: 100px; }
+</code></pre>
+<h4>3、字体粗细</h4>
+<p><strong>font-weight</strong>设置字体的粗细。</p>
+<ul>
+<li>normal    默认值。定义标准的字符。
+     bold   定义粗体字符。
+     bolder 定义更粗的字符。
+     lighter    定义更细的字符。</li>
+<li>100-900   定义由粗到细的字符。400 等同于 normal，而 700 等同于 bold。</li>
+</ul>
+<pre><code class="language-css">p{ font-weight: 700; }
+</code></pre>
+<h4>4、字体样式简写</h4>
+<pre><code class="language-css">p{ font: bolder 50px sans-serif; }
+</code></pre>
+<h3>七、框模型（盒子模型）</h3>
+<h4>1、概述</h4>
+<p>CSS 框模型 (Box Model) 规定了元素框处理元素内容、内边距、边框 和 外边距 的方式。</p>
+<ul>
+<li>元素框的最内部分是实际的内容，直接包围内容的是<strong>内边距</strong>。</li>
+<li>内边距的边缘是<strong>边框</strong>。</li>
+<li>边框以外是外<strong>边距</strong>。</li>
+</ul>
+<h4>2、内边距</h4>
+<p>元素的内边距在边框和内容区之间。控制该区域最简单的属性是 padding 属性。</p>
+<h5>2.1 padding属性</h5>
+<pre><code class="language-css">p{padding:30px;width: 200px;height: 200px;background-color: lightgray;}
+</code></pre>
+<p>可以按照上、右、下、左的顺序分别设置各边的内边距，各边均可以使用不同的单位或百分比值：</p>
+<pre><code class="language-css">p{padding:30px 0px 60px 0px;}
+</code></pre>
+<h5>2.2 单边内边距</h5>
+<ul>
+<li>padding-top  </li>
+<li>padding-right  </li>
+<li>padding-bottom   </li>
+<li>padding-left </li>
+</ul>
+<h4>3、边框</h4>
+<p>元素的边框 (border) 是围绕元素内容和内边距的一条或多条线。</p>
+<h5>3.1 边框样式</h5>
+<ul>
+<li>dotted   点状边框</li>
+<li>dashed  虚线</li>
+<li>double   双线</li>
+<li>solid        实线</li>
+</ul>
+<pre><code class="language-css">p
+{
+    width: 200px;
+    height: 200px;
+    border-style: dotted dashed double solid;
+}
+</code></pre>
+<p>也可以设置单边框样式：</p>
+<ul>
+<li>border-top-style </li>
+<li>border-right-style </li>
+<li>border-bottom-style </li>
+<li>border-left-style </li>
+</ul>
+<h5>3.2 边框宽度</h5>
+<p>可以通过 <strong>border-width</strong> 属性为边框指定宽度。</p>
+<pre><code class="language-css">p
+{
+    width: 200px;
+    height: 200px;
+    border-style: dotted dashed double solid;
+    border-width: 5px;
+}
+</code></pre>
+<h5>3.3 边框颜色</h5>
+<pre><code class="language-css">p
+{
+    width: 200px;
+    height: 200px;
+    border-style: dotted dashed double solid;
+    border-width: 5px;
+    border-color: red;  /* 设置边框颜色 */
+}
+</code></pre>
+<h5>3.4 边框简写</h5>
+<pre><code class="language-css">p
+{
+    width: 200px;
+    height: 200px;
+    border: solid red 5px;
+}
+</code></pre>
+<h4>4、外边距</h4>
+<p>围绕在元素边框的空白区域是外边距。设置外边距会在元素外创建额外的“空白”。</p>
+<p>设置外边距的最简单的方法就是使用 margin 属性，这个属性接受任何长度单位、百分数值甚至负值。</p>
+<h5>4.1 margin 属性</h5>
+<pre><code class="language-css">&lt;div&gt;
+    &lt;p&gt;
+        佛说， 前世五百年的回眸，才换得今生的擦肩而过，那么今生，我又要付出多少期盼，才能换得与你的再一次邂逅？ 
+    &lt;/p&gt;
+&lt;/div&gt;
+</code></pre>
+<pre><code class="language-css">&lt;style type=&quot;text/css&quot;&gt;
+    div{width: 800px;height: 300px;background-color: lightgray;margin:0 auto;}
+    p{ width: 500px; height: 200px; background-color: lightcoral; margin:30px 0 0 50px;}
+&lt;/style&gt;
+</code></pre>
+<h5>4.2 单边外边距属性</h5>
+<ul>
+<li>margin-top </li>
+<li>margin-right </li>
+<li>margin-bottom </li>
+<li>margin-left </li>
+</ul>
+<h3>八、CSS定位</h3>
+<h4>1、定位概述</h4>
+<h4>2、相对定位</h4>
+<pre><code class="language-markdown">div{
+    position: relative;
+    # 相对于自己原来的位置向下偏移30px
+    top：30px;
+    # 相对于自己原来的位置向左偏移30px
+    right：30px;
+    left:30%;
+}
+</code></pre>
+<h4>3、绝对定位</h4>
+<pre><code class="language-markdown">div{
+    # 让div处于父标签的距离离顶部30px的位置处（前提父标签有position属性，如果没有定位置窗口上）
+    position:absolute;
+    top:30px;
+
+}
+</code></pre>
+<h4>4、固定定位</h4>
+<pre><code class="language-markdown">div a{
+    # 使a标签始终固定在距离窗口顶部50%的位置，距离窗口右侧50%的位置 
+            position: fixed;
+            top: 50%;
+            right: 50%; 
+        }
+</code></pre>
+<h4>5、浮动</h4><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>

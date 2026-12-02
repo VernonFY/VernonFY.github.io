@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>git 的入门 - VernonFY</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<h1><a href="../index.html">VernonFY</a></h1>
+<p>笔记与心得</p>
+<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+</header>
+<article class="post"><h1>git 的入门</h1><div class="meta">2020-10-19<span class="tag">git</span></div><h2>版本控制工具的介绍</h2>
+<p><img alt="2020-10-19_110709" src="E:\05 web进阶\day1\图片\2020-10-19_110709.png" /></p>
+<h2>git 的入门</h2>
+<pre><code class="language-markdown">1. 自报家门
+        git config --global user.name &quot;maoxy-python&quot;
+        git config --global user.email &quot;maoxy@zparkhr.com.cn&quot;
+
+2. 创建版本库
+        git init
+
+3. 添加文件到git的版本库
+        git add 文件名         将文件添加到版本库中  暂存区
+        git commit 文件名      确定添加到版本库(会弹出vi界面添加本次操作的版本说明)
+        git commit -m &quot;版本说明&quot;    确定添加到版本库,不会弹出vi界面 (推荐)
+
+4. 仓库的状态
+        git status
+        红色: 文件发生了修改  但是未添加到版本库
+        绿色: 文件的修改已经添加到了版本库 但没有提交
+        nothing to commit, working tree clean:  当前仓库状态正常
+
+5. 查看git的历史记录
+        git log  
+        git log --pretty=oneline    以更简洁的形式查看记录 (推荐)
+
+6. 版本回退
+        git reset --hard 版本号
+
+7. 显示所有的历史操作
+        git reflog
+</code></pre>
+<h2>git的仓库说明</h2>
+<p><img alt="2020-10-19_140909" src="E:\05 web进阶\day1\图片\2020-10-19_140909.png" /></p>
+<h2>git的撤销修改</h2>
+<pre><code class="language-markdown">1. 工作区文件撤销
+    git checkout -- 文件名
+
+2. 暂存区文件撤销
+    a. 先将暂存区的文件状态撤回到工作区
+        git reset head 文件名
+    b. 将工作区的文件状态撤销
+        git checkout -- 文件名
+
+3. 文件状态一旦提交到master 无法彻底删除
+</code></pre>
+<h2>git的删除</h2>
+<pre><code class="language-markdown">1. 删除文件
+    rm 文件名|目录名      此时会记录删除的动作
+
+2. 确定删除
+    git rm 文件名
+    git commit -m &quot;版本说明&quot; 文件名
+3. 取消删除
+    git checkout -- 文件名
+    git reset head 文件名
+</code></pre>
+<h2>分支的使用</h2>
+<pre><code class="language-markdown">1. 创建分支
+        git branch 分支名          只创建分支
+        git checkout -b 分支名     创建并切换到分支
+
+2. 查看分支
+        git branch
+
+3. 切换分支
+        git checkout 分支名
+
+4. 合并分支
+        git merge 分支名
+        注意:  向谁合并需要先切换到谁
+
+5. 删除分支
+        git branch -d 分支名
+
+6. 分支相关命令   
+        git branch --help
+
+7. 合并分支发生冲突
+    1. 编辑发生冲突的文件
+    2. git add
+    3. git commit
+</code></pre>
+<h2>远程仓库</h2>
+<pre><code class="language-markdown">1. 创建账号码云|GitHub
+
+2. 创建仓库
+        https://github.com/maoxy-python/dangdang2006.git
+
+3. 将本地版本库与远程仓库连接
+        git remote add origin 远程仓库地址
+
+4. 查看绑定是否成功
+        git remote -v
+
+5. 向远程仓库推送本地仓库
+        git push -u origin master  每次绑定地址后第一次推送
+
+6. 克隆仓库
+        git clone 远程仓库地址
+
+7. 删除绑定的远程仓库地址
+        git remote remove origin
+
+8. 免密访问
+    a. 解除原有地址,切换成ssh地址
+    b. 生成ssh公私钥 
+        ssh-keygen -t rsa -C &quot;GitHub的邮箱名&quot;  连续四次enter即可
+        C:\Users\Administrator\.ssh\ 目录下找到公私钥 id_rsa私钥  id_rsa.pub公钥
+        打开公钥,将公钥的内容拷贝纸github
+
+9. 推送自己的分支
+    git push origin 分支名 切换到该分支上执行
+    git push -d origin dev  删除远程分支
+
+10. 推送远程仓库发生冲突
+    a.将冲突拉取至本地
+        git pull
+</code></pre>
+<h2>pycharm集成终端</h2>
+<p><img alt="集成git终端" src="E:\05 web进阶\day1\图片\集成git终端.png" /></p>
+<h1>作业</h1>
+<pre><code class="language-markdown">1. 掌握git的命令使用
+</code></pre><p><a href="../index.html">&larr; 返回首页</a> · <a href="../attack-map/index.html">全球黑客攻击动态</a></p></article>
+<footer class="site">VernonFY · <a href="https://vernonfy.github.io/">vernonfy.github.io</a></footer>
+</div>
+</body>
+</html>
