@@ -11,7 +11,7 @@
 <header class="site">
 <h1><a href="../index.html">VernonFY</a></h1>
 <p>笔记与心得</p>
-<nav><a href="../index.html">首页</a><a href="../attack-map/index.html">全球黑客攻击动态</a></nav>
+<nav><a href="../index.html">00 首页</a><a href="../blog.html">01 文章</a><a href="../index.html#orbit">02 项目</a><a href="../index.html#observer">03 关于</a><a href="../index.html#contact">04 联系</a><a href="../attack-map/index.html">攻击地图</a></nav>
 </header>
 <article class="post"><h1>漏洞复现学习（jboss5.x/6.x）</h1><div class="meta">2022-04-09<span class="tag">渗透测试</span><span class="tag">漏洞复现</span><span class="tag">反序列化漏洞</span><span class="tag">(CVE-2017-12149)</span></div><h1>JBoss 5.x/6.x 反序列化漏洞（CVE-2017-12149）复现学习</h1>
 <p>该漏洞为 Java反序列化错误类型，存在于 Jboss 的 HttpInvoker 组件中的 ReadOnlyAccessFilter 过滤器中。该过滤器在没有进行任何安全检查的情况下尝试将来自客户端的数据流进行反序列化，从而导致了漏洞。</p>

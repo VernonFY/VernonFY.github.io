@@ -1,89 +1,94 @@
-/* VernonFY — Aster animations, local only, no CDN.
-   Starfield + slow rings + 40s heat-up, drag-to-rotate with damped
-   inertia, click pulse, wind-field streaks + drag speed + release ripple,
-   HUD telemetry (real numbers only), MOTION ON/OFF, day/night inversion,
-   rotating quotes, scroll reveal, veil page transition, footer marquee.
-   No boot sequence. */
+/* VernonFY — Aster observatory clone, local only, no CDN.
+   2D-canvas armillary sculpture (3D-projected rings — NOT Three.js),
+   dense starfield with large orbit ellipses (no rain/streak lines),
+   short ~2s boot, HUD telemetry from real numbers only,
+   MOTION ON/OFF that freezes everything (canvas, T+, marquee),
+   rotating quotes, scroll reveal, veil transition. */
 (function () {
   'use strict';
   var root = document.documentElement;
-  var store = window.localStorage, session = window.sessionStorage;
+  var store = null, session = null;
+  try { store = window.localStorage; session = window.sessionStorage; } catch (e) {}
+  var reduced = false;
+  try { reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
 
-  /* ---------- theme (day/night inversion, Aster poem page) ---------- */
-  var theme = 'dark';
-  try { theme = store.getItem('vf-theme') || 'dark'; } catch (e) {}
-  if (theme === 'light') root.setAttribute('data-theme', 'light');
-
-  /* ---------- motion on/off (global pause, Aster) ---------- */
+  /* ---------- motion on/off (global pause) ---------- */
   var motion = true;
   try {
-    motion = store.getItem('vf-motion') !== 'off';
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches && store.getItem('vf-motion') === null) motion = false;
+    motion = store ? store.getItem('vf-motion') !== 'off' : true;
+    if (reduced && store && store.getItem('vf-motion') === null) motion = false;
   } catch (e) {}
+  var raf = 0, running = false;
   function applyMotion() {
     root.classList.toggle('motion-off', !motion);
     var b = document.getElementById('vf-motion');
     if (b) { b.textContent = motion ? 'MOTION ON' : 'MOTION OFF'; b.setAttribute('aria-pressed', String(!motion)); }
+    if (motion) { startLoop(); } else { stopLoop(); drawStatic(); }
   }
 
-  /* ---------- HUD bar ---------- */
-  var hud = document.createElement('div');
-  hud.className = 'hud';
-  hud.innerHTML = '<span class="brand">VERNONFY.</span><span>PERSONAL OBSERVATORY</span>' +
-    '<span class="tele"><span id="vf-t">T+00:00:00</span> · <span id="vf-n">NOTES 193</span></span>' +
-    '<button id="vf-theme" type="button" title="昼夜切换">日间</button>' +
-    '<button id="vf-motion" type="button" aria-pressed="false">MOTION ON</button>';
-  document.body.insertBefore(hud, document.body.firstChild);
+  /* ---------- HUD: use the bar in the page, or inject one (article pages) ---------- */
+  var hud = document.querySelector('.hud');
+  if (!hud) {
+    hud = document.createElement('div');
+    hud.className = 'hud';
+    hud.innerHTML = '<span class="brand">VERNONFY<b>.</b></span>' +
+      '<span class="tele"><span id="vf-t">T+00:00:00</span> · <span id="vf-n">READ 0%</span></span>' +
+      '<button id="vf-motion" type="button" aria-pressed="false">MOTION ON</button>';
+    document.body.insertBefore(hud, document.body.firstChild);
+  }
+  var statusbar = document.querySelector('.statusbar');
+  if (!statusbar) {
+    statusbar = document.createElement('div');
+    statusbar.className = 'statusbar';
+    statusbar.innerHTML = '<span>SCROLL TO WANDER</span><span class="scrollmark"></span>' +
+      '<span class="right"><span>01 — ∞</span> <button id="vf-top" type="button">TOP ↑</button></span>';
+    document.body.appendChild(statusbar);
+  }
+  var topBtn = document.getElementById('vf-top');
+  if (topBtn) topBtn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: motion ? 'smooth' : 'auto' }); });
 
-  /* real post count on the homepage; 193 is the verified total */
-  var n = document.querySelectorAll('#list li').length || 193;
-  var nEl = document.getElementById('vf-n');
-  if (nEl) nEl.textContent = 'NOTES ' + n;
-  var isArticle = !!document.querySelector('article.post');
-
-  /* T+ session timer — continuous across pages via sessionStorage */
+  /* ---------- T+ session timer — frozen when MOTION OFF ---------- */
   var t0 = 0;
-  try { t0 = parseInt(session.getItem('vf-t0') || '0', 10); } catch (e) {}
-  if (!t0) { t0 = Date.now(); try { session.setItem('vf-t0', String(t0)); } catch (e) {} }
+  try { t0 = session ? parseInt(session.getItem('vf-t0') || '0', 10) : 0; } catch (e) {}
+  if (!t0) { t0 = Date.now(); try { if (session) session.setItem('vf-t0', String(t0)); } catch (e) {} }
   function pad(x) { return (x < 10 ? '0' : '') + x; }
   function tick() {
     var s = Math.floor((Date.now() - t0) / 1000);
     var el = document.getElementById('vf-t');
     if (el) el.textContent = 'T+' + pad(Math.floor(s / 3600)) + ':' + pad(Math.floor(s / 60) % 60) + ':' + pad(s % 60);
   }
-  tick(); setInterval(function () { if (motion) tick(); }, 1000);
+  tick();
+  setInterval(function () { if (motion) tick(); }, 1000);
 
-  document.getElementById('vf-motion').addEventListener('click', function () {
+  /* GAIN: a real derived number — total reading minutes across all 193 notes (2355),
+     embedded in the page as data-gain; on blog.html it becomes the visible-note count. */
+  var gainEl = document.getElementById('vf-gain');
+  function setGain(v) { if (gainEl) gainEl.textContent = 'GAIN ' + v; }
+  if (gainEl) setGain(gainEl.getAttribute('data-gain') || '193');
+
+  var motionBtn = document.getElementById('vf-motion');
+  if (motionBtn) motionBtn.addEventListener('click', function () {
     motion = !motion;
-    try { store.setItem('vf-motion', motion ? 'on' : 'off'); } catch (e) {}
+    try { if (store) store.setItem('vf-motion', motion ? 'on' : 'off'); } catch (e) {}
     applyMotion();
   });
-  var themeBtn = document.getElementById('vf-theme');
-  function applyTheme() { themeBtn.textContent = theme === 'light' ? '夜间' : '日间'; }
-  themeBtn.addEventListener('click', function () {
-    theme = theme === 'light' ? 'dark' : 'light';
-    if (theme === 'light') root.setAttribute('data-theme', 'light'); else root.removeAttribute('data-theme');
-    try { store.setItem('vf-theme', theme); } catch (e) {}
-    applyTheme();
-  });
-  applyMotion(); applyTheme();
 
-  /* HUD: blurred translucent top bar once scrolled (Aster) + real READ% on articles */
+  /* READ% on article pages (real scroll progress) */
+  var isArticle = !!document.querySelector('article.post');
+  var nEl = document.getElementById('vf-n');
   function onScroll() {
-    hud.classList.toggle('scrolled', window.scrollY > 10);
+    if (hud) hud.classList.toggle('scrolled', window.scrollY > 10);
     if (isArticle && nEl) {
       var max = document.documentElement.scrollHeight - window.innerHeight;
-      var pct = max > 0 ? Math.min(100, Math.round(window.scrollY / max * 100)) : 100;
-      nEl.textContent = 'READ ' + pct + '%';
+      nEl.textContent = 'READ ' + (max > 0 ? Math.min(100, Math.round(window.scrollY / max * 100)) : 100) + '%';
     }
   }
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
-  /* ---------- rotating quotes, homepage only (generic lines, no attribution) ---------- */
+  /* ---------- rotating quotes, homepage only (generic original lines) ---------- */
   var quotes = [
     '写下来，光就留住了。',
-    '眼前的一切之外，还有另一片天空。',
     '慢慢来，比较快。',
     '把脑海里的东西，做成能运行的东西。',
     '沉淀之后，愿意做个温暖的人。',
@@ -107,15 +112,7 @@
     });
   }
 
-  /* ---------- footer marquee (Aster, 65s loop) ---------- */
-  var mq = document.createElement('div');
-  mq.className = 'marquee';
-  var line = 'Stay curious. ✦ Keep making. ✦ Listen closely. ✦ Leave a little room for wonder. ✦ ';
-  mq.innerHTML = '<span>' + line + line + '</span><span>' + line + line + '</span>';
-  var wrap = document.querySelector('.wrap');
-  if (wrap) wrap.appendChild(mq);
-
-  /* ---------- veil page transition (<0.5s, Aster, shortened) ---------- */
+  /* ---------- veil page transition (<0.5s) ---------- */
   var veil = document.createElement('div');
   veil.className = 'veil';
   document.body.appendChild(veil);
@@ -126,129 +123,323 @@
     if (!a || !a.href) return;
     var u;
     try { u = new URL(a.href, location.href); } catch (err) { return; }
-    if (u.origin !== location.origin || u.hash && u.pathname === location.pathname) return;
+    if (u.origin !== location.origin || (u.hash && u.pathname === location.pathname)) return;
     if (!/(\.html?|\/)$/.test(u.pathname)) return;
     e.preventDefault();
     veil.classList.remove('out');
     setTimeout(function () { location.href = u.href; }, 350);
   });
 
-  /* ---------- starfield + rings + wind field (fixed canvas, Aster cosmos) ---------- */
-  var cv = document.createElement('canvas');
-  cv.id = 'stars';
-  document.body.appendChild(cv);
-  var ctx = cv.getContext('2d');
+  /* ---------- deterministic random ---------- */
   function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   var rnd = mulberry32(20261202);
-  var stars = [], streaks = [], pulses = [], W = 0, H = 0, dpr = 1;
-  function build() {
-    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    W = window.innerWidth; H = window.innerHeight;
-    cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px';
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  /* ---------- starfield (fixed canvas, dense, large orbit ellipses) ---------- */
+  var starCv = document.getElementById('stars');
+  if (!starCv) { starCv = document.createElement('canvas'); starCv.id = 'stars'; document.body.appendChild(starCv); }
+  var sctx = starCv.getContext('2d');
+  var stars = [], SW = 0, SH = 0, sdpr = 1;
+  function buildStars() {
+    sdpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    SW = window.innerWidth; SH = window.innerHeight;
+    starCv.width = SW * sdpr; starCv.height = SH * sdpr;
+    starCv.style.width = SW + 'px'; starCv.style.height = SH + 'px';
+    sctx.setTransform(sdpr, 0, 0, sdpr, 0, 0);
     stars = [];
-    for (var i = 0; i < 160; i++) stars.push({ x: rnd() * W, y: rnd() * H, r: rnd() * 1.1 + .3, p: rnd() * Math.PI * 2, s: .4 + rnd() * .8 });
-    streaks = [];
-    for (var j = 0; j < 55; j++) streaks.push({ x: rnd() * W, y: rnd() * H, len: 14 + rnd() * 26, v: .25 + rnd() * .5, a: -.5 + rnd() * .2 });
-  }
-  build();
-  window.addEventListener('resize', build);
-
-  /* drag-to-rotate with damped inertia + click pulse + release ripple */
-  var dragAngle = 0, dragVel = 0, dragging = false, downX = 0, downY = 0, downT = 0, moved = 0, speedBoost = 0;
-  window.addEventListener('pointerdown', function (e) {
-    if (e.target.closest && e.target.closest('a,button,input,pre,code,img,select,textarea')) return;
-    dragging = true; downX = e.clientX; downY = e.clientY; downT = Date.now(); moved = 0;
-  });
-  window.addEventListener('pointermove', function (e) {
-    if (!dragging) return;
-    var dx = e.clientX - downX;
-    moved = Math.max(moved, Math.abs(dx) + Math.abs(e.clientY - downY));
-    dragAngle += dx * .0022;
-    dragVel = dx * .0022;
-    speedBoost = Math.min(2.5, speedBoost + Math.abs(dx) * .02);
-    downX = e.clientX; downY = e.clientY;
-  });
-  window.addEventListener('pointerup', function (e) {
-    if (!dragging) return;
-    dragging = false;
-    if (moved < 6 && Date.now() - downT < 350) {
-      /* click on the background: pulse at that point (Aster) */
-      pulses.push({ x: e.clientX, y: e.clientY, r: 6, a: .8 });
-    } else if (moved >= 6) {
-      /* drag end: ripple where it ended (wind-field page) */
-      pulses.push({ x: e.clientX, y: e.clientY, r: 10, a: .55 });
+    for (var i = 0; i < 260; i++) {
+      stars.push({ x: rnd() * SW, y: rnd() * SH, r: 0.3 + rnd() * rnd() * 1.6, p: rnd() * Math.PI * 2, s: 0.3 + rnd() * 0.9, warm: rnd() < 0.18 });
     }
-  });
+  }
+  buildStars();
+  window.addEventListener('resize', buildStars);
 
-  var startT = Date.now(), t = 0, raf = 0;
-  function frame() {
-    t += .0016;
+  /* ---------- armillary sculpture (2D canvas, 3D-projected rings) ---------- */
+  var sculptCv = document.getElementById('sculpt');
+  var cctx = sculptCv ? sculptCv.getContext('2d') : null;
+  var CW = 0, CH = 0, cdpr = 1;
+  function sizeSculpt() {
+    if (!sculptCv) return;
+    cdpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    CW = sculptCv.clientWidth || 600; CH = sculptCv.clientHeight || 500;
+    sculptCv.width = CW * cdpr; sculptCv.height = CH * cdpr;
+    cctx.setTransform(cdpr, 0, 0, cdpr, 0, 0);
+  }
+  sizeSculpt();
+  window.addEventListener('resize', sizeSculpt);
+
+  /* rings: radius, tilt (rad about X), spin speed, colour, tick marks */
+  var rings = [
+    { r: 1.00, tilt: 0.32, speed: 0.050, color: '199,174,124', ticks: true, w: 1.4 },
+    { r: 0.84, tilt: -0.52, speed: -0.075, color: '168,199,190', ticks: true, w: 1.1 },
+    { r: 0.66, tilt: 0.88, speed: 0.110, color: '231,231,222', ticks: true, w: 1.0 },
+    { r: 0.48, tilt: -1.05, speed: -0.150, color: '199,174,124', ticks: false, w: 1.2 },
+    { r: 1.18, tilt: 0.10, speed: 0.028, color: '168,199,190', ticks: true, w: 0.8 }
+  ];
+  var dragAngle = 0, dragVel = 0, dragging = false, downX = 0, downY = 0, downT = 0, moved = 0;
+  var pulses = [], tiltExtra = 0;
+  if (sculptCv) {
+    sculptCv.addEventListener('pointerdown', function (e) {
+      dragging = true; moved = 0; downX = e.clientX; downY = e.clientY; downT = Date.now();
+      sculptCv.classList.add('dragging');
+      sculptCv.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    });
+    sculptCv.addEventListener('pointermove', function (e) {
+      if (!dragging) return;
+      var dx = e.clientX - downX, dy = e.clientY - downY;
+      moved = Math.max(moved, Math.abs(dx) + Math.abs(dy));
+      dragAngle += dx * 0.005;
+      dragVel = dx * 0.005;
+      tiltExtra = Math.max(-0.35, Math.min(0.35, tiltExtra + dy * 0.0012));
+      downX = e.clientX; downY = e.clientY;
+    });
+    function endDrag(e) {
+      if (!dragging) return;
+      dragging = false;
+      sculptCv.classList.remove('dragging');
+      /* click without drag: pulse ring at that point (Aster) */
+      if (moved < 6 && Date.now() - downT < 350) {
+        var rect = sculptCv.getBoundingClientRect();
+        pulses.push({ x: e.clientX - rect.left, y: e.clientY - rect.top, r: 8, a: 0.85 });
+      }
+    }
+    sculptCv.addEventListener('pointerup', endDrag);
+    sculptCv.addEventListener('pointercancel', endDrag);
+  }
+
+  function project(px, py, pz, cx, cy, R) {
+    var f = 3.4, s = f / (f - pz / R);
+    return [cx + px * s, cy + py * s * 0.94, s];
+  }
+  function drawSculpture(t, heat) {
+    if (!cctx || !sculptCv) return;
+    cctx.clearRect(0, 0, CW, CH);
+    var cx = CW / 2, cy = CH / 2, R = Math.min(CW, CH) * 0.36;
+    var scrollTilt = 0;
+    try {
+      var hero = document.querySelector('.hero');
+      if (hero) scrollTilt = Math.min(1, window.scrollY / Math.max(1, hero.offsetHeight)) * 0.45;
+    } catch (e) {}
+    /* faint glow behind the core */
+    var g = cctx.createRadialGradient(cx, cy, 0, cx, cy, R * 1.1);
+    g.addColorStop(0, 'rgba(168,199,190,' + (0.07 + heat * 0.05) + ')');
+    g.addColorStop(1, 'rgba(168,199,190,0)');
+    cctx.fillStyle = g; cctx.fillRect(0, 0, CW, CH);
+    /* rings, far half dim then near half bright */
+    for (var ri = 0; ri < rings.length; ri++) {
+      var ring = rings[ri];
+      var spin = t * ring.speed * (1 + heat * 1.2) + dragAngle;
+      var tilt = ring.tilt + tiltExtra + scrollTilt * (ri % 2 ? -1 : 1) * 0.5;
+      var ct = Math.cos(tilt), st = Math.sin(tilt), cs = Math.cos(spin), ss = Math.sin(spin);
+      var pts = [];
+      for (var a = 0; a <= 64; a++) {
+        var ang = a / 64 * Math.PI * 2;
+        var x = Math.cos(ang) * ring.r * R, y = Math.sin(ang) * ring.r * R, z = 0;
+        /* tilt about X, then spin about Y */
+        var y1 = y * ct - z * st, z1 = y * st + z * ct;
+        var x2 = x * cs + z1 * ss, z2 = -x * ss + z1 * cs;
+        var p = project(x2, y1, z2, cx, cy, R);
+        pts.push({ x: p[0], y: p[1], z: z2 });
+      }
+      for (var half = 0; half < 2; half++) {
+        cctx.beginPath();
+        var started = false;
+        for (var k = 0; k < pts.length; k++) {
+          var far = pts[k].z < 0;
+          if ((half === 0) !== far) continue;
+          if (!started) { cctx.moveTo(pts[k].x, pts[k].y); started = true; } else cctx.lineTo(pts[k].x, pts[k].y);
+        }
+        cctx.strokeStyle = 'rgba(' + ring.color + ',' + (half === 0 ? 0.16 + heat * 0.08 : 0.55 + heat * 0.2) + ')';
+        cctx.lineWidth = ring.w;
+        cctx.stroke();
+      }
+      /* tick marks + one orbiting light dot per ring */
+      if (ring.ticks) {
+        for (var tk = 0; tk < 24; tk++) {
+          var ta = tk / 24 * Math.PI * 2;
+          var tx = Math.cos(ta) * ring.r * R, ty = Math.sin(ta) * ring.r * R;
+          var ty1 = ty * ct, tz1 = ty * st;
+          var tx2 = tx * cs + tz1 * ss, tz2 = -tx * ss + tz1 * cs;
+          var tp = project(tx2, ty1, tz2, cx, cy, R);
+          var tp2 = project(tx2 * 1.045, ty1 * 1.045, tz2, cx, cy, R);
+          cctx.strokeStyle = 'rgba(' + ring.color + ',0.4)';
+          cctx.lineWidth = 1;
+          cctx.beginPath(); cctx.moveTo(tp[0], tp[1]); cctx.lineTo(tp2[0], tp2[1]); cctx.stroke();
+        }
+      }
+      var oa = t * ring.speed * 2.2 * (1 + heat) + dragAngle + ri * 1.7;
+      var ox = Math.cos(oa) * ring.r * R, oy = Math.sin(oa) * ring.r * R;
+      var oy1 = oy * ct, oz1 = oy * st;
+      var ox2 = ox * cs + oz1 * ss, oz2 = -ox * ss + oz1 * cs;
+      var op = project(ox2, oy1, oz2, cx, cy, R);
+      cctx.fillStyle = 'rgba(231,231,222,' + (0.65 + heat * 0.3) + ')';
+      cctx.beginPath(); cctx.arc(op[0], op[1], 2.4, 0, Math.PI * 2); cctx.fill();
+    }
+    /* gold core */
+    var cg = cctx.createRadialGradient(cx - R * 0.02, cy - R * 0.02, 0, cx, cy, R * 0.10);
+    cg.addColorStop(0, '#e8d5a4'); cg.addColorStop(0.55, '#c7ae7c'); cg.addColorStop(1, 'rgba(199,174,124,0)');
+    cctx.fillStyle = cg;
+    cctx.beginPath(); cctx.arc(cx, cy, R * 0.10, 0, Math.PI * 2); cctx.fill();
+    cctx.strokeStyle = 'rgba(199,174,124,0.9)'; cctx.lineWidth = 1;
+    cctx.beginPath(); cctx.arc(cx, cy, R * 0.13, 0, Math.PI * 2); cctx.stroke();
+    /* short stand / base */
+    cctx.strokeStyle = 'rgba(168,199,190,0.5)';
+    cctx.beginPath(); cctx.moveTo(cx, cy + R * 0.13); cctx.lineTo(cx, cy + R * 0.30); cctx.stroke();
+    cctx.beginPath(); cctx.moveTo(cx - R * 0.16, cy + R * 0.30); cctx.lineTo(cx + R * 0.16, cy + R * 0.30); cctx.stroke();
+    /* labels */
+    cctx.fillStyle = 'rgba(155,171,169,0.9)';
+    cctx.font = '10px "IBM Plex Mono", monospace';
+    cctx.fillText('POLAR AXIS', cx - R * 1.05, cy - R * 0.95);
+    cctx.fillText('CORE 00', cx + R * 0.16, cy - R * 0.06);
+    cctx.fillText('SYSTEMS', cx + R * 0.62, cy + R * 0.28);
+    cctx.fillText('A SLOW ORBIT', cx - R * 0.55, cy + R * 1.02);
+    cctx.strokeStyle = 'rgba(168,199,190,0.35)';
+    cctx.beginPath(); cctx.moveTo(cx - R * 1.05, cy - R * 0.88); cctx.lineTo(cx - R * 0.55, cy - R * 0.45); cctx.stroke();
+    /* click pulses */
+    for (var i = pulses.length - 1; i >= 0; i--) {
+      var p = pulses[i];
+      p.r += 3; p.a -= 0.014;
+      if (p.a <= 0) { pulses.splice(i, 1); continue; }
+      cctx.strokeStyle = 'rgba(168,199,190,' + p.a + ')';
+      cctx.lineWidth = 1.4;
+      cctx.beginPath(); cctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); cctx.stroke();
+    }
+  }
+
+  function drawStars(t, heat) {
+    sctx.clearRect(0, 0, SW, SH);
+    /* large elliptical orbit lines across the page */
+    sctx.strokeStyle = 'rgba(199,174,124,' + (0.10 + heat * 0.06) + ')';
+    sctx.lineWidth = 1;
+    var ellipses = [
+      { cx: SW * 0.68, cy: SH * 0.30, rx: SW * 0.55, ry: SH * 0.16 },
+      { cx: SW * 0.25, cy: SH * 0.72, rx: SW * 0.45, ry: SH * 0.13 },
+      { cx: SW * 0.80, cy: SH * 0.85, rx: SW * 0.38, ry: SH * 0.10 }
+    ];
+    for (var e = 0; e < ellipses.length; e++) {
+      var el = ellipses[e];
+      sctx.beginPath(); sctx.ellipse(el.cx, el.cy, el.rx, el.ry, -0.08, 0, Math.PI * 2); sctx.stroke();
+      var ang = t * 0.12 * (e + 1) + dragAngle * 0.5;
+      sctx.fillStyle = 'rgba(168,199,190,0.7)';
+      sctx.beginPath(); sctx.arc(el.cx + el.rx * Math.cos(ang), el.cy + el.ry * Math.sin(ang), 1.8, 0, Math.PI * 2); sctx.fill();
+    }
+    /* nebulae */
+    var g = sctx.createRadialGradient(SW * 0.72, SH * 0.2, 0, SW * 0.72, SH * 0.2, SW * 0.4);
+    g.addColorStop(0, 'rgba(168,199,190,' + (0.05 + heat * 0.05) + ')'); g.addColorStop(1, 'rgba(168,199,190,0)');
+    sctx.fillStyle = g; sctx.fillRect(0, 0, SW, SH);
+    /* stars: varied size and brightness, slow twinkle */
+    for (var i = 0; i < stars.length; i++) {
+      var s = stars[i];
+      var a = (0.25 + 0.6 * Math.abs(Math.sin(t * s.s + s.p))) * (1 + heat * 0.4);
+      sctx.fillStyle = s.warm ? 'rgba(199,174,124,' + Math.min(1, a) + ')' : 'rgba(231,231,222,' + Math.min(1, a) + ')';
+      sctx.beginPath(); sctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); sctx.fill();
+    }
+  }
+
+  var startT = Date.now();
+  function drawFrame() {
     var elapsed = (Date.now() - startT) / 1000;
-    /* 40s heat-up cycle: rings speed up, sky brightens, then settles */
+    var t = elapsed * 0.55;
     var cyc = (elapsed % 40) / 40;
     var heat = Math.pow(Math.sin(Math.PI * cyc), 2);
-    if (!dragging) { dragAngle += dragVel; dragVel *= .95; }
-    speedBoost *= .96;
-    ctx.clearRect(0, 0, W, H);
-    var dark = root.getAttribute('data-theme') !== 'light';
-    var i, s, a;
-    /* faint nebulae, brighter when heating up */
-    if (dark) {
-      var g = ctx.createRadialGradient(W * .72, H * .2, 0, W * .72, H * .2, W * .4);
-      g.addColorStop(0, 'rgba(168,199,190,' + (.05 + heat * .06) + ')'); g.addColorStop(1, 'rgba(168,199,190,0)');
-      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    }
-    /* two huge slow rings, only arcs visible; drag rotates them */
-    ctx.strokeStyle = dark ? 'rgba(199,174,124,' + (.12 + heat * .1) + ')' : 'rgba(138,111,60,.20)';
-    ctx.lineWidth = 1;
-    for (var r = 0; r < 2; r++) {
-      var R = (r === 0 ? .62 : .85) * Math.max(W, H);
-      var cx = W * (.5 + (r === 0 ? .28 : -.3)), cy = H * (.42 + r * .18);
-      var base = t * (r ? -1 : 1) * .12 * (1 + heat * 1.5) + dragAngle;
-      ctx.beginPath(); ctx.arc(cx, cy, R, base, base + Math.PI * 1.4); ctx.stroke();
-      var ang = t * (r ? -.5 : .7) * (1 + heat) + dragAngle + r * 2;
-      ctx.fillStyle = dark ? 'rgba(168,199,190,.8)' : 'rgba(61,107,94,.8)';
-      ctx.beginPath(); ctx.arc(cx + R * Math.cos(ang), cy + R * Math.sin(ang), 2, 0, Math.PI * 2); ctx.fill();
-    }
-    /* wind-field flow lines: short streaks drifting, faster while dragging */
-    ctx.lineWidth = 1;
-    for (i = 0; i < streaks.length; i++) {
-      var st = streaks[i];
-      var sp = st.v * (1 + speedBoost + heat * .8);
-      st.x += Math.cos(st.a) * sp * 2.2; st.y += Math.sin(st.a) * sp * 2.2;
-      if (st.x < -40) st.x = W + 30; if (st.x > W + 40) st.x = -30;
-      if (st.y < -40) st.y = H + 30; if (st.y > H + 40) st.y = -30;
-      ctx.strokeStyle = dark ? 'rgba(168,199,190,.16)' : 'rgba(61,107,94,.18)';
-      ctx.beginPath(); ctx.moveTo(st.x, st.y); ctx.lineTo(st.x - Math.cos(st.a) * st.len, st.y - Math.sin(st.a) * st.len); ctx.stroke();
-    }
-    /* stars, slow breathing twinkle, brighter on heat-up */
-    for (i = 0; i < stars.length; i++) {
-      s = stars[i]; a = (.25 + .55 * Math.abs(Math.sin(t * s.s + s.p))) * (1 + heat * .5);
-      ctx.fillStyle = dark ? 'rgba(231,231,222,' + Math.min(1, a) + ')' : 'rgba(28,43,46,' + Math.min(1, a * .8) + ')';
-      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
-    }
-    /* click pulses / release ripples */
-    for (i = pulses.length - 1; i >= 0; i--) {
-      var p = pulses[i];
-      p.r += 2.6; p.a -= .012;
-      if (p.a <= 0) { pulses.splice(i, 1); continue; }
-      ctx.strokeStyle = dark ? 'rgba(168,199,190,' + p.a + ')' : 'rgba(61,107,94,' + p.a + ')';
-      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.stroke();
-    }
-    if (motion) raf = requestAnimationFrame(frame);
+    if (!dragging) { dragAngle += dragVel; dragVel *= 0.95; tiltExtra *= 0.98; }
+    drawStars(t, heat);
+    drawSculpture(t, heat);
   }
-  function start() { if (motion) { cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); } else { frame(); cancelAnimationFrame(raf); } }
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) start(); });
-  start();
+  function drawStatic() { drawFrame(); }
+  function loop() {
+    if (!motion) { running = false; return; }
+    running = true;
+    drawFrame();
+    raf = requestAnimationFrame(loop);
+  }
+  function startLoop() { if (!running && motion) { cancelAnimationFrame(raf); loop(); } }
+  function stopLoop() { running = false; cancelAnimationFrame(raf); }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { if (motion) startLoop(); else drawStatic(); } });
+  applyMotion();
 
-  /* ---------- scroll reveal (fade/rise, Aster) ---------- */
+  /* ---------- entrance: add .enter after the boot, uniformly ~1s ---------- */
+  function enter() {
+    var els = document.querySelectorAll('[data-enter]');
+    els.forEach(function (el, i) {
+      el.classList.add('enter');
+      if (i >= 3) el.classList.add('d' + Math.min(4, i - 2));
+    });
+  }
+
+  /* ---------- scroll reveal (class added by JS so no-JS still shows content) ---------- */
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
-    }, { threshold: .08 });
-    document.querySelectorAll('ul.posts li, article.post h2, article.post p, article.post pre, article.post img, article.post table').forEach(function (el) {
+    }, { threshold: 0.08 });
+    document.querySelectorAll('section.block, ul.rows li, .projects a, .about, .marquee, .contact').forEach(function (el) {
       el.classList.add('reveal'); io.observe(el);
+    });
+  }
+
+  /* ---------- boot: short full-screen opening, ~2s, once per session ---------- */
+  var seenBoot = false;
+  try { seenBoot = session ? session.getItem('vf-boot') === '1' : false; } catch (e) {}
+  function finishBoot() {
+    var b = document.getElementById('boot');
+    if (!b) { enter(); return; }
+    b.classList.add('out');
+    setTimeout(function () { if (b.parentNode) b.parentNode.removeChild(b); }, 650);
+    try { if (session) session.setItem('vf-boot', '1'); } catch (e) {}
+    enter();
+  }
+  if (seenBoot || reduced || !motion) {
+    enter();
+  } else {
+    var boot = document.createElement('div');
+    boot.className = 'boot'; boot.id = 'boot';
+    boot.innerHTML = '<div class="star"><i></i></div>' +
+      '<div class="bootline">LOADING THE OBSERVATORY</div>' +
+      '<div class="bootpct" id="boot-pct">0%</div>' +
+      '<div class="bootquote">“把散落的发现，收进一个天文台。”</div>' +
+      '<button id="boot-skip" type="button">SKIP →</button>';
+    document.body.appendChild(boot);
+    var pct = 0;
+    var iv = setInterval(function () {
+      pct = Math.min(100, pct + 4);
+      var pe = document.getElementById('boot-pct');
+      if (pe) pe.textContent = pct + '%';
+      if (pct >= 100) { clearInterval(iv); finishBoot(); }
+    }, 72);
+    var skipBtn = document.getElementById('boot-skip');
+    if (skipBtn) skipBtn.addEventListener('click', function () { clearInterval(iv); finishBoot(); });
+    /* hard cap: never block the page longer than ~3s */
+    setTimeout(function () { clearInterval(iv); finishBoot(); }, 3000);
+  }
+
+  /* ---------- blog.html: search + category filter (updates count + GAIN) ---------- */
+  var qInput = document.getElementById('q');
+  if (qInput) {
+    var curCat = '全部';
+    function applyFilter() {
+      var q = qInput.value.toLowerCase();
+      var n = 0;
+      document.querySelectorAll('#list li').forEach(function (li) {
+        var cat = li.getAttribute('data-cat') || '';
+        var ok = (curCat === '全部' || cat.split(';').indexOf(curCat) !== -1) &&
+          li.getAttribute('data-title').toLowerCase().indexOf(q) !== -1;
+        li.style.display = ok ? '' : 'none';
+        if (ok) n++;
+      });
+      var c = document.getElementById('blog-count');
+      if (c) c.textContent = '共 ' + n + ' 篇';
+      var nr = document.getElementById('noresult');
+      if (nr) nr.style.display = n ? 'none' : '';
+      setGain(n);
+    }
+    qInput.addEventListener('input', applyFilter);
+    document.querySelectorAll('.pills button').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        document.querySelectorAll('.pills button').forEach(function (b) { b.classList.remove('on'); });
+        btn.classList.add('on');
+        curCat = btn.getAttribute('data-cat');
+        applyFilter();
+      });
     });
   }
 })();
