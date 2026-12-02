@@ -14,13 +14,20 @@
 <section class="hero">
   <div class="hero-text">
     <p class="eyebrow" data-enter>A PERSONAL OBSERVATORY / EST. 2020</p>
-    <h1 data-enter>把散落的发现，<br>收进一个<em>天文台</em>。</h1>
+    <h1 data-enter>把散落的发现<br><em>收进一个天文台。</em></h1>
     <p class="sub" data-enter>我是 <b>VernonFY</b>。写代码，做记录，收藏一些微小的发现。193 篇笔记，从 2020 年写到现在。</p>
     <p class="quote" data-enter><span id="vf-quote">“写下来，光就留住了。”</span><br><button class="quote-next" id="vf-next-quote" type="button">换一句 / NEXT LINE</button></p>
     <div class="hero-links" data-enter><a href="#observer">MEET THE OBSERVER / 关于我 ↓</a><a href="#notes">SCROLL TO WANDER ↓</a></div>
+    <div class="instrument" data-enter>
+      <span>INSTRUMENT 00<b>THE ARMILLARY</b></span>
+      <span>OBJECTS<b>193</b></span>
+      <span>RINGS<b>05</b></span>
+      <span>SIGNAL<b class="ok">NOMINAL</b></span>
+    </div>
   </div>
   <div class="hero-sculpt">
     <canvas id="sculpt" aria-label="浑天仪雕塑：拖动旋转，点击触发光圈"></canvas>
+    <div class="hero-note">01 — ∞<br>A SLOW ORBIT<br><b>193 NOTES · SINCE 2020</b></div>
     <div class="sculpt-note">DRAG TO ROTATE — CLICK FOR A PULSE</div>
   </div>
 </section>
@@ -38,16 +45,23 @@
 <section class="block" id="orbit">
   <div class="sec-head"><span class="no">02 / IN ORBIT</span><h2>Made of <em>curiosity.</em></h2><span class="cn">把脑海里的东西，做成能运行的东西。</span></div>
   <div class="projects">
-    <a href="posts/hexo%E6%90%AD%E5%BB%BA%E5%8D%9A%E5%AE%A2%E7%AC%94%E8%AE%B0.html"><h3>hexo+GitHub搭建博客</h3><p>安装 Hexo、git Node.js 官网下载地址：https://nodejs.org/en/download/ Git 官网下载地址：https://gi…</p><span class="tagline">PROJECT 01 — BLOG · 2022-04-09 ↗</span></a>
-    <a href="posts/Pycharm-%E5%BD%93%E5%BD%93%E7%BD%91%E9%A1%B9%E7%9B%AE.html"><h3>Pycharm--当当网项目</h3><p>PyCharm--当当网项目的实现,实现注册登陆,图书分类,详情展示,购物车,订单等功能 一.项目的开发流程 (1) 需求分析 明确项目需要实现的功能,不用关心…</p><span class="tagline">PROJECT 02 — PROJECT · 2020-09-22 ↗</span></a>
+    <a href="posts/hexo%E6%90%AD%E5%BB%BA%E5%8D%9A%E5%AE%A2%E7%AC%94%E8%AE%B0.html"><span class="pcard-top"><span>PROJECT 01</span><span class="arrow">↗</span></span><h3>hexo+GitHub搭建博客</h3><p>安装 Hexo、git Node.js 官网下载地址：https://nodejs.org/en/download/ Git 官网下载地址：https://gi…</p><span class="tags"><i>Hexo</i><i>GitHub Pages</i><i>Node.js</i></span><span class="tagline">BLOG · 2022-04-09</span></a>
+    <a href="posts/Pycharm-%E5%BD%93%E5%BD%93%E7%BD%91%E9%A1%B9%E7%9B%AE.html"><span class="pcard-top"><span>PROJECT 02</span><span class="arrow">↗</span></span><h3>Pycharm--当当网项目</h3><p>PyCharm--当当网项目的实现,实现注册登陆,图书分类,详情展示,购物车,订单等功能 一.项目的开发流程 (1) 需求分析 明确项目需要实现的功能,不用关心…</p><span class="tags"><i>PyCharm</i><i>Python</i><i>图书商城</i></span><span class="tagline">PROJECT · 2020-09-22</span></a>
   </div>
 </section>
 
 <section class="block" id="observer">
   <div class="sec-head"><span class="no">03 / THE OBSERVER</span><h2>More than <em>one orbit.</em></h2><span class="cn">关于这个站</span></div>
   <div class="about">
-    <p>这里是 <b>VernonFY</b> 的个人天文台。白天写代码、做运维，晚上把学到的东西整理成笔记：网络与系统、安全与渗透、Python 与爬虫、Docker 与部署。每一篇都是一次观测记录，留给未来的自己，也留给路过的你。</p>
-    <div class="stats"><span><b>193</b>NOTES</span><span><b>2020</b>SINCE</span><span><b>2335</b>MIN OF READING</span><span><b>NOMINAL</b>SIGNAL</span></div>
+    <div>
+      <p>这里是 <b>VernonFY</b> 的个人天文台。白天写代码、做运维，晚上把学到的东西整理成笔记：网络与系统、安全与渗透、Python 与爬虫、Docker 与部署。每一篇都是一次观测记录，留给未来的自己，也留给路过的你。</p>
+      <div class="stats"><span><b>193</b>NOTES</span><span><b>2020</b>SINCE</span><span><b>2335</b>MIN OF READING</span><span><b>NOMINAL</b>SIGNAL</span></div>
+    </div>
+    <ul class="obs-rows">
+      <li><span class="n">01</span><div><h3>SYSTEMS <span>网络 · 系统 · 运维</span></h3><p>交换机、抓包、VPS 与日常运维的记录 —— 工具趁手，才走得远。</p></div></li>
+      <li><span class="n">02</span><div><h3>CODE <span>Python · 爬虫 · Docker</span></h3><p>把脑海里的东西做成能运行的东西：爬虫、部署与小工具。</p></div></li>
+      <li><span class="n">03</span><div><h3>NOTES <span>193 篇 · 2020 至今</span></h3><p>安全与渗透、网络协议与阅读思考，每一篇都是一次观测记录。</p></div></li>
+    </ul>
   </div>
 </section>
 <div class="marquee"><span>Stay curious. ✦ Keep making. ✦ Listen closely. ✦ Leave a little room for wonder. ✦ Stay curious. ✦ Keep making. ✦ Listen closely. ✦ Leave a little room for wonder. ✦ </span><span>Stay curious. ✦ Keep making. ✦ Listen closely. ✦ Leave a little room for wonder. ✦ Stay curious. ✦ Keep making. ✦ Listen closely. ✦ Leave a little room for wonder. ✦ </span></div><section class="contact" id="contact"><h2>Leave a <em>signal.</em></h2><p>宇宙很大，很高兴在这里遇见你。笔记会继续写下去，新的发现、新的工具、新的想法，都会先落在这里。</p><div class="links"><a href="https://github.com/VernonFY">GITHUB ↗</a><a href="blog.html">全部文章 ↗</a><a href="attack-map/index.html">攻击地图 ↗</a></div></section><footer class="site"><span>© 2026 VernonFY</span><span>STAY CURIOUS. KEEP WANDERING.</span><span class="right">A PERSONAL OBSERVATORY</span></footer>
