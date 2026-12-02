@@ -1,24 +1,133 @@
-*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;color:#222;background:#fff;line-height:1.7}
-a{color:#0b62c4;text-decoration:none}a:hover{text-decoration:underline}
-.wrap{max-width:780px;margin:0 auto;padding:0 20px}
-header.site{border-bottom:1px solid #e5e5e5;padding:28px 0 18px}
-header.site h1{margin:0;font-size:30px}header.site h1 a{color:#111}
-header.site p{color:#666;margin:6px 0 0}
-nav{margin-top:12px;font-size:15px}nav a{margin-right:18px}
-.hero{margin:22px 0;padding:18px 20px;border:1px solid #ffd6d6;background:#fff5f5;border-radius:8px}
-.hero h2{margin:0 0 6px;font-size:20px}.hero p{margin:0;color:#555}
-.hero a.btn{display:inline-block;margin-top:10px;padding:8px 16px;background:#c81e1e;color:#fff;border-radius:6px}
-.search{margin:18px 0}.search input{width:100%;padding:10px 12px;font-size:16px;border:1px solid #ccc;border-radius:6px}
-ul.posts{list-style:none;margin:0;padding:0}ul.posts li{padding:14px 0;border-bottom:1px solid #eee}
-ul.posts .d{color:#888;font-size:13px;margin-right:10px}
-.tag{display:inline-block;background:#eef3f8;color:#445;font-size:12px;border-radius:4px;padding:1px 7px;margin-left:6px}
-article.post h1{font-size:26px;line-height:1.4}
-article.post .meta{color:#888;font-size:14px;margin-bottom:20px}
-article.post img{max-width:100%;height:auto}
-article.post pre{background:#f6f8fa;padding:14px;overflow:auto;border-radius:6px;font-size:14px;line-height:1.5}
-article.post code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+/* VernonFY — Aster observatory style
+   Exact palette from xiaoku2300.github.io observatory.css :root:
+   --void:#080f14 --paper:#e7e7de --muted:#9baba9 --celadon:#a8c7be
+   --gold:#c7ae7c --red:#c56861 --line:rgba(168,199,190,.19) --surface:#101a1f
+   Background near-black blue #05080d. No external fonts/CDN: the Aster
+   font stacks are named first, system serif/mono fall back when absent.
+   Motion is slow, soft, restrained — no bouncing, no flashing. */
+:root{
+  --void:#080f14; --paper:#e7e7de; --muted:#9baba9; --celadon:#a8c7be;
+  --gold:#c7ae7c; --red:#c56861; --line:rgba(168,199,190,.19); --surface:#101a1f;
+  --bg:#05080d; --panel:#0e181f; --panel2:#0b141a;
+  --serif:'Newsreader','Cormorant Garamond',Georgia,'Noto Serif SC',serif;
+  --sans:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;
+  --mono:'IBM Plex Mono','JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+html[data-theme="light"]{
+  --void:#e7e7de; --paper:#1c2b2e; --muted:#5c6f6c; --celadon:#3d6b5e;
+  --gold:#8a6f3c; --red:#a04a44; --line:rgba(28,43,46,.18); --surface:#f2efe6;
+  --bg:#e9e6db; --panel:#f4f1e8; --panel2:#efece0;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--sans);color:var(--paper);background:var(--bg);line-height:1.85;font-size:15px}
+::selection{background:rgba(168,199,190,.35);color:#05080d}
+a{color:var(--celadon);text-decoration:none}
+a:hover{color:var(--gold);text-decoration:underline}
+a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+/* --- starfield canvas (injected by site.js) --- */
+#stars{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.9}
+.wrap{position:relative;z-index:1;max-width:780px;margin:0 auto;padding:0 20px}
+/* vertical edge text, Aster instrument framing */
+body::after{content:"STAY CURIOUS — 01 — ∞";position:fixed;right:14px;top:50%;transform:translateY(-50%);writing-mode:vertical-rl;font-family:var(--mono);font-size:11px;letter-spacing:.3em;color:var(--muted);opacity:.55;z-index:1;pointer-events:none}
+@media (max-width:900px){body::after{display:none}}
+
+/* --- HUD bar (injected by site.js) --- */
+.hud{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;max-width:780px;margin:0 auto;padding:10px 20px;font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--muted);background:color-mix(in srgb, var(--bg) 82%, transparent);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+.hud .brand{color:var(--paper);letter-spacing:.2em}
+.hud .tele{margin-left:auto;white-space:nowrap}
+.hud button{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--muted);background:transparent;border:1px solid var(--line);border-radius:4px;padding:3px 9px;cursor:pointer}
+.hud button:hover{color:var(--paper);border-color:var(--celadon)}
+.hud button[aria-pressed="true"]{color:var(--gold);text-decoration:line-through}
+
+/* --- header --- */
+header.site{border-bottom:1px solid var(--line);padding:34px 0 22px}
+header.site::before{content:"A PERSONAL OBSERVATORY / EST. 2020";display:block;font-family:var(--mono);font-size:11px;letter-spacing:.26em;color:var(--muted);margin-bottom:14px}
+header.site h1{margin:0;font-family:var(--serif);font-size:clamp(44px,7vw,72px);line-height:.94;letter-spacing:-.03em;font-weight:500}
+header.site h1 a{color:var(--paper)}
+header.site h1 em{font-style:italic;color:var(--celadon)}
+header.site p{color:var(--muted);margin:12px 0 0}
+nav{margin-top:14px;font-size:15px}
+nav a{margin-right:18px}
+.sec-label{font-family:var(--mono);font-size:11px;letter-spacing:.26em;color:var(--muted);margin:34px 0 6px}
+.sec-label b{color:var(--gold);font-weight:400}
+
+/* --- hero (attack map) --- */
+.hero{margin:22px 0;padding:20px 22px;border:1px solid rgba(197,104,97,.45);border-left:3px solid var(--red);background:var(--panel);border-radius:4px}
+.hero h2{margin:0 0 6px;font-family:var(--serif);font-size:22px;font-weight:500}
+.hero h2 em{font-style:italic;color:var(--celadon)}
+.hero p{margin:0;color:var(--muted)}
+.hero a.btn{display:inline-block;margin-top:12px;padding:8px 16px;background:var(--red);color:#0a0f14;font-weight:700;border-radius:4px;text-decoration:none}
+.hero a.btn:hover{background:#d07a72;color:#0a0f14;text-decoration:none}
+
+/* --- search / list --- */
+.search{margin:18px 0}
+.search input{width:100%;padding:10px 12px;font-size:16px;color:var(--paper);background:var(--panel2);border:1px solid rgba(168,199,190,.25);border-radius:4px;font-family:var(--sans)}
+.search input::placeholder{color:var(--muted);opacity:.7}
+.search input:focus{outline:none;border-color:var(--celadon)}
+ul.posts{list-style:none;margin:0;padding:0}
+ul.posts li{padding:14px 8px;border-bottom:1px solid rgba(168,199,190,.12);margin:0 -8px;transition:background .3s ease}
+ul.posts li:hover{background:rgba(168,199,190,.06)}
+ul.posts li:hover a::after{content:" ↗";color:var(--gold)}
+ul.posts .d{color:var(--muted);font-size:13px;margin-right:10px;font-family:var(--mono)}
+.tag{display:inline-block;background:rgba(168,199,190,.12);color:var(--celadon);border:1px solid rgba(168,199,190,.2);font-size:12px;border-radius:20px;padding:1px 9px;margin-left:6px}
+.count{color:var(--muted);font-size:14px;margin:10px 0;font-family:var(--mono);letter-spacing:.08em}
+
+/* --- article --- */
+article.post h1{font-family:var(--serif);font-size:30px;line-height:1.3;font-weight:500}
+article.post h2,article.post h3{font-family:var(--serif);font-weight:500}
+article.post h2{border-bottom:1px solid var(--line);padding-bottom:6px}
+article.post .meta{color:var(--muted);font-size:14px;margin-bottom:20px;font-family:var(--mono);letter-spacing:.08em}
+article.post img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:4px}
+article.post pre{background:var(--panel2);padding:14px;overflow:auto;border:1px solid var(--line);border-radius:4px;font-size:14px;line-height:1.5}
+article.post code{font-family:var(--mono);background:rgba(168,199,190,.1);color:#d8e6df;padding:1px 5px;border-radius:4px}
+html[data-theme="light"] article.post code{color:#2c463d}
+article.post pre code{background:none;padding:0}
+article.post blockquote{margin:16px 0;padding:4px 16px;border-left:3px solid var(--gold);color:var(--muted)}
+article.post hr{border:none;border-top:1px solid var(--line);margin:28px 0}
 article.post table{border-collapse:collapse;width:100%;font-size:15px}
-article.post th,article.post td{border:1px solid #ddd;padding:6px 10px;text-align:left}
-.img-note{color:#999;font-size:14px}
-footer.site{border-top:1px solid #e5e5e5;margin-top:40px;padding:18px 0 30px;color:#888;font-size:14px}
-.count{color:#888;font-size:14px;margin:10px 0}
+article.post th,article.post td{border:1px solid rgba(168,199,190,.25);padding:6px 10px;text-align:left}
+article.post th{background:var(--panel);color:var(--gold)}
+.img-note{color:var(--muted);font-size:14px}
+footer.site{border-top:1px solid var(--line);margin-top:40px;padding:18px 0 30px;color:var(--muted);font-size:14px}
+
+/* --- footer marquee (injected by site.js) --- */
+.marquee{overflow:hidden;white-space:nowrap;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0;margin-top:34px;font-family:var(--serif);font-size:22px;color:var(--muted);opacity:.75}
+.marquee span{display:inline-block;padding-right:2em;animation:drift 65s linear infinite}
+@keyframes drift{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* --- blur-to-clear entrance, line by line via stagger (Aster) --- */
+@keyframes blurIn{from{opacity:0;filter:blur(6px);transform:translateY(8px)}to{opacity:1;filter:blur(0);transform:translateY(0)}}
+header.site h1,.hero,article.post h1{animation:blurIn 1s ease both}
+header.site p,header.site::before,nav{animation:blurIn 1s ease .15s both}
+.sec-label,.search,.count{animation:blurIn 1s ease .3s both}
+/* scroll reveal (class added by site.js) */
+.reveal{opacity:0;transform:translateY(12px);transition:opacity .8s ease,transform .8s ease}
+.reveal.in{opacity:1;transform:none}
+
+/* --- veil page transition (Aster, shortened to <0.5s) --- */
+.veil{position:fixed;inset:0;z-index:50;background:var(--bg);opacity:1;pointer-events:none;transition:opacity .35s ease}
+.veil.out{opacity:0}
+
+/* --- rotating quote, homepage (Aster quotes.js) --- */
+.quote{margin:26px 0 0;font-family:var(--serif);font-size:clamp(22px,3.4vw,30px);line-height:1.35;color:var(--paper)}
+.quote em{font-style:italic;color:var(--celadon)}
+#vf-quote{display:block;transition:opacity .35s ease,filter .35s ease}
+#vf-quote.swap{opacity:0;filter:blur(4px)}
+.quote-next{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--muted);background:transparent;border:1px solid var(--line);border-radius:4px;padding:3px 10px;margin-top:10px;cursor:pointer}
+.quote-next:hover{color:var(--paper);border-color:var(--celadon)}
+
+/* --- HUD: blurred translucent on scroll (Aster top bar) --- */
+.hud.scrolled{background:color-mix(in srgb, var(--bg) 88%, transparent)}
+
+/* --- motion off / reduced motion: everything still, at once --- */
+html.motion-off *,html.motion-off *::before,html.motion-off *::after{animation-play-state:paused!important;transition:none!important}
+html.motion-off .reveal{opacity:1;transform:none}
+html.motion-off .marquee span{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+  html{scroll-behavior:auto}
+}
