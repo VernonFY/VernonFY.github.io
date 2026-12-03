@@ -84,8 +84,8 @@ img{max-width:100%;height:auto}
 .quote-next{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--muted);background:transparent;border:1px solid var(--line);border-radius:4px;padding:4px 10px;margin-top:12px;cursor:pointer}
 .quote-next:hover{color:var(--paper);border-color:var(--celadon)}
 .hero-sculpt{position:relative;min-height:72vh}
-.sculpt-note{position:absolute;bottom:6px;right:8px;font-family:var(--mono);font-size:10px;letter-spacing:.25em;color:var(--muted);opacity:.7}
-.hero-note{position:absolute;bottom:42px;right:8px;text-align:right;font-family:var(--mono);font-size:10px;letter-spacing:.25em;line-height:2;color:var(--muted);opacity:.85}
+.sculpt-note{position:absolute;bottom:6px;right:8px;font-family:var(--mono);font-size:12px;letter-spacing:.25em;color:rgba(231,231,222,.95);opacity:.95;text-shadow:0 0 7px rgba(5,8,13,.95)}
+.hero-note{position:absolute;bottom:42px;right:8px;text-align:right;font-family:var(--mono);font-size:12px;letter-spacing:.25em;line-height:2;color:rgba(231,231,222,.9);opacity:.95;text-shadow:0 0 7px rgba(5,8,13,.95)}
 .hero-note b{color:var(--gold);font-weight:400}
 /* hero instrument readout bar (real numbers only) */
 .instrument{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:34px;padding-top:16px;border-top:1px solid var(--line);font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--muted)}
@@ -96,6 +96,21 @@ img{max-width:100%;height:auto}
   .hero{grid-template-columns:1fr;padding-top:96px;gap:8px}
   .hero-sculpt{min-height:52vh;order:-1}
   .page{padding:0 22px}
+}
+/* mobile ≤480px: top bar would crowd (brand + nav + attack + T+/NOTES + MOTION
+   in ~346px), so hide the telemetry count; hero-note/sculpt-note leave the
+   absolute corner and sit below the sculpture on their own line, so they
+   can never overlap the outer ring bottom-right */
+@media (max-width:480px){
+  .hud{gap:10px;padding:10px 12px;left:10px;right:10px;top:10px}
+  .hud .tele{display:none}
+  .hud nav{gap:10px}
+  .hud nav a.attack{padding:3px 6px}
+  .hud button{font-size:10px;padding:3px 8px}
+  .frame{inset:8px}
+  .statusbar{left:10px;right:10px;bottom:10px;padding:8px 12px}
+  .hero-note,.sculpt-note{position:static;text-align:left;margin-top:6px}
+  .hero-sculpt{min-height:46vh}
 }
 
 /* ---------- sections ---------- */

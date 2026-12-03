@@ -173,7 +173,7 @@
     { r: 0.84, tilt: -0.52, speed: -0.075, color: '168,199,190', ticks: true, w: 10 },
     { r: 0.66, tilt: 0.88, speed: 0.110, color: '231,231,222', ticks: true, w: 8 },
     { r: 0.48, tilt: -1.05, speed: -0.150, color: '199,174,124', ticks: false, w: 11 },
-    { r: 1.18, tilt: 0.10, speed: 0.028, color: '168,199,190', ticks: true, w: 9, outer: true }
+    { r: 1.18, tilt: 0.10, speed: 0.028, color: '168,199,190', ticks: true, w: 13, outer: true }
   ];
   var dragAngle = 0, dragVel = 0, dragging = false, downX = 0, downY = 0, downT = 0, moved = 0;
   var pulses = [], tiltExtra = 0;
@@ -269,7 +269,8 @@
         var baseA = near ? 0.95 : 0.28;
         var bandGrad = cctx.createLinearGradient(0, cy - ring.r * R, 0, cy + ring.r * R);
         bandGrad.addColorStop(0, 'rgba(231,231,222,' + (0.55 * baseA + heat * 0.1) + ')');
-        if (ring.outer) bandGrad.addColorStop(0.22, 'rgba(255,255,255,' + (0.5 * baseA) + ')');
+        if (ring.outer) bandGrad.addColorStop(0.22, 'rgba(255,255,255,' + (0.7 * baseA) + ')');
+        if (ring.outer) bandGrad.addColorStop(0.75, 'rgba(255,255,255,' + (0.3 * baseA) + ')');
         bandGrad.addColorStop(0.45, 'rgba(' + ring.color + ',' + (0.85 * baseA + heat * 0.1) + ')');
         bandGrad.addColorStop(1, 'rgba(' + ring.color + ',' + (0.45 * baseA) + ')');
         cctx.lineCap = 'round'; cctx.lineJoin = 'round';
@@ -283,7 +284,7 @@
         if (near) {
           cctx.save(); cctx.translate(0, -Math.max(1.5, ring.w * 0.18));
           traceHalf(half);
-          cctx.strokeStyle = 'rgba(231,231,222,0.5)'; cctx.lineWidth = 1.5; cctx.stroke();
+          cctx.strokeStyle = 'rgba(231,231,222,0.5)'; cctx.lineWidth = ring.outer ? 2.2 : 1.5; cctx.stroke();
           cctx.restore();
         }
       }
@@ -296,8 +297,8 @@
           var tx2 = tx * cs + tz1 * ss, tz2 = -tx * ss + tz1 * cs;
           var tp = project(tx2, ty1, tz2, cx, cy, R);
           var tp2 = project(tx2 * 1.06, ty1 * 1.06, tz2, cx, cy, R);
-          cctx.strokeStyle = 'rgba(' + ring.color + ',' + (ring.outer ? 0.65 : 0.45) + ')';
-          cctx.lineWidth = ring.outer ? 2.5 : 1.5;
+          cctx.strokeStyle = 'rgba(' + ring.color + ',' + (ring.outer ? 0.8 : 0.45) + ')';
+          cctx.lineWidth = ring.outer ? 3 : 1.5;
           cctx.beginPath(); cctx.moveTo(tp[0], tp[1]); cctx.lineTo(tp2[0], tp2[1]); cctx.stroke();
         }
       }
@@ -348,22 +349,20 @@
     cctx.fillStyle = sh;
     cctx.beginPath(); cctx.arc(0, 0, R * 0.34, 0, Math.PI * 2); cctx.fill();
     cctx.restore();
-    /* labels */
-    cctx.fillStyle = 'rgba(155,171,169,0.9)';
-    cctx.font = '10px "IBM Plex Mono", monospace';
-    cctx.fillText('POLAR AXIS', cx - R * 1.05, cy - R * 0.95);
-    cctx.fillText('CORE 00', cx + R * 0.16, cy - R * 0.06);
-    cctx.fillText('A SLOW ORBIT', cx - R * 0.55, cy + R * 1.02);
-    /* SYSTEMS: moved slightly outward, brighter, with a dark halo so it
-       stays readable where a ring passes behind it */
+    /* labels: all 12px paper with a dark halo — SYSTEMS (11px paper + halo)
+       was the readable standard, now applied to every label. Moved outward
+       so the core glow ball and ring lines don't wash them out. */
     cctx.save();
     cctx.shadowColor = 'rgba(5,8,13,0.95)'; cctx.shadowBlur = 7;
     cctx.fillStyle = 'rgba(231,231,222,0.95)';
-    cctx.font = '11px "IBM Plex Mono", monospace';
+    cctx.font = '12px "IBM Plex Mono", monospace';
+    cctx.fillText('POLAR AXIS', cx - R * 1.12, cy - R * 1.02);
+    cctx.fillText('CORE 00', cx + R * 0.32, cy - R * 0.28);
+    cctx.fillText('A SLOW ORBIT', cx - R * 0.62, cy + R * 1.08);
     cctx.fillText('SYSTEMS', cx + R * 0.74, cy + R * 0.36);
     cctx.restore();
     cctx.strokeStyle = 'rgba(168,199,190,0.35)';
-    cctx.beginPath(); cctx.moveTo(cx - R * 1.05, cy - R * 0.88); cctx.lineTo(cx - R * 0.55, cy - R * 0.45); cctx.stroke();
+    cctx.beginPath(); cctx.moveTo(cx - R * 1.10, cy - R * 0.95); cctx.lineTo(cx - R * 0.55, cy - R * 0.45); cctx.stroke();
     /* click pulses */
     for (var i = pulses.length - 1; i >= 0; i--) {
       var p = pulses[i];
